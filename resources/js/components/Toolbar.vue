@@ -125,7 +125,7 @@ const confirmAction = () => {
                     props.actionBusy ||
                     props.revealed
                 "
-                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-3 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                 data-test="tts-check-btn"
                 @click="emit('check')"
             >
@@ -142,7 +142,7 @@ const confirmAction = () => {
                     props.hintsRemaining <= 0 ||
                     !props.hasSelectedCell
                 "
-                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-warning-border bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-warning-bg px-3 py-2 text-xs font-bold text-warning-text shadow-[0_3px_0_var(--color-warning-border)] transition hover:opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                 data-test="tts-hint-btn"
                 @click="emit('hint')"
             >
@@ -153,7 +153,7 @@ const confirmAction = () => {
             <button
                 type="button"
                 :disabled="props.actionBusy || props.revealed"
-                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-info-border bg-info-bg px-3 py-2 text-xs font-semibold text-info-text transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-info-bg px-3 py-2 text-xs font-bold text-info-text shadow-[0_3px_0_var(--color-info-border)] transition hover:opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                 data-test="tts-reveal-btn"
                 @click="openRevealConfirm"
             >
@@ -164,7 +164,7 @@ const confirmAction = () => {
             <button
                 type="button"
                 :disabled="props.actionBusy"
-                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-secondary px-3 py-2 text-xs font-semibold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-muted active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
                 data-test="tts-reset-btn"
                 @click="openResetConfirm"
             >

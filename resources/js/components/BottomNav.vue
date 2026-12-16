@@ -28,7 +28,7 @@ const resolvedTab = computed<BottomNavTab>(() =>
 <template>
     <nav
         aria-label="Navigasi utama"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] backdrop-blur-sm md:hidden"
+        class="fixed inset-x-0 bottom-0 z-40 border-t-2 border-cartoon-outline bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] backdrop-blur-sm md:hidden"
         data-test="bottom-nav"
     >
         <div
@@ -42,8 +42,8 @@ const resolvedTab = computed<BottomNavTab>(() =>
                 :class="[
                     'relative flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-xs transition',
                     resolvedTab === tab.key
-                        ? 'bg-status-active-bg font-bold text-status-active-text ring-1 ring-status-active-border'
-                        : 'font-medium text-text-muted hover:bg-secondary hover:text-foreground',
+                        ? 'border-2 border-cartoon-outline bg-status-active-bg font-bold text-status-active-text shadow-[var(--shadow-card)]'
+                        : 'font-semibold text-text-muted hover:bg-secondary hover:text-foreground',
                 ]"
                 :data-test="`bottom-nav-${tab.key}`"
             >

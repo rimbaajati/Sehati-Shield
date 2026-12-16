@@ -123,3 +123,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - **Navigasi bawah khusus mobile (`< 768 px`):** `BottomNav.vue` diberi kelas `md:hidden` agar hanya tampil pada layar ponsel dan tidak muncul pada tablet/desktop.
 - **Navigasi atas desktop (`>= 768 px`):** `DesktopNav.vue` (`hidden md:block`) menampilkan 4 tab utama (`Beranda`, `Belajar`, `TTS`, `Hasil`) di bawah header gradasi SEHATI menggunakan sumber konfigurasi bersama `useMainNav.ts`.
 - **Halaman fokus & footer:** Keduanya hanya tampil pada `Beranda`, `Belajar`, `Tts`, dan `Hasil` untuk peran `peserta`; pada layar `>= md`, footer *Kebijakan Privasi* tetap ditampilkan dan lebar wadah diperluas ke `max-w-4xl`.
+
+## 13. Tema Visual Cartoon Glossy Multi-Warna (Permintaan Pengguna — Opsi B)
+- Atas permintaan pengguna, palet tema diperbarui dari gaya putih-pink lembut pada PRD bagian 12 menjadi gaya **cartoon glossy multi-warna** (header gradasi oranye-kuning, tombol utama pink-magenta glossy 3D dengan efek tekan, aksen teal-aqua pada progress bar dan panel info, kartu hijau emerald untuk status selesai, garis tepi kartun tebal `--color-cartoon-outline`, serta sorotan sel TTS kuning emas + aqua).
+- Seluruh perubahan warna, bayangan 3D, dan garis tepi dikelola terpusat di `resources/css/theme.css` dan `resources/css/app.css` (tanpa menulis warna literal di dalam komponen Vue), sambil menjaga permukaan isi kartu tetap terang demi kontras dan keterbacaan materi kesehatan.

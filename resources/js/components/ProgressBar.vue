@@ -34,10 +34,10 @@ const clampedValue = computed(() =>
             aria-valuemax="100"
             :aria-valuenow="clampedValue"
             :aria-valuetext="`${clampedValue}% selesai`"
-            class="h-3 w-full overflow-hidden rounded-full border border-border bg-secondary"
+            class="h-4 w-full overflow-hidden rounded-full border-2 border-cartoon-outline bg-secondary p-0.5"
         >
             <div
-                class="sehati-header-gradient h-full rounded-full transition-all duration-300"
+                class="sehati-progress-fill h-full rounded-full transition-all duration-300"
                 :style="{ width: `${clampedValue}%` }"
             />
         </div>

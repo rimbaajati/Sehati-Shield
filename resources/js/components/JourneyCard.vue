@@ -21,12 +21,12 @@ const toggleLockedReason = () => {
 <template>
     <article
         :class="[
-            'rounded-[var(--radius-card)] border p-4 transition',
+            'rounded-[var(--radius-card)] border-2 p-4 transition',
             step.status === 'selesai'
-                ? 'border-status-done-border bg-status-done-bg/60'
+                ? 'border-status-done-border bg-status-done-bg/80 shadow-[var(--shadow-card)]'
                 : step.status === 'berjalan'
-                  ? 'border-status-active-border bg-card shadow-[var(--shadow-card)]'
-                  : 'border-status-locked-border bg-status-locked-bg/80',
+                  ? 'border-cartoon-outline bg-card shadow-[var(--shadow-card)]'
+                  : 'border-status-locked-border bg-status-locked-bg/90',
         ]"
         :data-test="`journey-card-${step.key}`"
     >
@@ -34,7 +34,7 @@ const toggleLockedReason = () => {
             <div class="flex min-w-0 items-start gap-3">
                 <div
                     :class="[
-                        'flex size-11 shrink-0 items-center justify-center rounded-xl border text-sm font-bold',
+                        'flex size-11 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-bold',
                         step.status === 'selesai'
                             ? 'border-status-done-border bg-status-done-bg text-status-done-text'
                             : step.status === 'berjalan'

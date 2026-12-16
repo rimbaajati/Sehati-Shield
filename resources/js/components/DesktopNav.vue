@@ -26,7 +26,7 @@ const resolvedTab = computed<MainNavTabKey>(() =>
 <template>
     <nav
         aria-label="Navigasi utama desktop"
-        class="hidden border-b border-border bg-card/95 backdrop-blur-sm md:block"
+        class="hidden border-b-2 border-cartoon-outline bg-card/95 backdrop-blur-sm md:block"
         data-test="desktop-nav"
     >
         <div
@@ -40,8 +40,8 @@ const resolvedTab = computed<MainNavTabKey>(() =>
                 :class="[
                     'relative inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm transition',
                     resolvedTab === tab.key
-                        ? 'bg-status-active-bg font-bold text-status-active-text ring-1 ring-status-active-border'
-                        : 'font-medium text-text-muted hover:bg-secondary hover:text-foreground',
+                        ? 'border-2 border-cartoon-outline bg-status-active-bg font-bold text-status-active-text shadow-[0_3px_0_var(--color-card-lip)]'
+                        : 'font-semibold text-text-muted hover:bg-secondary hover:text-foreground',
                 ]"
                 :data-test="`desktop-nav-${tab.key}`"
             >
