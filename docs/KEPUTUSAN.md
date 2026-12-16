@@ -118,3 +118,8 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
   - **7 Mendatar** — `NUTRISI` `(baris 8, kolom 2)`: "Asupan makanan bergizi yang menjaga daya tahan tubuh" `[PERLU TINJAUAN]`
   - **8 Mendatar** — `HIGIENIS` `(baris 11, kolom 0)`: "Menjaga kebersihan organ intim termasuk perilaku ini" `[PERLU TINJAUAN]`
 - **Kartu penjelasan edukatif (`crossword_facts`):** 3 kartu sementara bertanda `[PLACEHOLDER]` menunggu konten final.
+
+## 12. Navigasi Responsif Mobile & Desktop (Opsi 1)
+- **Navigasi bawah khusus mobile (`< 768 px`):** `BottomNav.vue` diberi kelas `md:hidden` agar hanya tampil pada layar ponsel dan tidak muncul pada tablet/desktop.
+- **Navigasi atas desktop (`>= 768 px`):** `DesktopNav.vue` (`hidden md:block`) menampilkan 4 tab utama (`Beranda`, `Belajar`, `TTS`, `Hasil`) di bawah header gradasi SEHATI menggunakan sumber konfigurasi bersama `useMainNav.ts`.
+- **Halaman fokus & footer:** Keduanya hanya tampil pada `Beranda`, `Belajar`, `Tts`, dan `Hasil` untuk peran `peserta`; pada layar `>= md`, footer *Kebijakan Privasi* tetap ditampilkan dan lebar wadah diperluas ke `max-w-4xl`.

@@ -1,0 +1,62 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import {
+    MAIN_NAV_TABS,
+    resolveMainNavTab,
+    type MainNavTabKey,
+} from '@/composables/useMainNav';
+
+const props = withDefaults(
+    defineProps<{
+        activeTab?: MainNavTabKey;
+        currentPath?: string;
+    }>(),
+    {
+        activeTab: undefined,
+        currentPath: '',
+    },
+);
+
+const resolvedTab = computed<MainNavTabKey>(() =>
+    resolveMainNavTab(props.activeTab, props.currentPath),
+);
+</script>
+
+<template>
+    <nav
+        aria-label="Navigasi utama desktop"
+        class="hidden border-b border-border bg-card/95 backdrop-blur-sm md:block"
+        data-test="desktop-nav"
+    >
+        <div
+            class="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 py-2 sm:px-6"
+        >
+            <Link
+                v-for="tab in MAIN_NAV_TABS"
+                :key="tab.key"
+                :href="tab.href"
+                :aria-current="resolvedTab === tab.key ? 'page' : undefined"
+                :class="[
+                    'relative inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm transition',
+                    resolvedTab === tab.key
+                        ? 'bg-status-active-bg font-bold text-status-active-text ring-1 ring-status-active-border'
+                        : 'font-medium text-text-muted hover:bg-secondary hover:text-foreground',
+                ]"
+                :data-test="`desktop-nav-${tab.key}`"
+            >
+                <component
+                    :is="tab.icon"
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                />
+                <span>{{ tab.label }}</span>
+                <span
+                    v-if="resolvedTab === tab.key"
+                    class="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-primary"
+                    aria-hidden="true"
+                />
+            </Link>
+        </div>
+    </nav>
+</template>

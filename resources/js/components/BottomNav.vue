@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { BarChart3, BookOpen, Grid2x2, Home } from '@lucide/vue';
 import { computed } from 'vue';
+import {
+    MAIN_NAV_TABS,
+    resolveMainNavTab,
+    type MainNavTabKey,
+} from '@/composables/useMainNav';
 
-export type BottomNavTab = 'beranda' | 'belajar' | 'tts' | 'hasil';
+export type BottomNavTab = MainNavTabKey;
 
 const props = withDefaults(
     defineProps<{
@@ -16,51 +20,22 @@ const props = withDefaults(
     },
 );
 
-const tabs: Array<{
-    key: BottomNavTab;
-    label: string;
-    href: string;
-    icon: typeof Home;
-}> = [
-    { key: 'beranda', label: 'Beranda', href: '/beranda', icon: Home },
-    { key: 'belajar', label: 'Belajar', href: '/belajar', icon: BookOpen },
-    { key: 'tts', label: 'TTS', href: '/tts', icon: Grid2x2 },
-    { key: 'hasil', label: 'Hasil', href: '/hasil', icon: BarChart3 },
-];
-
-const resolvedTab = computed<BottomNavTab>(() => {
-    if (props.activeTab) {
-        return props.activeTab;
-    }
-
-    const path =
-        props.currentPath ||
-        (typeof window !== 'undefined' ? window.location.pathname : '/beranda');
-
-    if (path.startsWith('/belajar')) {
-        return 'belajar';
-    }
-    if (path.startsWith('/tts')) {
-        return 'tts';
-    }
-    if (path.startsWith('/hasil')) {
-        return 'hasil';
-    }
-
-    return 'beranda';
-});
+const resolvedTab = computed<BottomNavTab>(() =>
+    resolveMainNavTab(props.activeTab, props.currentPath),
+);
 </script>
 
 <template>
     <nav
         aria-label="Navigasi utama"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] backdrop-blur-sm"
+        class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[var(--shadow-card)] backdrop-blur-sm md:hidden"
+        data-test="bottom-nav"
     >
         <div
-            class="mx-auto grid w-full max-w-3xl grid-cols-4 gap-1 px-2 py-1.5"
+            class="mx-auto grid w-full max-w-4xl grid-cols-4 gap-1 px-2 py-1.5"
         >
             <Link
-                v-for="tab in tabs"
+                v-for="tab in MAIN_NAV_TABS"
                 :key="tab.key"
                 :href="tab.href"
                 :aria-current="resolvedTab === tab.key ? 'page' : undefined"

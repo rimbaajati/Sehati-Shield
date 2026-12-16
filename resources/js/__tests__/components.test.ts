@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import BottomNav from '@/components/BottomNav.vue';
+import DesktopNav from '@/components/DesktopNav.vue';
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import type { JourneyStep } from '@/types/journey';
@@ -53,6 +54,44 @@ describe('BottomNav', () => {
                 .get('[data-test="bottom-nav-hasil"]')
                 .attributes('aria-current'),
         ).toBeUndefined();
+    });
+
+    it('restricts BottomNav to mobile viewports only with md:hidden', () => {
+        const wrapper = mount(BottomNav, {
+            props: { currentPath: '/beranda' },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(wrapper.get('nav').classes()).toContain('md:hidden');
+    });
+});
+
+describe('DesktopNav', () => {
+    it('renders 4 tabs only for tablet/desktop viewports and marks active tab via aria-current', () => {
+        const wrapper = mount(DesktopNav, {
+            props: { currentPath: '/tts' },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        const nav = wrapper.get('nav');
+        expect(nav.attributes('aria-label')).toBe('Navigasi utama desktop');
+        expect(nav.classes()).toContain('hidden');
+        expect(nav.classes()).toContain('md:block');
+
+        expect(
+            wrapper
+                .get('[data-test="desktop-nav-tts"]')
+                .attributes('aria-current'),
+        ).toBe('page');
+        expect(
+            wrapper
+                .get('[data-test="desktop-nav-beranda"]')
+                .attributes('aria-current'),
+        ).toBeUndefined();
+        expect(wrapper.text()).toContain('Beranda');
+        expect(wrapper.text()).toContain('Belajar');
+        expect(wrapper.text()).toContain('TTS');
+        expect(wrapper.text()).toContain('Hasil');
     });
 });
 
