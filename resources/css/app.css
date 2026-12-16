@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './fonts.css';
 @import './theme.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -160,6 +161,7 @@
     h1,
     h2,
     h3,
+    h4,
     .font-display {
         font-family: var(--font-display);
         letter-spacing: -0.01em;
