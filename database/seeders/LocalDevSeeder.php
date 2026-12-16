@@ -24,7 +24,7 @@ class LocalDevSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['username' => 'Admin001'],
+            ['username' => 'admin'],
             [
                 'name' => 'Admin',
                 'role' => User::ROLE_ADMIN,
@@ -35,7 +35,7 @@ class LocalDevSeeder extends Seeder
         );
 
         $teacher = User::updateOrCreate(
-            ['username' => 'Guru001'],
+            ['username' => 'guru'],
             [
                 'name' => 'Guru',
                 'role' => User::ROLE_GURU,
@@ -54,7 +54,7 @@ class LocalDevSeeder extends Seeder
         );
 
         $nadia = User::updateOrCreate(
-            ['username' => 'Nadia048'],
+            ['username' => 'nadia'],
             [
                 'name' => 'Nadia',
                 'role' => User::ROLE_PESERTA,
@@ -74,7 +74,7 @@ class LocalDevSeeder extends Seeder
         }
 
         User::updateOrCreate(
-            ['username' => 'Bima102'],
+            ['username' => 'bima'],
             [
                 'name' => 'Bima',
                 'role' => User::ROLE_PESERTA,
@@ -85,7 +85,7 @@ class LocalDevSeeder extends Seeder
         );
 
         $sari = User::updateOrCreate(
-            ['username' => 'Sari215'],
+            ['username' => 'sari'],
             [
                 'name' => 'Sari',
                 'role' => User::ROLE_PESERTA,
