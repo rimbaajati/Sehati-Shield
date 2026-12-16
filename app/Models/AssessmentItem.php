@@ -28,11 +28,11 @@ class AssessmentItem extends Model
      * @var list<string>
      */
     public const DEFAULT_SCALE_LABELS = [
-        'Sangat tidak yakin',
-        'Tidak yakin',
+        'Sangat Tidak Setuju',
+        'Tidak Setuju',
         'Ragu-ragu',
-        'Yakin',
-        'Sangat yakin',
+        'Setuju',
+        'Sangat Setuju',
     ];
 
     /**

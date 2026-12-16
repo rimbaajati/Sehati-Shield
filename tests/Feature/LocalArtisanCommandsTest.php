@@ -38,7 +38,7 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
             ->and($preAssessment->instrument_version)->toBe(config('sehati.instrument_version'))
             ->and($preAssessment->total_score)->toBe($expectedScore->totalScore)
             ->and((float) $preAssessment->average_score)->toBe($expectedScore->averageScore)
-            ->and(AssessmentAnswer::count())->toBe(3);
+            ->and(AssessmentAnswer::count())->toBe($items->count());
 
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul:3'])
             ->assertSuccessful();

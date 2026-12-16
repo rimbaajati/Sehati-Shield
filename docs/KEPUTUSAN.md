@@ -141,3 +141,8 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 ## 15. Ikon SVG Kartun Terpusat (`CartoonIcon.vue`)
 - **Cara 1 dipilih:** Menambahkan `CartoonIcon.vue` berisi 11 ikon SVG kartun (*home, book, puzzle, chart, award, lock, check, sparkles, user, shield, compass*) dengan garis tepi `var(--color-cartoon-outline)` dan warna isian CSS variables `--color-icon-*` di `resources/css/theme.css`.
 - Digunakan pada navigasi utama (`BottomNav`, `DesktopNav`), header/footer (`AppLayout`), `JourneyCard`, `Beranda`, `Belajar`, `Tts`, `Hasil`, dan `QuizResult`, sementara ikon mikro utilitas tetap memakai `@lucide/vue` agar tetap tajam pada ukuran kecil.
+
+## 16. Instrumen Resmi Self-Efficacy (Lismidiati et al., 2022)
+- **23 butir pernyataan & skala Likert `STS–SS`:** `ContentSeeder::seedAssessmentItems()` diperbarui dari 3 butir placeholder menjadi 23 pernyataan *favorable* (`is_reverse = false`) dari **Kuesioner Self-Efficacy Remaja (Lismidiati et al., 2022)** dengan skala `1–5` (`Sangat Tidak Setuju`, `Tidak Setuju`, `Ragu-ragu`, `Setuju`, `Sangat Setuju`) pada `AssessmentItem::DEFAULT_SCALE_LABELS`.
+- **Versi instrumen:** `config/sehati.php` (`instrument_version`) diperbarui ke `'lismidiati-2022-v1'`.
+- **Ambang kategori penelitian (`< 72,9` rendah; `>= 72,9` tinggi; total `23–115`):** disimpan untuk keperluan analisis/rekap guru & peneliti dan tidak ditampilkan sebagai label lulus/gagal di layar peserta. Field *Riwayat vaksinasi HPV* pada lembar karakteristik PDF belum ditambahkan sampai diputuskan perlunya pengumpulan data kesehatan tambahan tersebut.

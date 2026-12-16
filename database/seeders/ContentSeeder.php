@@ -84,11 +84,42 @@ class ContentSeeder extends Seeder
     {
         $scale = AssessmentItem::defaultScale();
 
-        for ($itemNumber = 1; $itemNumber <= 3; $itemNumber++) {
+        // Kuesioner Self-Efficacy Remaja (Lismidiati et al., 2022) — 23 pernyataan favorable (STS=1 .. SS=5)
+        $statements = [
+            1 => 'Saya yakin bahwa saya mampu menjaga diri saya dari infeksi HPV',
+            2 => 'Saya yakin bahwa saya tidak akan tertular infeksi menular seksual seperti infeksi HPV',
+            3 => 'Saya yakin bahwa saya tidak akan terlibat dalam pergaulan bebas',
+            4 => 'Saya yakin bahwa saya tidak akan memilih teman bergaul yang memiliki perilaku negatif',
+            5 => 'Saya yakin saya mampu memilih teman bergaul saya',
+            6 => 'Saya yakin dapat divaksinasi HPV meskipun saya masih sekolah',
+            7 => 'Saya yakin dapat divaksinasi HPV atas persetujuan orang tua saya',
+            8 => 'Saya yakin bahwa saya dapat divaksinasi HPV, meskipun khawatir akan membuat saya nyeri',
+            9 => 'Saya yakin bahwa saya dapat divaksinasi HPV meskipun teman saya mengecilkan hati saya',
+            10 => 'Saya yakin bahwa anjuran dokter/tenaga kesehatan dapat mendorong orang tua saya untuk bersedia memfasilitasi saya dalam pemberian vaksinasi HPV',
+            11 => 'Saya yakin bahwa saya dapat divaksinasi HPV sesuai dengan jadwal yang ditentukan',
+            12 => 'Saya yakin bahwa saya dapat divaksinasi HPV jika orang tua saya dapat membeli vaksin',
+            13 => 'Saya yakin akan mendapatkan informasi tentang vaksinasi HPV yang mendorong saya bersedia untuk divaksinasi HPV',
+            14 => 'Saya yakin persetujuan dari orang tua mendorong saya untuk bersedia divaksinasi HPV',
+            15 => 'Saya yakin anjuran guru dapat mendorong saya untuk bersedia divaksinasi HPV',
+            16 => 'Saya yakin anjuran teman sebaya mendorong saya untuk bersedia divaksinasi HPV',
+            17 => 'Saya yakin orang tua saya akan setuju kalau saya menabung untuk kesehatan di sekolah',
+            18 => 'Saya yakin saya bisa menabung demi kesehatan reproduksi saya',
+            19 => 'Saya yakin tidak ada hambatan bagi saya dalam menabung untuk biaya pencegahan masalah kesehatan reproduksi',
+            20 => 'Saya yakin saya dapat mengatasi hambatan yang akan mengganggu saya untuk menabung untuk kesehatan reproduksi',
+            21 => 'Saya yakin, jika saya rajin menabung, saya dapat divaksinasi HPV',
+            22 => 'Saya yakin jika vaksinasi HPV diberikan secara gratis, akan menjadi pertimbangan bagi saya untuk dapat divaksinasi',
+            23 => 'Saya yakin jika harus membayar biaya vaksinasi HPV sebesar Rp.1.500.000, saya tetap bersedia.',
+        ];
+
+        AssessmentItem::query()
+            ->whereNotIn('item_number', array_keys($statements))
+            ->delete();
+
+        foreach ($statements as $itemNumber => $statement) {
             AssessmentItem::updateOrCreate(
                 ['item_number' => $itemNumber],
                 [
-                    'statement' => "[BUTIR PLACEHOLDER {$itemNumber}]",
+                    'statement' => $statement,
                     'is_reverse' => false,
                     'scale_min' => $scale['min'],
                     'scale_max' => $scale['max'],

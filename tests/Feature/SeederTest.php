@@ -9,13 +9,13 @@ use App\Models\QuizQuestion;
 use App\Services\CrosswordLayout;
 use Database\Seeders\ContentSeeder;
 
-test('content seeder creates 5 placeholder modules, 3 assessment items, validated crossword words, and 3 placeholder facts', function () {
+test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment items, validated crossword words, and 3 placeholder facts', function () {
     $this->seed(ContentSeeder::class);
 
     expect(Module::count())->toBe(5)
         ->and(ModuleCard::count())->toBe(15)
         ->and(QuizQuestion::count())->toBe(15)
-        ->and(AssessmentItem::count())->toBe(3)
+        ->and(AssessmentItem::count())->toBe(23)
         ->and(CrosswordWord::count())->toBe(8)
         ->and(CrosswordFact::count())->toBe(3);
 
@@ -37,10 +37,13 @@ test('content seeder creates 5 placeholder modules, 3 assessment items, validate
 
     foreach (AssessmentItem::orderBy('item_number')->get() as $index => $item) {
         $expectedNo = $index + 1;
-        expect($item->statement)->toBe("[BUTIR PLACEHOLDER {$expectedNo}]")
+        expect($item->item_number)->toBe($expectedNo)
+            ->and($item->statement)->not->toBeEmpty()
+            ->and($item->statement)->not->toContain('[BUTIR PLACEHOLDER')
+            ->and($item->is_reverse)->toBeFalse()
             ->and($item->scale_min)->toBe(1)
             ->and($item->scale_max)->toBe(5)
-            ->and($item->scale_labels)->toHaveCount(5);
+            ->and($item->scale_labels)->toBe(AssessmentItem::DEFAULT_SCALE_LABELS);
     }
 
     $words = CrosswordWord::orderBy('number')->get();

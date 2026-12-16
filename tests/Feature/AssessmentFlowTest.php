@@ -23,7 +23,7 @@ test('GET pretest does not create draft, first answer lazily creates draft with 
             ->where('kind', 'pretest')
             ->where('status', 'new')
             ->where('firstUnansweredIndex', 0)
-            ->has('items', 3)
+            ->has('items', 23)
         );
 
     expect(Assessment::where('user_id', $user->id)->count())->toBe(0);
@@ -35,7 +35,7 @@ test('GET pretest does not create draft, first answer lazily creates draft with 
     $this->actingAs($user)
         ->putJson(route('pretest.answer'), ['item_number' => 1, 'value' => 2])
         ->assertOk()
-        ->assertJson(['saved' => true, 'answered_count' => 1, 'total_items' => 3]);
+        ->assertJson(['saved' => true, 'answered_count' => 1, 'total_items' => 23]);
 
     $assessment = Assessment::where('user_id', $user->id)->where('type', 'pre')->first();
     expect($assessment)->not->toBeNull()
@@ -47,7 +47,7 @@ test('GET pretest does not create draft, first answer lazily creates draft with 
     $this->actingAs($user)
         ->putJson(route('pretest.answer'), ['item_number' => 1, 'value' => 5])
         ->assertOk()
-        ->assertJson(['saved' => true, 'answered_count' => 1, 'total_items' => 3]);
+        ->assertJson(['saved' => true, 'answered_count' => 1, 'total_items' => 23]);
 
     expect(AssessmentAnswer::where('assessment_id', $assessment->id)->count())->toBe(1)
         ->and(AssessmentAnswer::where('assessment_id', $assessment->id)->where('item_number', 1)->value('value'))->toBe(5);
@@ -200,10 +200,11 @@ test('posttest endpoints are locked until crossword completes, then work end-to-
         ->assertInertia(fn (Assert $page) => $page
             ->component('Assessment')
             ->where('kind', 'posttest')
-            ->has('items', 3)
+            ->has('items', 23)
         );
 
-    foreach ([1 => 5, 2 => 4, 3 => 5] as $itemNo => $val) {
+    for ($itemNo = 1; $itemNo <= 23; $itemNo++) {
+        $val = $itemNo % 2 === 1 ? 5 : 4;
         $this->actingAs($user)
             ->putJson(route('posttest.answer'), ['item_number' => $itemNo, 'value' => $val])
             ->assertOk();
@@ -216,8 +217,8 @@ test('posttest endpoints are locked until crossword completes, then work end-to-
     $postAssessment = Assessment::where('user_id', $user->id)->where('type', 'post')->firstOrFail();
     expect($postAssessment->status)->toBe('submitted')
         ->and($postAssessment->instrument_version)->toBe(config('sehati.instrument_version'))
-        ->and($postAssessment->total_score)->toBe(14)
-        ->and((float) $postAssessment->average_score)->toBe(4.67);
+        ->and($postAssessment->total_score)->toBe(104)
+        ->and((float) $postAssessment->average_score)->toBe(4.52);
 
     $journey = app(JourneyService::class)->forUser($user->fresh());
     expect($journey->progressPercent)->toBe(100)
@@ -253,7 +254,7 @@ test('completion screen is accessible only when submitted and teacher/admin are 
         ->get(route('pretest.completed'))
         ->assertRedirect(route('pretest.show'));
 
-    foreach ([1, 2, 3] as $itemNo) {
+    foreach (range(1, 23) as $itemNo) {
         $this->actingAs($student)->putJson(route('pretest.answer'), ['item_number' => $itemNo, 'value' => 3])->assertOk();
     }
     $this->actingAs($student)->post(route('pretest.submit'))->assertRedirect(route('pretest.completed'));
