@@ -30,7 +30,7 @@ const handleLogout = () => {
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
         <header class="sehati-header-gradient shadow-[var(--shadow-card)]">
             <div
-                class="mx-auto flex w-full max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-6"
+                class="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6"
             >
                 <Link
                     :href="beranda()"
@@ -91,7 +91,7 @@ const handleLogout = () => {
 
         <main
             :class="[
-                'mx-auto w-full max-w-4xl flex-1 px-4 py-5 sm:px-6',
+                'mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6',
                 showMainNav ? 'pb-24 md:pb-8' : 'pb-8',
             ]"
         >
@@ -105,7 +105,7 @@ const handleLogout = () => {
             ]"
         >
             <div
-                class="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6"
+                class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
                 <span>SEHATI — Edukasi Pencegahan Kanker Serviks</span>
                 <Link

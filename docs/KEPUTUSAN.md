@@ -127,3 +127,11 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 ## 13. Tema Visual Cartoon Glossy Multi-Warna (Permintaan Pengguna — Opsi B)
 - Atas permintaan pengguna, palet tema diperbarui dari gaya putih-pink lembut pada PRD bagian 12 menjadi gaya **cartoon glossy multi-warna** (header gradasi oranye-kuning, tombol utama pink-magenta glossy 3D dengan efek tekan, aksen teal-aqua pada progress bar dan panel info, kartu hijau emerald untuk status selesai, garis tepi kartun tebal `--color-cartoon-outline`, serta sorotan sel TTS kuning emas + aqua).
 - Seluruh perubahan warna, bayangan 3D, dan garis tepi dikelola terpusat di `resources/css/theme.css` dan `resources/css/app.css` (tanpa menulis warna literal di dalam komponen Vue), sambil menjaga permukaan isi kartu tetap terang demi kontras dan keterbacaan materi kesehatan.
+
+## 14. Tata Letak Bento Grid pada Beranda
+- **Tata letak Bento SEHATI (`Beranda.vue` & `AppLayout.vue` `max-w-5xl`):**
+  - Baris sapaan atas (`Halo, {Nama}`, tagline, `@username`, kelas, dan tautan `Privasi`).
+  - Baris Hero Bento 2 kolom (`lg:grid-cols-12`): kartu besar sorotan langkah aktif sekarang (`Lanjut ->`) + 2 kartu samping berisi total kemajuan (`ProgressBar`) dan ringkasan modul.
+  - Baris 4 kartu sejajar (`Perjalanan Belajarmu`: `sm:grid-cols-2 lg:grid-cols-4`) memakai `JourneyCard.vue` vertikal.
+  - Baris Bento bawah: kartu catatan semangat dengan tautan akun & privasi + 4 pintasan cepat (`Belajar`, `TTS`, `Hasil`, `Profil`) + kartu peta 5 modul.
+  - Tetap memakai seluruh data `JourneyService` yang sudah dikirim `BerandaController` tanpa menambah query database atau elemen fiktif di luar lingkup PRD.

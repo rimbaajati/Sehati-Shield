@@ -32,7 +32,7 @@ const resolvedTab = computed<BottomNavTab>(() =>
         data-test="bottom-nav"
     >
         <div
-            class="mx-auto grid w-full max-w-4xl grid-cols-4 gap-1 px-2 py-1.5"
+            class="mx-auto grid w-full max-w-5xl grid-cols-4 gap-1 px-2 py-1.5"
         >
             <Link
                 v-for="tab in MAIN_NAV_TABS"

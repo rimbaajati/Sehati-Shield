@@ -30,7 +30,7 @@ const resolvedTab = computed<MainNavTabKey>(() =>
         data-test="desktop-nav"
     >
         <div
-            class="mx-auto flex w-full max-w-4xl items-center gap-2 px-4 py-2 sm:px-6"
+            class="mx-auto flex w-full max-w-5xl items-center gap-2 px-4 py-2 sm:px-6"
         >
             <Link
                 v-for="tab in MAIN_NAV_TABS"
