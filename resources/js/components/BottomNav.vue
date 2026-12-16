@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { Lock } from '@lucide/vue';
 import { computed } from 'vue';
 import {
+    isMainNavTabLocked,
     MAIN_NAV_TABS,
     resolveMainNavTab,
     type MainNavTabKey,
 } from '@/composables/useMainNav';
+import type { JourneySummary } from '@/types/journey';
 
 export type BottomNavTab = MainNavTabKey;
 
@@ -13,10 +16,12 @@ const props = withDefaults(
     defineProps<{
         activeTab?: BottomNavTab;
         currentPath?: string;
+        journeySummary?: JourneySummary | null;
     }>(),
     {
         activeTab: undefined,
         currentPath: '',
+        journeySummary: null,
     },
 );
 
@@ -52,12 +57,26 @@ const resolvedTab = computed<BottomNavTab>(() =>
                     class="absolute top-0.5 h-1 w-8 rounded-full bg-primary"
                     aria-hidden="true"
                 />
-                <component
-                    :is="tab.icon"
-                    class="size-5 shrink-0"
-                    aria-hidden="true"
-                />
+                <span class="relative inline-flex items-center justify-center">
+                    <component
+                        :is="tab.icon"
+                        class="size-5 shrink-0"
+                        aria-hidden="true"
+                    />
+                    <Lock
+                        v-if="isMainNavTabLocked(tab.key, journeySummary)"
+                        class="absolute -top-1 -right-2.5 size-3 text-status-locked-text"
+                        aria-hidden="true"
+                        :data-test="`bottom-nav-lock-${tab.key}`"
+                    />
+                </span>
                 <span>{{ tab.label }}</span>
+                <span
+                    v-if="isMainNavTabLocked(tab.key, journeySummary)"
+                    class="sr-only"
+                >
+                    (terkunci)
+                </span>
             </Link>
         </div>
     </nav>

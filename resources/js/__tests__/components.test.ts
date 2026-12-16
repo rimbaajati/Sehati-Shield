@@ -5,7 +5,12 @@ import BottomNav from '@/components/BottomNav.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
-import type { JourneyStep } from '@/types/journey';
+import {
+    isMainNavTabLocked,
+    resolveMainNavTab,
+    resolveMainNavTabFromComponent,
+} from '@/composables/useMainNav';
+import type { JourneyStep, JourneySummary } from '@/types/journey';
 
 const LinkStub = {
     name: 'Link',
@@ -92,6 +97,78 @@ describe('DesktopNav', () => {
         expect(wrapper.text()).toContain('Belajar');
         expect(wrapper.text()).toContain('TTS');
         expect(wrapper.text()).toContain('Hasil');
+    });
+
+    it('updates active tab reactively when currentPath changes and shows locked badges from journeySummary', async () => {
+        const lockedSummary: JourneySummary = {
+            progressPercent: 0,
+            pretestTerkirim: false,
+            posttestTerkirim: false,
+            semuaModulSelesai: false,
+            crosswordSelesai: false,
+        };
+
+        const wrapper = mount(DesktopNav, {
+            props: {
+                currentPath: '/beranda?ref=1',
+                journeySummary: lockedSummary,
+            },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(
+            wrapper
+                .get('[data-test="desktop-nav-beranda"]')
+                .attributes('aria-current'),
+        ).toBe('page');
+        expect(
+            wrapper.find('[data-test="desktop-nav-lock-belajar"]').exists(),
+        ).toBe(true);
+        expect(
+            wrapper.find('[data-test="desktop-nav-lock-tts"]').exists(),
+        ).toBe(true);
+
+        await wrapper.setProps({ currentPath: '/hasil#ringkasan' });
+        expect(
+            wrapper
+                .get('[data-test="desktop-nav-beranda"]')
+                .attributes('aria-current'),
+        ).toBeUndefined();
+        expect(
+            wrapper
+                .get('[data-test="desktop-nav-hasil"]')
+                .attributes('aria-current'),
+        ).toBe('page');
+    });
+});
+
+describe('useMainNav helpers', () => {
+    it('resolves tab keys cleanly from URL paths, query strings, and component names', () => {
+        expect(resolveMainNavTab(undefined, '/belajar?page=2')).toBe('belajar');
+        expect(resolveMainNavTab(undefined, '/tts/#top')).toBe('tts');
+        expect(resolveMainNavTab(undefined, '/hasil/')).toBe('hasil');
+        expect(resolveMainNavTab(undefined, '/belajaran-lain')).toBe('beranda');
+        expect(resolveMainNavTabFromComponent('Tts')).toBe('tts');
+        expect(resolveMainNavTabFromComponent('Profile')).toBeNull();
+
+        expect(
+            isMainNavTabLocked('belajar', {
+                progressPercent: 0,
+                pretestTerkirim: false,
+                posttestTerkirim: false,
+                semuaModulSelesai: false,
+                crosswordSelesai: false,
+            }),
+        ).toBe(true);
+        expect(
+            isMainNavTabLocked('tts', {
+                progressPercent: 50,
+                pretestTerkirim: true,
+                posttestTerkirim: false,
+                semuaModulSelesai: true,
+                crosswordSelesai: false,
+            }),
+        ).toBe(false);
     });
 });
 

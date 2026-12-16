@@ -1,20 +1,25 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { Lock } from '@lucide/vue';
 import { computed } from 'vue';
 import {
+    isMainNavTabLocked,
     MAIN_NAV_TABS,
     resolveMainNavTab,
     type MainNavTabKey,
 } from '@/composables/useMainNav';
+import type { JourneySummary } from '@/types/journey';
 
 const props = withDefaults(
     defineProps<{
         activeTab?: MainNavTabKey;
         currentPath?: string;
+        journeySummary?: JourneySummary | null;
     }>(),
     {
         activeTab: undefined,
         currentPath: '',
+        journeySummary: null,
     },
 );
 
@@ -51,6 +56,18 @@ const resolvedTab = computed<MainNavTabKey>(() =>
                     aria-hidden="true"
                 />
                 <span>{{ tab.label }}</span>
+                <Lock
+                    v-if="isMainNavTabLocked(tab.key, journeySummary)"
+                    class="size-3.5 shrink-0 text-status-locked-text"
+                    aria-hidden="true"
+                    :data-test="`desktop-nav-lock-${tab.key}`"
+                />
+                <span
+                    v-if="isMainNavTabLocked(tab.key, journeySummary)"
+                    class="sr-only"
+                >
+                    (terkunci)
+                </span>
                 <span
                     v-if="resolvedTab === tab.key"
                     class="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-primary"

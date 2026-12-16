@@ -4,6 +4,12 @@ import { LogOut, ShieldCheck, UserCircle2 } from '@lucide/vue';
 import { computed } from 'vue';
 import BottomNav from '@/components/BottomNav.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
+import {
+    MAIN_NAV_COMPONENTS,
+    resolveMainNavTab,
+    resolveMainNavTabFromComponent,
+    type MainNavTabKey,
+} from '@/composables/useMainNav';
 import { beranda, logout } from '@/routes';
 import { show as showPrivacy } from '@/routes/privacy';
 import { edit as editProfile } from '@/routes/profile';
@@ -18,8 +24,16 @@ const showMainNav = computed(() => {
         return false;
     }
 
-    return ['Beranda', 'Belajar', 'Tts', 'Hasil'].includes(page.component);
+    return (MAIN_NAV_COMPONENTS as readonly string[]).includes(page.component);
 });
+
+const activeMainTab = computed<MainNavTabKey>(
+    () =>
+        resolveMainNavTabFromComponent(page.component) ??
+        resolveMainNavTab(undefined, page.url),
+);
+
+const isProfilePage = computed(() => page.component === 'Profile');
 
 const handleLogout = () => {
     router.flushAll();
@@ -63,8 +77,14 @@ const handleLogout = () => {
                     <Link
                         v-if="isParticipant"
                         :href="editProfile()"
+                        :aria-current="isProfilePage ? 'page' : undefined"
                         aria-label="Profil akun"
-                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-brand-on-gradient/30 bg-brand-on-gradient/15 px-3 text-sm font-medium text-brand-on-gradient transition hover:bg-brand-on-gradient/25"
+                        :class="[
+                            'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-medium text-brand-on-gradient transition',
+                            isProfilePage
+                                ? 'border-brand-on-gradient bg-brand-on-gradient/30 font-bold'
+                                : 'border-brand-on-gradient/30 bg-brand-on-gradient/15 hover:bg-brand-on-gradient/25',
+                        ]"
                         data-test="header-profile-link"
                     >
                         <UserCircle2 class="size-5" aria-hidden="true" />
@@ -87,7 +107,12 @@ const handleLogout = () => {
             </div>
         </header>
 
-        <DesktopNav v-if="showMainNav" />
+        <DesktopNav
+            v-if="showMainNav"
+            :active-tab="activeMainTab"
+            :current-path="page.url"
+            :journey-summary="page.props.journey"
+        />
 
         <main
             :class="[
@@ -118,6 +143,11 @@ const handleLogout = () => {
             </div>
         </footer>
 
-        <BottomNav v-if="showMainNav" />
+        <BottomNav
+            v-if="showMainNav"
+            :active-tab="activeMainTab"
+            :current-path="page.url"
+            :journey-summary="page.props.journey"
+        />
     </div>
 </template>

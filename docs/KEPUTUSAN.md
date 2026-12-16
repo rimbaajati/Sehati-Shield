@@ -122,6 +122,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 ## 12. Navigasi Responsif Mobile & Desktop (Opsi 1)
 - **Navigasi bawah khusus mobile (`< 768 px`):** `BottomNav.vue` diberi kelas `md:hidden` agar hanya tampil pada layar ponsel dan tidak muncul pada tablet/desktop.
 - **Navigasi atas desktop (`>= 768 px`):** `DesktopNav.vue` (`hidden md:block`) menampilkan 4 tab utama (`Beranda`, `Belajar`, `TTS`, `Hasil`) di bawah header gradasi SEHATI menggunakan sumber konfigurasi bersama `useMainNav.ts`.
+- **Sinkronisasi reaktif tata letak persisten:** `AppLayout.vue` meneruskan `activeTab` (berbasis `page.component`), `currentPath` (`page.url`), dan `journeySummary` (`page.props.journey`) ke `DesktopNav` serta `BottomNav` agar tab aktif selalu diperbarui saat berpindah halaman via Inertia tanpa remount, serta menampilkan penanda gembok kecil saat `Belajar` atau `TTS` masih terkunci.
 - **Halaman fokus & footer:** Keduanya hanya tampil pada `Beranda`, `Belajar`, `Tts`, dan `Hasil` untuk peran `peserta`; pada layar `>= md`, footer *Kebijakan Privasi* tetap ditampilkan dan lebar wadah diperluas ke `max-w-4xl`.
 
 ## 13. Tema Visual Cartoon Glossy Multi-Warna (Permintaan Pengguna — Opsi B)
