@@ -169,6 +169,8 @@ final class CrosswordService
      * @return array{
      *     correctCells: list<string>,
      *     incorrectCells: list<string>,
+     *     correctWords: int,
+     *     totalWords: int,
      * }
      */
     public function checkEntries(User $user): array
@@ -202,6 +204,8 @@ final class CrosswordService
         return [
             'correctCells' => $correctCells,
             'incorrectCells' => $incorrectCells,
+            'correctWords' => $layout->countCorrectWords($entries),
+            'totalWords' => $layout->wordCount(),
         ];
     }
 

@@ -283,19 +283,23 @@ const handleCheck = async () => {
         const data = await postTtsAction<{
             correctCells?: string[];
             incorrectCells?: string[];
+            correctWords?: number;
+            totalWords?: number;
         }>(ttsCheckRoute.url());
 
         const correctCells = data.correctCells ?? [];
         const incorrectCells = data.incorrectCells ?? [];
+        const correctWords = data.correctWords ?? 0;
+        const totalWords = data.totalWords ?? boardData?.words.length ?? 0;
         crossword.applyCheckResult(correctCells, incorrectCells);
 
         if (correctCells.length === 0 && incorrectCells.length === 0) {
             feedbackMessage.value =
                 'Belum ada kotak yang terisi untuk diperiksa.';
         } else if (incorrectCells.length === 0) {
-            feedbackMessage.value = `${correctCells.length} kotak yang sudah diisi semuanya tepat.`;
+            feedbackMessage.value = `Skor kata sementara: ${correctWords} dari ${totalWords} kata benar (${correctCells.length} kotak sudah diisi tepat).`;
         } else {
-            feedbackMessage.value = `Hasil periksa: ${correctCells.length} kotak benar, ${incorrectCells.length} kotak perlu diperbaiki.`;
+            feedbackMessage.value = `Hasil periksa: ${correctWords} dari ${totalWords} kata benar (${correctCells.length} kotak benar, ${incorrectCells.length} kotak perlu diperbaiki).`;
         }
 
         liveAnnouncement.value = feedbackMessage.value;
@@ -582,9 +586,14 @@ const handleReset = async (asPlayAgain = false) => {
                                 Hebat! Teka-Teki Silang Selesai
                             </h2>
                             <p class="text-sm leading-relaxed text-foreground">
-                                Kamu sudah mengisi seluruh kata dengan tepat.
-                                Langkah <strong>Posttest</strong> kini terbuka
-                                untuk melanjutkan perjalanan belajarmu.
+                                Kamu sudah mengisi seluruh
+                                <strong>
+                                    {{ boardData.words.length }} dari
+                                    {{ boardData.words.length }} kata
+                                </strong>
+                                dengan tepat. Langkah <strong>Posttest</strong>
+                                kini terbuka untuk melanjutkan perjalanan
+                                belajarmu.
                             </p>
                         </div>
                     </div>

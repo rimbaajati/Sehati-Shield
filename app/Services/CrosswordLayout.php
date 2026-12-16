@@ -37,9 +37,9 @@ use InvalidArgumentException;
  */
 final class CrosswordLayout
 {
-    public const int MAX_ROWS = 15;
+    public const int MAX_ROWS = 18;
 
-    public const int MAX_COLS = 11;
+    public const int MAX_COLS = 15;
 
     private int $rowCount = 0;
 
@@ -113,6 +113,42 @@ final class CrosswordLayout
     public function totalCells(): int
     {
         return count($this->activeCells);
+    }
+
+    public function wordCount(): int
+    {
+        return count($this->words);
+    }
+
+    /**
+     * Menghitung jumlah kata yang seluruh kotak hurufnya sudah diisi dengan benar (1 poin per kata).
+     *
+     * @param  array<string, string>  $entries
+     */
+    public function countCorrectWords(array $entries): int
+    {
+        $correctWords = 0;
+
+        foreach ($this->words as $word) {
+            $allMatch = true;
+
+            for ($offset = 0; $offset < $word['length']; $offset++) {
+                $r = $word['direction'] === 'mendatar' ? $word['row'] : $word['row'] + $offset;
+                $c = $word['direction'] === 'mendatar' ? $word['col'] + $offset : $word['col'];
+                $key = self::cellKey($r, $c);
+
+                if (($entries[$key] ?? null) !== $word['answer'][$offset]) {
+                    $allMatch = false;
+                    break;
+                }
+            }
+
+            if ($allMatch) {
+                $correctWords++;
+            }
+        }
+
+        return $correctWords;
     }
 
     /**

@@ -16,7 +16,7 @@ test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment 
         ->and(ModuleCard::count())->toBe(15)
         ->and(QuizQuestion::count())->toBe(15)
         ->and(AssessmentItem::count())->toBe(23)
-        ->and(CrosswordWord::count())->toBe(8)
+        ->and(CrosswordWord::count())->toBe(20)
         ->and(CrosswordFact::count())->toBe(3);
 
     foreach (Module::with(['cards', 'quizQuestions'])->get() as $module) {
@@ -55,7 +55,7 @@ test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment 
     $layout = CrosswordLayout::fromWords($words);
     expect($layout->rowCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_ROWS)
         ->and($layout->colCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_COLS)
-        ->and($layout->words())->toHaveCount(8);
+        ->and($layout->words())->toHaveCount(20);
 
     foreach (CrosswordFact::orderBy('urutan')->get() as $fact) {
         expect($fact->teks)->toStartWith('[PLACEHOLDER]');

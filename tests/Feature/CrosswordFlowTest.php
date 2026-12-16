@@ -37,9 +37,9 @@ test('CrosswordLayout validates seeded layout and rejects invalid layouts', func
     $service = app(CrosswordService::class);
     $layout = $service->layout();
 
-    expect($layout->rowCount())->toBe(12)
-        ->and($layout->colCount())->toBe(10)
-        ->and($layout->words())->toHaveCount(8);
+    expect($layout->rowCount())->toBe(17)
+        ->and($layout->colCount())->toBe(15)
+        ->and($layout->words())->toHaveCount(20);
 
     // Contoh kecil manual yang sah dan berbagi nomor awal pada (0,0)
     $small = CrosswordLayout::fromWords([
@@ -74,14 +74,14 @@ test('CrosswordLayout validates seeded layout and rejects invalid layouts', func
     ]))->toThrow(InvalidArgumentException::class, 'negatif');
 
     expect(fn () => CrosswordLayout::fromWords([
-        ['direction' => 'mendatar', 'answer' => 'SATU', 'row' => 0, 'col' => 9, 'clue' => 'Angka pertama'],
-        ['direction' => 'menurun', 'answer' => 'SAPI', 'row' => 0, 'col' => 9, 'clue' => 'Hewan ternak'],
+        ['direction' => 'mendatar', 'answer' => 'SATU', 'row' => 0, 'col' => 13, 'clue' => 'Angka pertama'],
+        ['direction' => 'menurun', 'answer' => 'SAPI', 'row' => 0, 'col' => 13, 'clue' => 'Hewan ternak'],
     ]))->toThrow(InvalidArgumentException::class, 'ukuran maksimum');
 
-    // Ukuran melebihi 15 baris
+    // Ukuran melebihi 18 baris
     expect(fn () => CrosswordLayout::fromWords([
-        ['direction' => 'mendatar', 'answer' => 'SATU', 'row' => 14, 'col' => 0, 'clue' => 'Angka pertama'],
-        ['direction' => 'menurun', 'answer' => 'DUA', 'row' => 14, 'col' => 2, 'clue' => 'Bilangan setelah satu'],
+        ['direction' => 'mendatar', 'answer' => 'SATU', 'row' => 16, 'col' => 0, 'clue' => 'Angka pertama'],
+        ['direction' => 'menurun', 'answer' => 'DUA', 'row' => 16, 'col' => 2, 'clue' => 'Bilangan setelah satu'],
     ]))->toThrow(InvalidArgumentException::class, 'ukuran maksimum');
 
     // Kata tidak berpotongan / tidak terhubung
@@ -129,8 +129,9 @@ test('GET /tts never sends answer letters when unlocked and omits grid when lock
             ->where('board', null)
         );
 
-    // Saat terbuka dan papan kosong: tidak ada answer key maupun huruf jawaban seperti VAKSIN
+    // Saat terbuka dan papan kosong: tidak ada answer key maupun huruf jawaban
     $readyUser = createUserReadyForTts();
+    $totalCells = count(app(CrosswordService::class)->layout()->answerMap());
 
     $response = $this->actingAs($readyUser)->get('/tts');
     $response->assertOk()
@@ -138,16 +139,16 @@ test('GET /tts never sends answer letters when unlocked and omits grid when lock
             ->component('Tts')
             ->where('locked', false)
             ->where('completed', false)
-            ->has('board.grid.cells', 44)
-            ->has('board.words', 8)
+            ->has('board.grid.cells', $totalCells)
+            ->has('board.words', 20)
             ->missing('board.words.0.answer')
             ->where('board.facts', [])
         );
 
     $rawContent = $response->getContent();
-    expect($rawContent)->not->toContain('VAKSIN')
-        ->and($rawContent)->not->toContain('HIGIENIS')
-        ->and($rawContent)->not->toContain('SERVIKS');
+    expect($rawContent)->not->toContain('PENCEGAHAN')
+        ->and($rawContent)->not->toContain('KEKEBALAN')
+        ->and($rawContent)->not->toContain('VAKSIN');
 });
 
 test('PUT /tts/isi validates active cells, letters, clearing, upsert, and rejects revealed board', function () {
@@ -161,39 +162,39 @@ test('PUT /tts/isi validates active cells, letters, clearing, upsert, and reject
 
     // Nilai lebih dari 1 huruf atau angka ditolak 422
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => 'AB']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => 'AB']])
         ->assertStatus(422);
 
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => '1']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => '1']])
         ->assertStatus(422);
 
     // Simpan huruf kecil dinormalisasi menjadi kapital dan upsert tanpa duplikasi baris
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => 'a']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => 'a']])
         ->assertOk()
         ->assertJsonPath('saved', true)
-        ->assertJsonPath('entries.0,4', 'A')
+        ->assertJsonPath('entries.3,0', 'A')
         ->assertJsonPath('selesai', false);
 
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => 's', '1,4' => 'e']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => 'h', '4,0' => 'p']])
         ->assertOk()
-        ->assertJsonPath('entries.0,4', 'S')
-        ->assertJsonPath('entries.1,4', 'E');
+        ->assertJsonPath('entries.3,0', 'H')
+        ->assertJsonPath('entries.4,0', 'P');
 
     expect(GameProgress::where('user_id', $user->id)->where('game_type', 'crossword')->count())->toBe(1);
 
     // Kosongkan sel
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['1,4' => null]])
+        ->putJson('/tts/isi', ['entries' => ['4,0' => null]])
         ->assertOk()
-        ->assertJsonMissingPath('entries.1,4');
+        ->assertJsonMissingPath('entries.4,0');
 
     // Setelah ungkap jawaban, perubahan ditolak
     $this->actingAs($user)->postJson('/tts/ungkap')->assertOk();
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => 'X']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => 'X']])
         ->assertStatus(422);
 });
 
@@ -258,17 +259,19 @@ test('POST /tts/periksa reports correct and incorrect filled cells without leaki
     $this->seed(ContentSeeder::class);
     $user = createUserReadyForTts();
 
-    // (0,4) benar 'S', (1,4) salah 'X'
+    // (3,0)-(5,0) membentuk kata 'HPV' dengan benar; (4,1) salah 'X' (asli 'E')
     $this->actingAs($user)
-        ->putJson('/tts/isi', ['entries' => ['0,4' => 'S', '1,4' => 'X']])
+        ->putJson('/tts/isi', ['entries' => ['3,0' => 'H', '4,0' => 'P', '5,0' => 'V', '4,1' => 'X']])
         ->assertOk();
 
     $res = $this->actingAs($user)
         ->postJson('/tts/periksa')
         ->assertOk()
         ->assertJson([
-            'correctCells' => ['0,4'],
-            'incorrectCells' => ['1,4'],
+            'correctCells' => ['3,0', '4,0', '5,0'],
+            'incorrectCells' => ['4,1'],
+            'correctWords' => 1,
+            'totalWords' => 20,
         ]);
 
     expect($res->getContent())->not->toContain('E');
@@ -386,22 +389,22 @@ test('all TTS actions are rejected before module 5 completes and for non-partici
         app()->detectEnvironment(fn () => 'testing');
     }
 
-    $this->actingAs($notReady)->putJson('/tts/isi', ['entries' => ['0,4' => 'S']])->assertForbidden();
+    $this->actingAs($notReady)->putJson('/tts/isi', ['entries' => ['3,0' => 'H']])->assertForbidden();
     $this->actingAs($notReady)->postJson('/tts/periksa')->assertForbidden();
-    $this->actingAs($notReady)->postJson('/tts/hint', ['cell' => '0,4'])->assertForbidden();
+    $this->actingAs($notReady)->postJson('/tts/hint', ['cell' => '3,0'])->assertForbidden();
     $this->actingAs($notReady)->postJson('/tts/ungkap')->assertForbidden();
     $this->actingAs($notReady)->postJson('/tts/ulangi')->assertForbidden();
 
     // Guru dan admin ditolak
     $guru = User::factory()->create(['role' => 'guru']);
-    $this->actingAs($guru)->putJson('/tts/isi', ['entries' => ['0,4' => 'S']])->assertForbidden();
+    $this->actingAs($guru)->putJson('/tts/isi', ['entries' => ['3,0' => 'H']])->assertForbidden();
     $this->actingAs($guru)->postJson('/tts/periksa')->assertForbidden();
-    $this->actingAs($guru)->postJson('/tts/hint', ['cell' => '0,4'])->assertForbidden();
+    $this->actingAs($guru)->postJson('/tts/hint', ['cell' => '3,0'])->assertForbidden();
     $this->actingAs($guru)->postJson('/tts/ungkap')->assertForbidden();
     $this->actingAs($guru)->postJson('/tts/ulangi')->assertForbidden();
 
     $admin = User::factory()->create(['role' => 'admin']);
-    $this->actingAs($admin)->putJson('/tts/isi', ['entries' => ['0,4' => 'S']])->assertForbidden();
+    $this->actingAs($admin)->putJson('/tts/isi', ['entries' => ['3,0' => 'H']])->assertForbidden();
 });
 
 test('crossword progress and completion are strictly isolated per user', function () {

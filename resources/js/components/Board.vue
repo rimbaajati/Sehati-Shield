@@ -211,7 +211,12 @@ defineExpose({
 </script>
 
 <template>
-    <div class="relative mx-auto w-full max-w-[440px]">
+    <div
+        :class="[
+            'relative mx-auto w-full',
+            grid.cols > 11 ? 'max-w-[580px]' : 'max-w-[440px]',
+        ]"
+    >
         <!-- Input tersembunyi secara visual (bukan display:none) untuk papan ketik ponsel Android/iOS -->
         <input
             ref="mobileInputRef"
@@ -231,50 +236,56 @@ defineExpose({
             @keydown="handleSharedKeydown($event, false)"
         />
 
-        <div
-            role="grid"
-            aria-label="Papan Teka-Teki Silang"
-            :aria-rowcount="grid.rows"
-            :aria-colcount="grid.cols"
-            class="grid w-full gap-[2px] rounded-2xl border border-border bg-card p-2 shadow-[var(--shadow-card)] sm:gap-1 sm:p-3"
-            data-test="tts-board"
-        >
+        <div class="w-full overflow-x-auto pb-1">
             <div
-                v-for="(rowCells, rowIndex) in rows"
-                :key="`row-${rowIndex}`"
-                role="row"
-                :aria-rowindex="rowIndex + 1"
-                class="grid gap-[2px] sm:gap-1"
+                role="grid"
+                aria-label="Papan Teka-Teki Silang"
+                :aria-rowcount="grid.rows"
+                :aria-colcount="grid.cols"
+                class="grid w-full gap-[2px] rounded-2xl border-2 border-cartoon-outline bg-card p-2 shadow-[var(--shadow-card)] sm:gap-1 sm:p-3"
                 :style="{
-                    gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                    minWidth:
+                        grid.cols > 11 ? `${grid.cols * 31}px` : undefined,
                 }"
+                data-test="tts-board"
             >
-                <template
-                    v-for="(cell, colIndex) in rowCells"
-                    :key="`cell-${rowIndex}-${colIndex}`"
+                <div
+                    v-for="(rowCells, rowIndex) in rows"
+                    :key="`row-${rowIndex}`"
+                    role="row"
+                    :aria-rowindex="rowIndex + 1"
+                    class="grid gap-[2px] sm:gap-1"
+                    :style="{
+                        gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+                    }"
                 >
-                    <Cell
-                        v-if="cell !== null"
-                        :ref="(el) => registerCellRef(cell.key, el)"
-                        :cell="cell"
-                        :letter="entries[cell.key] ?? ''"
-                        :is-selected="selectedCell === cell.key"
-                        :is-in-active-word="activeWordCellSet.has(cell.key)"
-                        :feedback="checkMarks[cell.key]"
-                        :is-hint="Boolean(hintCells[cell.key])"
-                        :is-revealed="revealed"
-                        :across-word="wordsByCell[cell.key]?.mendatar"
-                        :down-word="wordsByCell[cell.key]?.menurun"
-                        @select="handleCellSelect"
-                        @cell-keydown="handleSharedKeydown($event, true)"
-                    />
-                    <div
-                        v-else
-                        aria-hidden="true"
-                        class="aspect-square w-full min-w-[28px] rounded-md border border-cell-block-border bg-cell-block-bg"
-                        :data-test="`tts-block-${rowIndex},${colIndex}`"
-                    />
-                </template>
+                    <template
+                        v-for="(cell, colIndex) in rowCells"
+                        :key="`cell-${rowIndex}-${colIndex}`"
+                    >
+                        <Cell
+                            v-if="cell !== null"
+                            :ref="(el) => registerCellRef(cell.key, el)"
+                            :cell="cell"
+                            :letter="entries[cell.key] ?? ''"
+                            :is-selected="selectedCell === cell.key"
+                            :is-in-active-word="activeWordCellSet.has(cell.key)"
+                            :feedback="checkMarks[cell.key]"
+                            :is-hint="Boolean(hintCells[cell.key])"
+                            :is-revealed="revealed"
+                            :across-word="wordsByCell[cell.key]?.mendatar"
+                            :down-word="wordsByCell[cell.key]?.menurun"
+                            @select="handleCellSelect"
+                            @cell-keydown="handleSharedKeydown($event, true)"
+                        />
+                        <div
+                            v-else
+                            aria-hidden="true"
+                            class="aspect-square w-full min-w-[28px] rounded-md border border-cell-block-border bg-cell-block-bg"
+                            :data-test="`tts-block-${rowIndex},${colIndex}`"
+                        />
+                    </template>
+                </div>
             </div>
         </div>
     </div>
