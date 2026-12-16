@@ -33,9 +33,22 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'consent'])->group(function () {
     Route::get('/beranda', [BerandaController::class, 'index'])->name('beranda');
 
-    Route::get('/pretest', [AssessmentController::class, 'pretest'])
-        ->middleware('journey:pretest')
-        ->name('pretest.show');
+    Route::middleware('journey:pretest')->group(function () {
+        Route::get('/pretest', [AssessmentController::class, 'show'])
+            ->defaults('type', 'pre')
+            ->name('pretest.show');
+        Route::put('/pretest/jawaban', [AssessmentController::class, 'saveAnswer'])
+            ->middleware('throttle:assessment-autosave')
+            ->defaults('type', 'pre')
+            ->name('pretest.answer');
+        Route::post('/pretest/kirim', [AssessmentController::class, 'submit'])
+            ->defaults('type', 'pre')
+            ->name('pretest.submit');
+    });
+
+    Route::get('/pretest/selesai', [AssessmentController::class, 'completed'])
+        ->defaults('type', 'pre')
+        ->name('pretest.completed');
 
     Route::get('/belajar', [BelajarController::class, 'index'])->name('belajar.index');
     Route::get('/belajar/{no}', [BelajarController::class, 'show'])
@@ -44,9 +57,22 @@ Route::middleware(['auth', 'consent'])->group(function () {
 
     Route::get('/tts', [TtsController::class, 'show'])->name('tts.show');
 
-    Route::get('/posttest', [AssessmentController::class, 'posttest'])
-        ->middleware('journey:posttest')
-        ->name('posttest.show');
+    Route::middleware('journey:posttest')->group(function () {
+        Route::get('/posttest', [AssessmentController::class, 'show'])
+            ->defaults('type', 'post')
+            ->name('posttest.show');
+        Route::put('/posttest/jawaban', [AssessmentController::class, 'saveAnswer'])
+            ->middleware('throttle:assessment-autosave')
+            ->defaults('type', 'post')
+            ->name('posttest.answer');
+        Route::post('/posttest/kirim', [AssessmentController::class, 'submit'])
+            ->defaults('type', 'post')
+            ->name('posttest.submit');
+    });
+
+    Route::get('/posttest/selesai', [AssessmentController::class, 'completed'])
+        ->defaults('type', 'post')
+        ->name('posttest.completed');
 
     Route::get('/hasil', [HasilController::class, 'show'])->name('hasil.show');
 

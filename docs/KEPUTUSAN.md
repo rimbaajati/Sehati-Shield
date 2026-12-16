@@ -54,3 +54,15 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 ## 8. Pembersihan Sisa Starter Kit & Perintah Lokal
 - Sisa starter kit yang tidak dipakai di PRD (`HandleAppearance`, `useAppearance`, `useCurrentUrl`, `useInitials`, `ui/sidebar`, `ui/input-otp`, `ui/navigation-menu`, `ui/breadcrumb`, `views: true` bawaan Fortify yang mengekspos `/user/confirm-password`, serta `Features::updatePasswords()`) dihapus/dinonaktifkan; rute `/masuk` dan `/daftar` didefinisikan eksplisit pada `routes/web.php`.
 - Perintah `sehati:progres` dan `sehati:reset` hanya berjalan pada `APP_ENV=local` dan menolak eksekusi di luar lingkungan `local`.
+
+## 9. Asesmen Self-Efficacy Pretest & Posttest (Prompt 3)
+- **Sumber kebenaran skala & butir:** Definisi skala (`scale_min`, `scale_max`, `scale_labels`) bersumber tunggal dari `App\Models\AssessmentItem` (`defaultScale()` dan kolom pada `assessment_items`).
+- **Penghitungan skor (`App\Services\SelfEfficacyScorer`):**
+  - Skor hanya dihitung di server dan tidak pernah diterima dari klien.
+  - Skor butir normal = nilai jawaban; skor butir `is_reverse` = `(scale_min + scale_max) - nilai jawaban`.
+  - Total = jumlah skor seluruh butir; rata-rata = `round(total / jumlah_butir, 2)`.
+  - **Catatan penting:** aturan skor final wajib mengikuti ketentuan instrumen self-efficacy resmi saat instrumen tersebut diterima dari pemberi tugas/peninjau.
+- **Versi instrumen & draft malas:** Kolom `assessments.instrument_version` diisi dari `config('sehati.instrument_version')` (awal: `placeholder-0`) saat draft pertama kali dibuat pada `PUT /pretest/jawaban` atau `PUT /posttest/jawaban` (`GET` tidak pernah membuat draft).
+- **Simpan otomatis tanpa penyimpanan browser:** Komposabel `useAssessmentAutosave` mengirim jawaban per butir memakai klien HTTP resmi Inertia v3 (`http.getClient().request`) dengan antrean dan backoff retry **hanya di memori** (tidak menggunakan `localStorage` atau `sessionStorage` demi keamanan data kesehatan pada perangkat bersama).
+- **Layar penutup netral (`/pretest/selesai`, `/posttest/selesai`):** Tidak memakai middleware `journey` yang mengalihkan `submitted` ke `/hasil`, tetapi memeriksa autentikasi, persetujuan, peran peserta, dan status `submitted` asesmen terkait.
+- **Paket `laravel/passkeys`:** Tidak tercantum di `composer.json` proyek; hanya ada sebagai dependensi internal `laravel/fortify` di `composer.lock` dan seluruh fitur/rute/migrasi passkey tetap dinonaktifkan.

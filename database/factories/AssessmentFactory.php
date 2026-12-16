@@ -16,6 +16,7 @@ class AssessmentFactory extends Factory
         return [
             'user_id' => User::factory(),
             'type' => 'pre',
+            'instrument_version' => (string) config('sehati.instrument_version', 'placeholder-0'),
             'status' => 'draft',
             'total_score' => null,
             'average_score' => null,

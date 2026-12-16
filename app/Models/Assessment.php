@@ -7,7 +7,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $type
+ * @property string $instrument_version
+ * @property string $status
+ * @property int|null $total_score
+ * @property float|null $average_score
+ * @property Carbon|null $submitted_at
+ */
 class Assessment extends Model
 {
     /** @use HasFactory<AssessmentFactory> */
@@ -19,6 +30,7 @@ class Assessment extends Model
     protected $fillable = [
         'user_id',
         'type',
+        'instrument_version',
         'status',
         'total_score',
         'average_score',

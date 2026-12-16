@@ -79,22 +79,17 @@ class ContentSeeder extends Seeder
 
     private function seedAssessmentItems(): void
     {
-        $scaleLabels = [
-            'Sangat tidak yakin',
-            'Tidak yakin',
-            'Ragu-ragu',
-            'Yakin',
-            'Sangat yakin',
-        ];
+        $scale = AssessmentItem::defaultScale();
 
         for ($itemNumber = 1; $itemNumber <= 3; $itemNumber++) {
             AssessmentItem::updateOrCreate(
                 ['item_number' => $itemNumber],
                 [
                     'statement' => "[BUTIR PLACEHOLDER {$itemNumber}]",
-                    'scale_min' => 1,
-                    'scale_max' => 5,
-                    'scale_labels' => $scaleLabels,
+                    'is_reverse' => false,
+                    'scale_min' => $scale['min'],
+                    'scale_max' => $scale['max'],
+                    'scale_labels' => $scale['labels'],
                 ],
             );
         }

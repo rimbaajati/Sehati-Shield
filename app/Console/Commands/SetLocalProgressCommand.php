@@ -10,6 +10,7 @@ use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Services\JourneyService;
+use App\Services\SelfEfficacyScorer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,7 +23,7 @@ class SetLocalProgressCommand extends Command
 
     protected $description = 'Mengatur data progres uji seorang peserta ke titik perjalanan tertentu (khusus lingkungan local)';
 
-    public function handle(JourneyService $journeyService): int
+    public function handle(JourneyService $journeyService, SelfEfficacyScorer $scorer): int
     {
         if (! app()->environment('local')) {
             $this->error('Perintah sehati:progres hanya boleh dijalankan pada lingkungan local (APP_ENV=local).');
@@ -58,14 +59,14 @@ class SetLocalProgressCommand extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($user, $stepArg, $targetModule): void {
+        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer): void {
             $this->clearUserProgress($user);
 
             if ($stepArg === 'baru') {
                 return;
             }
 
-            $this->seedSubmittedAssessment($user, 'pre');
+            $this->seedSubmittedAssessment($user, 'pre', $scorer);
 
             if ($stepArg === 'pretest') {
                 return;
@@ -106,7 +107,7 @@ class SetLocalProgressCommand extends Command
                 return;
             }
 
-            $this->seedSubmittedAssessment($user, 'post');
+            $this->seedSubmittedAssessment($user, 'post', $scorer);
         });
 
         $journey = $journeyService->forUser($user->fresh() ?? $user);
@@ -124,34 +125,45 @@ class SetLocalProgressCommand extends Command
         $user->gameProgress()->delete();
     }
 
-    private function seedSubmittedAssessment(User $user, string $type): void
+    private function seedSubmittedAssessment(User $user, string $type, SelfEfficacyScorer $scorer): void
     {
-        $itemNumbers = AssessmentItem::query()
-            ->orderBy('item_number')
-            ->pluck('item_number')
-            ->all();
+        $items = AssessmentItem::query()->orderBy('item_number')->get();
 
-        if ($itemNumbers === []) {
-            $itemNumbers = [1, 2, 3];
+        if ($items->isEmpty()) {
+            $scale = AssessmentItem::defaultScale();
+            $items = collect([1, 2, 3])->map(fn (int $no) => new AssessmentItem([
+                'item_number' => $no,
+                'statement' => "[BUTIR PLACEHOLDER {$no}]",
+                'is_reverse' => false,
+                'scale_min' => $scale['min'],
+                'scale_max' => $scale['max'],
+                'scale_labels' => $scale['labels'],
+            ]));
         }
 
-        $value = $type === 'post' ? 4 : 3;
-        $totalScore = count($itemNumbers) * $value;
-        $averageScore = round($totalScore / count($itemNumbers), 2);
+        $answersMap = [];
+        foreach ($items as $item) {
+            $answersMap[$item->item_number] = $type === 'post'
+                ? min($item->scale_max, $item->scale_min + 3)
+                : min($item->scale_max, $item->scale_min + 2);
+        }
+
+        $scoreResult = $scorer->score($items, $answersMap);
 
         $assessment = Assessment::create([
             'user_id' => $user->id,
             'type' => $type,
+            'instrument_version' => (string) config('sehati.instrument_version', 'placeholder-0'),
             'status' => 'submitted',
-            'total_score' => $totalScore,
-            'average_score' => $averageScore,
+            'total_score' => $scoreResult->totalScore,
+            'average_score' => $scoreResult->averageScore,
             'submitted_at' => now(),
         ]);
 
-        foreach ($itemNumbers as $itemNumber) {
+        foreach ($answersMap as $itemNumber => $value) {
             AssessmentAnswer::create([
                 'assessment_id' => $assessment->id,
-                'item_number' => (int) $itemNumber,
+                'item_number' => $itemNumber,
                 'value' => $value,
             ]);
         }

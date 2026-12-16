@@ -2,12 +2,14 @@
 
 use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
+use App\Models\AssessmentItem;
 use App\Models\Consent;
 use App\Models\GameProgress;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Services\JourneyService;
+use App\Services\SelfEfficacyScorer;
 use Database\Seeders\ContentSeeder;
 
 test('sehati:progres sets expected state for every step and is idempotent in local environment', function () {
@@ -24,8 +26,16 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'pretest'])
             ->assertSuccessful();
         $journey = $service->forUser($user->fresh());
+        $preAssessment = Assessment::where('user_id', $user->id)->where('type', 'pre')->firstOrFail();
+        $items = AssessmentItem::orderBy('item_number')->get();
+        $answersMap = $preAssessment->answers()->pluck('value', 'item_number')->map(fn ($v) => (int) $v)->all();
+        $expectedScore = app(SelfEfficacyScorer::class)->score($items, $answersMap);
+
         expect($journey->progressPercent)->toBe(25)
             ->and($journey->pretestTerkirim)->toBeTrue()
+            ->and($preAssessment->instrument_version)->toBe(config('sehati.instrument_version'))
+            ->and($preAssessment->total_score)->toBe($expectedScore->totalScore)
+            ->and((float) $preAssessment->average_score)->toBe($expectedScore->averageScore)
             ->and(AssessmentAnswer::count())->toBe(3);
 
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul:3'])

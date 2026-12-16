@@ -12,18 +12,15 @@ class AssessmentItemFactory extends Factory
 {
     public function definition(): array
     {
+        $scale = AssessmentItem::defaultScale();
+
         return [
-            'item_number' => fake()->unique()->numberBetween(1, 50),
+            'item_number' => fake()->unique()->numberBetween(1, 100),
             'statement' => '[BUTIR PLACEHOLDER] Pernyataan asesmen.',
-            'scale_min' => 1,
-            'scale_max' => 5,
-            'scale_labels' => [
-                'Sangat tidak yakin',
-                'Tidak yakin',
-                'Ragu-ragu',
-                'Yakin',
-                'Sangat yakin',
-            ],
+            'is_reverse' => false,
+            'scale_min' => $scale['min'],
+            'scale_max' => $scale['max'],
+            'scale_labels' => $scale['labels'],
         ];
     }
 }
