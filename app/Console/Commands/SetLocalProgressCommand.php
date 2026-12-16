@@ -21,7 +21,7 @@ class SetLocalProgressCommand extends Command
 {
     protected $signature = 'sehati:progres
         {username : Username peserta}
-        {langkah : Titik perjalanan (baru|pretest|modul:1..5|tts|posttest)}';
+        {langkah : Titik perjalanan (baru|pretest|modul|modul:1..5|tts|posttest)}';
 
     protected $description = 'Mengatur data progres uji seorang peserta ke titik perjalanan tertentu (khusus lingkungan local)';
 
@@ -59,13 +59,13 @@ class SetLocalProgressCommand extends Command
         $targetModule = null;
         if (preg_match('/^modul:([1-5])$/', $stepArg, $matches) === 1) {
             $targetModule = (int) $matches[1];
-        } elseif (! in_array($stepArg, ['baru', 'pretest', 'tts', 'posttest'], true)) {
-            $this->error('Nilai langkah tidak valid. Gunakan: baru, pretest, modul:1 sampai modul:5, tts, atau posttest.');
+        } elseif (! in_array($stepArg, ['baru', 'pretest', 'modul', 'tts', 'posttest'], true)) {
+            $this->error('Nilai langkah tidak valid. Gunakan: baru, pretest, modul, modul:1 sampai modul:5, tts, atau posttest.');
 
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer, $moduleService, $crosswordService): void {
+        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer, $moduleService): void {
             $this->clearUserProgress($user);
 
             if ($stepArg === 'baru') {
@@ -83,13 +83,13 @@ class SetLocalProgressCommand extends Command
                 $this->seedCompletedModule($user, $moduleNumber, $moduleService);
             }
 
-            if ($targetModule !== null) {
+            // "modul" dan "modul:N" berhenti tepat setelah kelima modul (kuis TTS) selesai.
+            if ($targetModule !== null || $stepArg === 'modul') {
                 return;
             }
 
-            $crosswordService->seedCompletedForUser($user);
-
             if ($stepArg === 'tts') {
+                // Alias lama: seluruh modul (termasuk kuis TTS) sudah selesai.
                 return;
             }
 
@@ -115,21 +115,17 @@ class SetLocalProgressCommand extends Command
     {
         $module = Module::query()
             ->where('module_number', $moduleNumber)
-            ->with(['cards:id,module_id', 'quizQuestions'])
+            ->with(['cards:id,module_id'])
             ->first();
 
-        if ($module !== null && $module->cards->isNotEmpty() && $module->quizQuestions->isNotEmpty()) {
+        if ($module !== null && $module->cards->isNotEmpty()) {
             $totalCards = $module->cards->count();
             for ($cardNumber = 1; $cardNumber <= $totalCards; $cardNumber++) {
                 $moduleService->savePosition($user, $moduleNumber, $cardNumber);
             }
 
-            $answers = [];
-            foreach ($module->quizQuestions as $question) {
-                $answers[$question->id] = (int) $question->correct_index;
-            }
-
-            $moduleService->submitQuiz($user, $moduleNumber, $answers);
+            // Kuis modul kini berupa TTS: selesaikan papannya lewat CrosswordService.
+            $this->seedCrosswordForModule($user, $moduleNumber);
 
             return;
         }
@@ -151,6 +147,25 @@ class SetLocalProgressCommand extends Command
             'answers' => [1 => 0, 2 => 0, 3 => 0],
             'attempted_at' => now(),
         ]);
+    }
+
+    /**
+     * Menyelesaikan papan TTS modul lalu mencatat kuisnya sebagai lulus.
+     */
+    private function seedCrosswordForModule(User $user, int $moduleNumber): void
+    {
+        /** @var CrosswordService $crossword */
+        $crossword = app(CrosswordService::class);
+        $crossword->seedCompletedForUser($user, $moduleNumber);
+
+        $checked = $crossword->checkEntries($user, $moduleNumber);
+
+        app(ModuleService::class)->recordCrosswordQuiz(
+            $user,
+            $moduleNumber,
+            $checked['correctWords'],
+            $checked['totalWords'],
+        );
     }
 
     private function seedSubmittedAssessment(User $user, string $type, SelfEfficacyScorer $scorer): void

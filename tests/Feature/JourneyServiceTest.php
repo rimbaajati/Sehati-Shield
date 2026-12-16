@@ -26,10 +26,12 @@ test('journey service calculates statuses and progress across all stages', funct
         ->and($status->posttestTerkirim)->toBeFalse()
         ->and($status->step('pretest')?->status)->toBe(JourneyService::STATUS_BERJALAN)
         ->and($status->step('modul')?->status)->toBe(JourneyService::STATUS_TERKUNCI)
-        ->and($status->step('crossword')?->status)->toBe(JourneyService::STATUS_TERKUNCI)
         ->and($status->step('posttest')?->status)->toBe(JourneyService::STATUS_TERKUNCI);
 
-    // 2. Pretest terkirim -> 25%, modul 1 berjalan, modul 2-5 terkunci
+    // Langkah TTS mandiri sudah dihapus: kuis TTS melekat pada tiap modul.
+    expect($status->step('crossword'))->toBeNull();
+
+    // 2. Pretest terkirim -> 33%, modul 1 berjalan, modul 2-5 terkunci
     Assessment::factory()->create([
         'user_id' => $user->id,
         'type' => 'pre',
@@ -38,7 +40,7 @@ test('journey service calculates statuses and progress across all stages', funct
     ]);
 
     $status = $service->forUser($user->fresh());
-    expect($status->progressPercent)->toBe(25)
+    expect($status->progressPercent)->toBe(33)
         ->and($status->pretestTerkirim)->toBeTrue()
         ->and($status->step('pretest')?->status)->toBe(JourneyService::STATUS_SELESAI)
         ->and($status->step('modul')?->status)->toBe(JourneyService::STATUS_BERJALAN)
@@ -47,7 +49,8 @@ test('journey service calculates statuses and progress across all stages', funct
         ->and($status->module(2)?->status)->toBe(JourneyService::STATUS_TERKUNCI);
 
     // 3. Modul 1-5 selesai bertahap dengan skor terbaik tercatat dan modul selesai tetap terbuka
-    $expectedPercents = [1 => 30, 2 => 35, 3 => 40, 4 => 45, 5 => 50];
+    // Rumus 3 langkah: 33 + 5 modul x (100/3/5) ≈ 39, 46, 52, 59, 66.
+    $expectedPercents = [1 => 40, 2 => 47, 3 => 53, 4 => 60, 5 => 67];
     foreach ($expectedPercents as $moduleNumber => $expectedPercent) {
         ModuleProgress::factory()->create([
             'user_id' => $user->id,
@@ -81,21 +84,20 @@ test('journey service calculates statuses and progress across all stages', funct
     expect($status->semuaModulSelesai)->toBeTrue()
         ->and($status->step('modul')?->status)->toBe(JourneyService::STATUS_SELESAI)
         ->and($status->step('modul')?->progressText)->toBe('5 dari 5 modul')
-        ->and($status->step('crossword')?->status)->toBe(JourneyService::STATUS_BERJALAN)
-        ->and($status->step('posttest')?->status)->toBe(JourneyService::STATUS_TERKUNCI);
+        ->and($status->step('posttest')?->status)->toBe(JourneyService::STATUS_BERJALAN);
 
-    // 4. Crossword selesai -> 75%, posttest berjalan
+    // 4. Progres TTS per modul tetap tercatat, tetapi tidak lagi menjadi langkah.
     GameProgress::factory()->create([
         'user_id' => $user->id,
         'game_type' => 'crossword',
+        'module_number' => 1,
         'is_completed' => true,
         'completed_at' => now(),
     ]);
 
     $status = $service->forUser($user->fresh());
-    expect($status->progressPercent)->toBe(75)
+    expect($status->progressPercent)->toBe(67)
         ->and($status->crosswordSelesai)->toBeTrue()
-        ->and($status->step('crossword')?->status)->toBe(JourneyService::STATUS_SELESAI)
         ->and($status->step('posttest')?->status)->toBe(JourneyService::STATUS_BERJALAN);
 
     // 5. Posttest terkirim -> 100%, semua selesai
@@ -174,5 +176,9 @@ test('beranda request executes within a reasonable query budget', function () {
     DB::disableQueryLog();
 
     $response->assertOk();
-    expect(count($queries))->toBeLessThanOrEqual(10);
+
+    // Anggaran tetap konstan (bukan N+1). Sejak panel admin ada, satu query
+    // tambahan dipakai untuk membaca pengaturan pembelajaran (di-cache
+    // per-permintaan oleh SettingsStore sehingga tidak berulang).
+    expect(count($queries))->toBeLessThanOrEqual(11);
 });

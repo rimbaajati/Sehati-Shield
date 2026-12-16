@@ -131,164 +131,65 @@ class ContentSeeder extends Seeder
 
     private function seedCrosswordWords(): void
     {
-        // Sumber resmi: Kuesioner Crossword Puzzle Pencegahan Kanker Serviks pada Remaja (20 soal).
-        // Susunan grid 17 baris x 15 kolom divalidasi otomatis melalui CrosswordLayout.
-        $rawWords = [
-            [
-                'direction' => 'mendatar',
-                'answer' => 'PENCEGAHAN',
-                'row' => 4,
-                'col' => 0,
-                'clue' => 'Usaha supaya penyakit tidak datang',
+        // TTS kini menjadi kuis di akhir setiap modul: 20 kata resmi dibagi 4 kata
+        // per modul. Setiap papan divalidasi CrosswordLayout saat seeder dijalankan.
+        $byModule = [
+            1 => [
+                ['mendatar', 'SERVIKS', 0, 0, 'Nama lain leher rahim, bagian tubuh perempuan yang bisa terkena kanker ini'],
+                ['menurun', 'RAHIM', 0, 2, 'Kanker serviks tumbuh di leher ...'],
+                ['menurun', 'KANKER', 0, 5, 'Penyakit serius karena sel tubuh tumbuh tidak normal dan tidak terkendali'],
+                ['mendatar', 'INFEKSI', 2, 4, 'Kondisi saat virus atau kuman masuk dan menetap di dalam tubuh'],
             ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'HPV',
-                'row' => 3,
-                'col' => 0,
-                'clue' => 'Nama virus yang menjadi penyebab utama kanker serviks (3 huruf)',
+            2 => [
+                ['mendatar', 'PENCEGAHAN', 0, 0, 'Usaha supaya penyakit tidak datang'],
+                ['menurun', 'GURU', 0, 5, 'Orang yang mengajar di sekolah dan bisa memberi saran kesehatan'],
+                ['menurun', 'HPV', 0, 7, 'Nama virus yang menjadi penyebab utama kanker serviks (3 huruf)'],
+                ['mendatar', 'DOKTER', 2, 0, 'Tenaga kesehatan yang bisa kamu tanya tentang vaksin'],
             ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'SEHAT',
-                'row' => 3,
-                'col' => 4,
-                'clue' => 'Biasakan hidup ... untuk mencegah kanker serviks',
+            3 => [
+                ['mendatar', 'ROKOK', 0, 0, 'Barang berbahaya yang membuat tubuh lemah melawan virus; jauhi ya!'],
+                ['menurun', 'KEKEBALAN', 0, 2, 'Daya tahan tubuh untuk melawan penyakit'],
+                ['menurun', 'KEYAKINAN', 0, 4, 'Rasa percaya bahwa kamu mampu melakukan sesuatu'],
+                ['mendatar', 'SEHAT', 3, 1, 'Biasakan hidup ... untuk mencegah kanker serviks'],
             ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'KEYAKINAN',
-                'row' => 1,
-                'col' => 6,
-                'clue' => 'Rasa percaya bahwa kamu mampu melakukan sesuatu',
+            4 => [
+                ['mendatar', 'PASANGAN', 0, 0, 'Sering berganti-ganti ... saat dewasa membuat risiko tertular HPV lebih besar'],
+                ['menurun', 'SKRINING', 0, 2, 'Pemeriksaan ke tenaga kesehatan untuk mengecek lebih awal, dilakukan saat dewasa'],
+                ['mendatar', 'REMAJA', 2, 2, 'Sebutan untuk anak seusia kamu, yang penting belajar mencegah kanker serviks'],
+                ['mendatar', 'INFORMASI', 4, 1, 'Carilah ... yang benar dari sumber yang bisa dipercaya'],
             ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'RAHIM',
-                'row' => 6,
-                'col' => 3,
-                'clue' => 'Kanker serviks tumbuh di leher ...',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'PASANGAN',
-                'row' => 0,
-                'col' => 9,
-                'clue' => 'Sering berganti-ganti ... saat dewasa membuat risiko tertular HPV lebih besar',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'SKRINING',
-                'row' => 9,
-                'col' => 0,
-                'clue' => 'Pemeriksaan ke tenaga kesehatan untuk mengecek lebih awal, dilakukan saat dewasa',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'SERVIKS',
-                'row' => 1,
-                'col' => 1,
-                'clue' => 'Nama lain leher rahim, bagian tubuh perempuan yang bisa terkena kanker ini',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'TEMAN',
-                'row' => 0,
-                'col' => 2,
-                'clue' => 'Pilihlah ... bergaul yang baik agar kamu terhindar dari perilaku berisiko',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'GURU',
-                'row' => 9,
-                'col' => 7,
-                'clue' => 'Orang yang mengajar di sekolah dan bisa memberi saran kesehatan',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'KANKER',
-                'row' => 11,
-                'col' => 2,
-                'clue' => 'Penyakit serius karena sel tubuh tumbuh tidak normal dan tidak terkendali',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'ROKOK',
-                'row' => 9,
-                'col' => 2,
-                'clue' => 'Barang berbahaya yang membuat tubuh lemah melawan virus; jauhi ya!',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'DOKTER',
-                'row' => 13,
-                'col' => 0,
-                'clue' => 'Tenaga kesehatan yang bisa kamu tanya tentang vaksin',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'INFEKSI',
-                'row' => 7,
-                'col' => 8,
-                'clue' => 'Kondisi saat virus atau kuman masuk dan menetap di dalam tubuh',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'KEKEBALAN',
-                'row' => 5,
-                'col' => 12,
-                'clue' => 'Daya tahan tubuh untuk melawan penyakit',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'REMAJA',
-                'row' => 10,
-                'col' => 9,
-                'clue' => 'Sebutan untuk anak seusia kamu, yang penting belajar mencegah kanker serviks',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'EDUKASI',
-                'row' => 1,
-                'col' => 14,
-                'clue' => 'Kegiatan belajar tentang kesehatan, seperti yang sedang kamu ikuti sekarang',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'VAKSIN',
-                'row' => 9,
-                'col' => 14,
-                'clue' => 'Suntikan untuk melindungi tubuh dari virus HPV',
-            ],
-            [
-                'direction' => 'menurun',
-                'answer' => 'ORANGTUA',
-                'row' => 9,
-                'col' => 9,
-                'clue' => 'Ayah dan ibu, yang perlu setuju agar kamu bisa divaksin',
-            ],
-            [
-                'direction' => 'mendatar',
-                'answer' => 'INFORMASI',
-                'row' => 16,
-                'col' => 3,
-                'clue' => 'Carilah ... yang benar dari sumber yang bisa dipercaya',
+            5 => [
+                ['mendatar', 'TEMAN', 0, 0, 'Pilihlah ... bergaul yang baik agar kamu terhindar dari perilaku berisiko'],
+                ['menurun', 'EDUKASI', 0, 1, 'Kegiatan belajar tentang kesehatan, seperti yang sedang kamu ikuti sekarang'],
+                ['menurun', 'ORANGTUA', 1, 5, 'Ayah dan ibu, yang perlu setuju agar kamu bisa divaksin'],
+                ['mendatar', 'VAKSIN', 4, 0, 'Suntikan untuk melindungi tubuh dari virus HPV'],
             ],
         ];
 
-        $layout = CrosswordLayout::fromWords($rawWords);
-
         CrosswordWord::query()->delete();
 
-        foreach ($layout->wordsWithAnswers() as $word) {
-            CrosswordWord::create([
-                'number' => $word['number'],
-                'direction' => $word['direction'],
-                'answer' => $word['answer'],
-                'clue' => $word['clue'],
-                'row' => $word['row'],
-                'col' => $word['col'],
-            ]);
+        foreach ($byModule as $moduleNumber => $words) {
+            $rawWords = array_map(static fn (array $row): array => [
+                'direction' => $row[0],
+                'answer' => $row[1],
+                'row' => $row[2],
+                'col' => $row[3],
+                'clue' => $row[4],
+            ], $words);
+
+            $layout = CrosswordLayout::fromWords($rawWords);
+
+            foreach ($layout->wordsWithAnswers() as $word) {
+                CrosswordWord::create([
+                    'module_number' => $moduleNumber,
+                    'number' => $word['number'],
+                    'direction' => $word['direction'],
+                    'answer' => $word['answer'],
+                    'clue' => $word['clue'],
+                    'row' => $word['row'],
+                    'col' => $word['col'],
+                ]);
+            }
         }
     }
 

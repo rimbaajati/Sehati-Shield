@@ -117,6 +117,14 @@ class User extends Authenticatable
         return $this->hasMany(GameProgress::class);
     }
 
+    /**
+     * @return HasMany<AuditLog, $this>
+     */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class, 'actor_id');
+    }
+
     public function hasRecordedConsent(): bool
     {
         if ($this->relationLoaded('consents')) {

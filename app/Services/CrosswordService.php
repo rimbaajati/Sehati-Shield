@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\CrosswordFact;
 use App\Models\CrosswordWord;
 use App\Models\GameProgress;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -21,9 +22,13 @@ final class CrosswordService
 {
     public const string GAME_TYPE = 'crossword';
 
-    public function layout(): CrosswordLayout
+    /**
+     * Papan TTS milik satu modul. Setiap modul punya papan sendiri.
+     */
+    public function layout(int $moduleNumber): CrosswordLayout
     {
         $words = CrosswordWord::query()
+            ->where('module_number', $moduleNumber)
             ->orderBy('row')
             ->orderBy('col')
             ->orderBy('id')
@@ -34,7 +39,8 @@ final class CrosswordService
 
     public function hintLimit(): int
     {
-        return max(0, (int) config('sehati.tts_hint_limit', 3));
+        // Nilai dari panel admin diutamakan; config hanya nilai bawaan.
+        return max(0, Setting::int(Setting::KEY_TTS_HINT_LIMIT, (int) config('sehati.tts_hint_limit', 3)));
     }
 
     /**
@@ -53,13 +59,10 @@ final class CrosswordService
      *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
-    public function getBoardData(User $user): array
+    public function getBoardData(User $user, int $moduleNumber): array
     {
-        $layout = $this->layout();
-        $progress = GameProgress::query()
-            ->where('user_id', $user->id)
-            ->where('game_type', self::GAME_TYPE)
-            ->first();
+        $layout = $this->layout($moduleNumber);
+        $progress = $this->findProgress($user, $moduleNumber);
 
         $entries = $this->sanitizeStoredEntries($layout, $progress?->saved_entries);
         $hintsUsed = max(0, (int) ($progress->hints_used ?? 0));
@@ -100,13 +103,13 @@ final class CrosswordService
      *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
-    public function saveEntries(User $user, array $changes): array
+    public function saveEntries(User $user, int $moduleNumber, array $changes): array
     {
-        $layout = $this->layout();
+        $layout = $this->layout($moduleNumber);
         $hintLimit = $this->hintLimit();
 
-        return DB::transaction(function () use ($user, $changes, $layout, $hintLimit): array {
-            $progress = $this->lockOrCreateProgress($user);
+        return DB::transaction(function () use ($user, $moduleNumber, $changes, $layout, $hintLimit): array {
+            $progress = $this->lockOrCreateProgress($user, $moduleNumber);
 
             if ($progress->revealed) {
                 throw ValidationException::withMessages([
@@ -173,15 +176,12 @@ final class CrosswordService
      *     totalWords: int,
      * }
      */
-    public function checkEntries(User $user): array
+    public function checkEntries(User $user, int $moduleNumber): array
     {
-        $layout = $this->layout();
+        $layout = $this->layout($moduleNumber);
         $answerMap = $layout->answerMap();
 
-        $progress = GameProgress::query()
-            ->where('user_id', $user->id)
-            ->where('game_type', self::GAME_TYPE)
-            ->first();
+        $progress = $this->findProgress($user, $moduleNumber);
 
         $entries = $this->sanitizeStoredEntries($layout, $progress?->saved_entries);
 
@@ -224,9 +224,9 @@ final class CrosswordService
      *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
-    public function useHint(User $user, string $cellKey): array
+    public function useHint(User $user, int $moduleNumber, string $cellKey): array
     {
-        $layout = $this->layout();
+        $layout = $this->layout($moduleNumber);
         $hintLimit = $this->hintLimit();
 
         if (! $layout->hasCellKey($cellKey)) {
@@ -242,8 +242,8 @@ final class CrosswordService
             ]);
         }
 
-        return DB::transaction(function () use ($user, $cellKey, $answerLetter, $layout, $hintLimit): array {
-            $progress = $this->lockOrCreateProgress($user);
+        return DB::transaction(function () use ($user, $moduleNumber, $cellKey, $answerLetter, $layout, $hintLimit): array {
+            $progress = $this->lockOrCreateProgress($user, $moduleNumber);
 
             if ($progress->revealed) {
                 throw ValidationException::withMessages([
@@ -305,13 +305,13 @@ final class CrosswordService
      *     hintsRemaining: int,
      * }
      */
-    public function revealAnswers(User $user): array
+    public function revealAnswers(User $user, int $moduleNumber): array
     {
-        $layout = $this->layout();
+        $layout = $this->layout($moduleNumber);
         $hintLimit = $this->hintLimit();
 
-        return DB::transaction(function () use ($user, $layout, $hintLimit): array {
-            $progress = $this->lockOrCreateProgress($user);
+        return DB::transaction(function () use ($user, $moduleNumber, $layout, $hintLimit): array {
+            $progress = $this->lockOrCreateProgress($user, $moduleNumber);
 
             $answers = $layout->answerMap();
             ksort($answers);
@@ -344,12 +344,12 @@ final class CrosswordService
      *     hintsRemaining: int,
      * }
      */
-    public function resetBoard(User $user): array
+    public function resetBoard(User $user, int $moduleNumber): array
     {
         $hintLimit = $this->hintLimit();
 
-        return DB::transaction(function () use ($user, $hintLimit): array {
-            $progress = $this->lockOrCreateProgress($user);
+        return DB::transaction(function () use ($user, $moduleNumber, $hintLimit): array {
+            $progress = $this->lockOrCreateProgress($user, $moduleNumber);
 
             $progress->saved_entries = [];
             $progress->hints_used = 0;
@@ -371,9 +371,9 @@ final class CrosswordService
     /**
      * Mengisi progres selesai untuk seeder/perintah artisan lokal memakai data layout valid.
      */
-    public function seedCompletedForUser(User $user): GameProgress
+    public function seedCompletedForUser(User $user, int $moduleNumber = 1): GameProgress
     {
-        $layout = $this->layout();
+        $layout = $this->layout($moduleNumber);
         $answers = $layout->answerMap();
         ksort($answers);
 
@@ -381,6 +381,7 @@ final class CrosswordService
             [
                 'user_id' => $user->id,
                 'game_type' => self::GAME_TYPE,
+                'module_number' => $moduleNumber,
             ],
             [
                 'saved_entries' => $answers,
@@ -411,11 +412,21 @@ final class CrosswordService
         );
     }
 
-    private function lockOrCreateProgress(User $user): GameProgress
+    public function findProgress(User $user, int $moduleNumber): ?GameProgress
+    {
+        return GameProgress::query()
+            ->where('user_id', $user->id)
+            ->where('game_type', self::GAME_TYPE)
+            ->where('module_number', $moduleNumber)
+            ->first();
+    }
+
+    private function lockOrCreateProgress(User $user, int $moduleNumber): GameProgress
     {
         $progress = GameProgress::query()
             ->where('user_id', $user->id)
             ->where('game_type', self::GAME_TYPE)
+            ->where('module_number', $moduleNumber)
             ->lockForUpdate()
             ->first();
 
@@ -427,6 +438,7 @@ final class CrosswordService
             [
                 'user_id' => $user->id,
                 'game_type' => self::GAME_TYPE,
+                'module_number' => $moduleNumber,
             ],
             [
                 'saved_entries' => [],
@@ -440,6 +452,7 @@ final class CrosswordService
         return GameProgress::query()
             ->where('user_id', $user->id)
             ->where('game_type', self::GAME_TYPE)
+            ->where('module_number', $moduleNumber)
             ->lockForUpdate()
             ->firstOrFail();
     }

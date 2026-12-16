@@ -11,7 +11,7 @@ import { index as belajarIndex } from '@/routes/belajar';
 import { show as showHasil } from '@/routes/hasil';
 import { show as showPrivacy } from '@/routes/privacy';
 import { edit as editProfile } from '@/routes/profile';
-import { show as showTts } from '@/routes/tts';
+import { index as ttsIndex } from '@/routes/tts';
 import type {
     JourneyStepKey,
     JourneyStatus,
@@ -162,12 +162,8 @@ const quickShortcuts = computed<
     {
         key: 'tts',
         label: 'TTS',
-        sub: props.journeyStatus.crosswordSelesai
-            ? 'Selesai'
-            : props.journeyStatus.semuaModulSelesai
-              ? 'Siap main'
-              : 'Terkunci',
-        href: showTts.url(),
+        sub: `Kuis ${completedModulesCount.value}/5 modul`,
+        href: ttsIndex.url(),
         icon: 'puzzle',
         toneClass: 'border-warning-border bg-warning-bg text-warning-text',
     },

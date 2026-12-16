@@ -1,9 +1,22 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\ConsentController as AdminConsentController;
+use App\Http\Controllers\Admin\ContentController as AdminContentController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ExportController as AdminExportController;
+use App\Http\Controllers\Admin\ParticipantController as AdminParticipantController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\SchoolClassController as AdminSchoolClassController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BelajarController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
+use App\Http\Controllers\Guru\ExportController as GuruExportController;
+use App\Http\Controllers\Guru\ParticipantController as GuruParticipantController;
 use App\Http\Controllers\HasilController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
@@ -56,28 +69,27 @@ Route::middleware(['auth', 'consent'])->group(function () {
         Route::put('/belajar/{no}/posisi', [BelajarController::class, 'savePosition'])
             ->middleware('throttle:module-position')
             ->name('belajar.position');
-        Route::get('/belajar/{no}/kuis', [BelajarController::class, 'quiz'])->name('belajar.quiz');
-        Route::post('/belajar/{no}/kuis', [BelajarController::class, 'submitQuiz'])
-            ->middleware('throttle:module-quiz-submit')
-            ->name('belajar.quiz.submit');
-        Route::get('/belajar/{no}/kuis/hasil', [BelajarController::class, 'quizResult'])->name('belajar.quiz.result');
+        // Kuis modul kini berupa TTS di /tts/{no}; rute kuis pilihan ganda dihapus.
     });
 
-    Route::get('/tts', [TtsController::class, 'show'])->name('tts.show');
-    Route::middleware('journey:tts')->group(function () {
-        Route::put('/tts/isi', [TtsController::class, 'fill'])
+    Route::get('/tts', [TtsController::class, 'index'])->name('tts.index');
+    Route::get('/tts/{no}', [TtsController::class, 'show'])->name('tts.show');
+
+    // Kuis TTS per modul: ikut gerbang modul, dinilai penuh di server.
+    Route::middleware('journey:modul')->group(function () {
+        Route::put('/tts/{no}/isi', [TtsController::class, 'fill'])
             ->middleware('throttle:tts-fill')
             ->name('tts.fill');
-        Route::post('/tts/periksa', [TtsController::class, 'check'])
+        Route::post('/tts/{no}/periksa', [TtsController::class, 'check'])
             ->middleware('throttle:tts-action')
             ->name('tts.check');
-        Route::post('/tts/hint', [TtsController::class, 'hint'])
+        Route::post('/tts/{no}/hint', [TtsController::class, 'hint'])
             ->middleware('throttle:tts-action')
             ->name('tts.hint');
-        Route::post('/tts/ungkap', [TtsController::class, 'reveal'])
+        Route::post('/tts/{no}/ungkap', [TtsController::class, 'reveal'])
             ->middleware('throttle:tts-action')
             ->name('tts.reveal');
-        Route::post('/tts/ulangi', [TtsController::class, 'reset'])
+        Route::post('/tts/{no}/ulangi', [TtsController::class, 'reset'])
             ->middleware('throttle:tts-action')
             ->name('tts.reset');
     });
@@ -104,4 +116,72 @@ Route::middleware(['auth', 'consent'])->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profil', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Area Guru
+|--------------------------------------------------------------------------
+| Guru hanya melihat data agregat kelas yang ia ajar (PRD D-03). Batas data
+| ditegakkan lewat GuruScope di setiap controller, bukan hanya di tampilan.
+*/
+Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
+    Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/peserta', [GuruParticipantController::class, 'index'])->name('participants.index');
+    Route::get('/peserta/{user}', [GuruParticipantController::class, 'show'])->name('participants.show');
+    Route::get('/ekspor/{jenis}', [GuruExportController::class, 'download'])
+        ->whereIn('jenis', ['peserta', 'kuis', 'tts', 'rekap-kelas'])
+        ->middleware('throttle:admin-export')
+        ->name('exports.download');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Panel Admin
+|--------------------------------------------------------------------------
+| Seluruh rute di bawah ini hanya untuk peran admin (middleware role:admin).
+| Guru dan peserta menerima 403 — data agregat guru dibangun terpisah
+| karena bentuk datanya berbeda (PRD D-03).
+*/
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/peserta', [AdminParticipantController::class, 'index'])->name('participants.index');
+    Route::get('/peserta/{user}', [AdminParticipantController::class, 'show'])->name('participants.show');
+    Route::post('/peserta/{user}/reset-kata-sandi', [AdminParticipantController::class, 'resetPassword'])
+        ->middleware('throttle:admin-password-reset')
+        ->name('participants.password');
+    Route::delete('/peserta/{user}', [AdminParticipantController::class, 'destroy'])
+        ->name('participants.destroy');
+
+    Route::get('/kelas', [AdminSchoolClassController::class, 'index'])->name('classes.index');
+    Route::post('/kelas', [AdminSchoolClassController::class, 'store'])->name('classes.store');
+    Route::patch('/kelas/{class}', [AdminSchoolClassController::class, 'update'])->name('classes.update');
+    Route::delete('/kelas/{class}', [AdminSchoolClassController::class, 'destroy'])->name('classes.destroy');
+
+    Route::get('/rekap', [AdminReportController::class, 'index'])->name('reports.index');
+
+    Route::get('/ekspor', [AdminExportController::class, 'index'])->name('exports.index');
+    Route::get('/ekspor/{jenis}', [AdminExportController::class, 'download'])
+        ->whereIn('jenis', ['peserta', 'butir', 'kuis', 'tts', 'rekap-kelas'])
+        ->middleware('throttle:admin-export')
+        ->name('exports.download');
+
+    Route::get('/persetujuan', [AdminConsentController::class, 'index'])->name('consents.index');
+    Route::get('/log', [AdminAuditLogController::class, 'index'])->name('logs.index');
+
+    Route::get('/profil', [AdminProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [AdminProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profil', [AdminProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/pengaturan', [AdminSettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    Route::prefix('konten')->name('content.')->group(function () {
+        Route::get('/modul', [AdminContentController::class, 'modules'])->name('modules.index');
+        Route::get('/modul/{module}', [AdminContentController::class, 'module'])->name('modules.show');
+        Route::get('/kuis', [AdminContentController::class, 'quiz'])->name('quiz.index');
+        Route::get('/instrumen', [AdminContentController::class, 'instruments'])->name('instruments.index');
+        Route::get('/tts', [AdminContentController::class, 'tts'])->name('tts.index');
+    });
 });

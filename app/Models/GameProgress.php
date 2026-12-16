@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $user_id
  * @property string $game_type
+ * @property int $module_number
  * @property array<string, string>|null $saved_entries
  * @property int $hints_used
  * @property bool $revealed
@@ -31,6 +32,7 @@ class GameProgress extends Model
     protected $fillable = [
         'user_id',
         'game_type',
+        'module_number',
         'saved_entries',
         'hints_used',
         'revealed',
@@ -45,6 +47,7 @@ class GameProgress extends Model
     {
         return [
             'user_id' => 'integer',
+            'module_number' => 'integer',
             'saved_entries' => 'array',
             'hints_used' => 'integer',
             'revealed' => 'boolean',

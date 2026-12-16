@@ -3,7 +3,6 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import ChoiceQuestion from '@/components/ChoiceQuestion.vue';
-import QuizResult from '@/pages/Belajar/QuizResult.vue';
 import Show from '@/pages/Belajar/Show.vue';
 import type { ModuleReaderData, QuizQuestionPublic } from '@/types/module';
 
@@ -218,66 +217,5 @@ describe('ChoiceQuestion', () => {
         expect(
             wrapper.get('[data-test="choice-selected-badge"]').text(),
         ).toContain('Dipilih');
-    });
-});
-
-describe('Belajar/QuizResult', () => {
-    it('shows correct and incorrect markers with icon and text without using pass/fail wording', () => {
-        const wrapper = mount(QuizResult, {
-            props: {
-                moduleNumber: 1,
-                moduleTitle: '[PLACEHOLDER] Modul 1',
-                score: 1,
-                totalQuestions: 2,
-                bestScore: 2,
-                firstScore: 1,
-                attemptCount: 2,
-                nextModuleNumber: 2,
-                ttsUnlocked: false,
-                questions: [
-                    {
-                        id: 1,
-                        question_number: 1,
-                        question: '[PLACEHOLDER] Soal 1?',
-                        options: ['A', 'B'],
-                        user_answer_index: 0,
-                        correct_index: 0,
-                        is_correct: true,
-                        explanation: '[PLACEHOLDER] Penjelasan 1',
-                    },
-                    {
-                        id: 2,
-                        question_number: 2,
-                        question: '[PLACEHOLDER] Soal 2?',
-                        options: ['A', 'B'],
-                        user_answer_index: 0,
-                        correct_index: 1,
-                        is_correct: false,
-                        explanation: '[PLACEHOLDER] Penjelasan 2',
-                    },
-                ],
-            },
-        });
-
-        expect(wrapper.get('[data-test="quiz-result-score"]').text()).toContain(
-            'Kamu menjawab benar 1 dari 2',
-        );
-
-        const badge1 = wrapper.get('[data-test="result-badge-1"]');
-        expect(badge1.text()).toContain('Benar');
-        expect(badge1.find('svg').exists()).toBe(true);
-
-        const badge2 = wrapper.get('[data-test="result-badge-2"]');
-        expect(badge2.text()).toContain('Salah');
-        expect(badge2.find('svg').exists()).toBe(true);
-
-        const textLower = wrapper.text().toLowerCase();
-        expect(textLower).not.toContain('lulus');
-        expect(textLower).not.toContain('gagal');
-        expect(textLower).not.toContain('nilai buruk');
-
-        expect(
-            wrapper.get('[data-test="educational-disclaimer"]').text(),
-        ).toContain('[PLACEHOLDER: untuk ditinjau]');
     });
 });

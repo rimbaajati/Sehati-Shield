@@ -17,14 +17,13 @@ import type { ArrowDirectionKey } from '@/composables/useCrossword';
 import { useCrossword } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import { beranda } from '@/routes';
-import { show as posttestShow } from '@/routes/posttest';
-import {
-    check as ttsCheckRoute,
-    fill as ttsFillRoute,
-    hint as ttsHintRoute,
-    reset as ttsResetRoute,
-    reveal as ttsRevealRoute,
-} from '@/routes/tts';
+import { index as ttsIndex } from '@/routes/tts';
+
+const fillUrl = computed(() => `/tts/${props.moduleNumber}/isi`);
+const checkUrl = computed(() => `/tts/${props.moduleNumber}/periksa`);
+const hintUrl = computed(() => `/tts/${props.moduleNumber}/hint`);
+const revealUrl = computed(() => `/tts/${props.moduleNumber}/ungkap`);
+const resetUrl = computed(() => `/tts/${props.moduleNumber}/ulangi`);
 import type {
     CrosswordBoardData,
     CrosswordEntriesMap,
@@ -33,17 +32,16 @@ import type {
 } from '@/types/crossword';
 
 const props = defineProps<{
-    locked: boolean;
-    lockedReason: string | null;
-    completed: boolean;
-    board: CrosswordBoardData | null;
+    moduleNumber: number;
+    passingPercent: number;
+    board: CrosswordBoardData;
 }>();
 
 const boardData = props.board;
 
-const started = ref<boolean>(props.completed);
-const isCompleted = ref<boolean>(props.completed);
-const boardSolvedNow = ref<boolean>(props.completed);
+const started = ref<boolean>(props.board.completed);
+const isCompleted = ref<boolean>(props.board.completed);
+const boardSolvedNow = ref<boolean>(props.board.completed);
 const isReplaying = ref<boolean>(false);
 const facts = ref<CrosswordFactItem[]>(boardData?.facts ?? []);
 const hintsRemaining = ref<number>(boardData?.hintsRemaining ?? 0);
@@ -91,14 +89,14 @@ const handleCompletionPayload = (payload: {
             facts.value = payload.facts;
         }
         liveAnnouncement.value =
-            'Selamat! Kamu menyelesaikan Teka-Teki Silang SEHATI. Langkah Posttest kini terbuka.';
+            'Selamat! Kuis TTS modul ini selesai. Modul berikutnya kini terbuka.';
         void focusCompletionCard();
     }
 };
 
 const autosave = boardData
     ? useCrosswordAutosave({
-          fillUrl: ttsFillRoute.url(),
+          fillUrl: fillUrl.value,
           initialHasEntries: !Array.isArray(boardData.entries)
               ? Object.keys(boardData.entries).length > 0
               : false,
@@ -285,7 +283,7 @@ const handleCheck = async () => {
             incorrectCells?: string[];
             correctWords?: number;
             totalWords?: number;
-        }>(ttsCheckRoute.url());
+        }>(checkUrl.value);
 
         const correctCells = data.correctCells ?? [];
         const incorrectCells = data.incorrectCells ?? [];
@@ -344,7 +342,7 @@ const handleHint = async () => {
             selesai?: boolean;
             completed?: boolean;
             facts?: CrosswordFactItem[];
-        }>(ttsHintRoute.url(), { cell: targetCell });
+        }>(hintUrl.value, { cell: targetCell });
 
         if (data.cell && data.letter) {
             crossword.applyHintLetter(data.cell, data.letter);
@@ -380,7 +378,7 @@ const handleReveal = async () => {
         const data = await postTtsAction<{
             entries?: CrosswordEntriesMap;
             revealed?: boolean;
-        }>(ttsRevealRoute.url());
+        }>(revealUrl.value);
 
         crossword.replaceAllEntries(data.entries ?? {}, true);
         boardSolvedNow.value = false;
@@ -411,7 +409,7 @@ const handleReset = async (asPlayAgain = false) => {
             hintsRemaining?: number;
             hintLimit?: number;
             completed?: boolean;
-        }>(ttsResetRoute.url());
+        }>(resetUrl.value);
 
         crossword.replaceAllEntries([], false);
         hintsRemaining.value = data?.hintsRemaining ?? hintLimit.value;
@@ -446,56 +444,38 @@ const handleReset = async (asPlayAgain = false) => {
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
                     <CartoonIcon name="puzzle" size-class="size-6" />
-                    <h1 class="text-xl font-bold text-foreground">
-                        Teka-Teki Silang (TTS)
-                    </h1>
+                    <div>
+                        <p class="text-xs font-semibold text-primary">
+                            Kuis Modul {{ moduleNumber }}
+                        </p>
+                        <h1 class="text-xl font-bold text-foreground">
+                            Teka-Teki Silang (TTS)
+                        </h1>
+                    </div>
                 </div>
                 <span
-                    v-if="!locked && isCompleted"
+                    v-if="isCompleted"
                     class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
                     data-test="tts-completed-badge"
                 >
                     <CartoonIcon name="check" size-class="size-4" />
-                    <span>TTS Selesai</span>
+                    <span>Kuis Selesai</span>
                 </span>
             </div>
             <p class="text-sm leading-relaxed text-text-secondary">
-                Isi seluruh kata mendatar dan menurun berdasarkan petunjuk untuk
-                mengulang materi pencegahan kanker serviks.
+                Selesaikan minimal
+                <strong>{{ passingPercent }}% kata benar</strong> agar Modul
+                {{ moduleNumber }} dinyatakan selesai.
             </p>
+            <Link
+                :href="ttsIndex()"
+                class="inline-flex text-xs font-semibold text-primary underline underline-offset-4"
+            >
+                ← Semua kuis TTS modul
+            </Link>
         </header>
 
-        <section
-            v-if="locked"
-            class="sehati-card space-y-4 border-status-locked-border bg-status-locked-bg/80 p-6 text-center"
-            data-test="tts-locked-state"
-        >
-            <div
-                class="mx-auto flex size-12 items-center justify-center rounded-2xl border border-status-locked-border bg-card text-status-locked-text"
-                aria-hidden="true"
-            >
-                <CartoonIcon name="lock" size-class="size-7" />
-            </div>
-            <div class="space-y-1.5">
-                <h2 class="text-base font-semibold text-foreground">
-                    TTS Belum Terbuka
-                </h2>
-                <p class="text-sm leading-relaxed text-text-secondary">
-                    {{ lockedReason }}
-                </p>
-            </div>
-            <div class="pt-1">
-                <Link
-                    :href="beranda()"
-                    class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
-                >
-                    <ArrowLeft class="size-4" aria-hidden="true" />
-                    <span>Kembali ke Beranda</span>
-                </Link>
-            </div>
-        </section>
-
-        <template v-else-if="boardData && crossword && autosave">
+        <template v-if="crossword && autosave">
             <!-- Layar pembuka (F-15) -->
             <section
                 v-if="!started && !isCompleted"
@@ -526,9 +506,11 @@ const handleReset = async (asPlayAgain = false) => {
                             {{ hintLimit }} huruf per percobaan).
                         </li>
                         <li>
-                            Selesaikan seluruh papan sendiri tanpa memakai
-                            <strong>Tampilkan Jawaban</strong> untuk membuka
-                            Posttest.
+                            Capai minimal
+                            <strong>{{ passingPercent }}% kata benar</strong>
+                            tanpa memakai
+                            <strong>Tampilkan Jawaban</strong> agar modul ini
+                            dinyatakan selesai.
                         </li>
                     </ul>
                 </div>
@@ -583,17 +565,17 @@ const handleReset = async (asPlayAgain = false) => {
                                 id="tts-completion-heading"
                                 class="text-lg font-bold text-status-done-text"
                             >
-                                Hebat! Teka-Teki Silang Selesai
+                                Hebat! Kuis TTS Modul {{ moduleNumber }} Selesai
                             </h2>
                             <p class="text-sm leading-relaxed text-foreground">
-                                Kamu sudah mengisi seluruh
+                                Kamu mengisi
                                 <strong>
                                     {{ boardData.words.length }} dari
                                     {{ boardData.words.length }} kata
                                 </strong>
-                                dengan tepat. Langkah <strong>Posttest</strong>
-                                kini terbuka untuk melanjutkan perjalanan
-                                belajarmu.
+                                dengan tepat. Modul
+                                {{ moduleNumber }} dinyatakan selesai dan modul
+                                berikutnya terbuka.
                             </p>
                         </div>
                     </div>
@@ -622,11 +604,11 @@ const handleReset = async (asPlayAgain = false) => {
 
                     <div class="flex flex-wrap gap-2.5 pt-1">
                         <Link
-                            :href="posttestShow()"
+                            :href="beranda()"
                             class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
-                            data-test="tts-next-posttest-link"
+                            data-test="tts-next-module-link"
                         >
-                            <span>Lanjut ke Posttest</span>
+                            <span>Kembali ke Beranda</span>
                             <ArrowRight class="size-4" aria-hidden="true" />
                         </Link>
                         <button

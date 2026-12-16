@@ -6,7 +6,7 @@ use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
-use App\Models\QuizQuestion;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -172,6 +172,9 @@ class ModuleService
         });
     }
 
+    /**
+     * Kuis modul kini berupa TTS: boleh dimulai setelah seluruh kartu materi terbaca.
+     */
     public function canStartQuiz(User $user, int $moduleNumber): bool
     {
         $module = Module::query()
@@ -197,103 +200,38 @@ class ModuleService
     }
 
     /**
-     * Mengembalikan soal kuis TANPA indeks jawaban benar dan TANPA penjelasan.
-     *
-     * @return array<string, mixed>
+     * Ambang penyelesaian kuis TTS (persen kata benar). Diatur admin, bawaan 80%.
      */
-    public function getQuizData(User $user, int $moduleNumber): array
+    public function passingPercent(): int
     {
-        $module = Module::query()
-            ->where('module_number', $moduleNumber)
-            ->with(['quizQuestions' => function ($query): void {
-                $query->select(['id', 'module_id', 'question_number', 'question', 'options'])
-                    ->orderBy('question_number');
-            }])
-            ->firstOrFail();
-
-        $progress = ModuleProgress::query()
-            ->where('user_id', $user->id)
-            ->where('module_number', $moduleNumber)
-            ->first();
-
-        return [
-            'moduleNumber' => $module->module_number,
-            'moduleTitle' => $module->title,
-            'isCompleted' => $progress?->status === 'completed',
-            'questions' => $module->quizQuestions->values()->map(fn (QuizQuestion $q): array => [
-                'id' => $q->id,
-                'question_number' => $q->question_number,
-                'question' => $q->question,
-                'options' => $q->options,
-            ])->all(),
-        ];
+        return max(1, min(100, Setting::int(Setting::KEY_TTS_PASSING_PERCENT, 80)));
     }
 
     /**
-     * Menilai kuis di server, menyimpan percobaan baru, dan menandai modul selesai pada percobaan pertama.
+     * Menyimpan satu percobaan kuis TTS dan menandai modul selesai bila ambang tercapai.
      *
-     * @param  array<int|string, mixed>  $submittedAnswers
+     * @return array{passed: bool, score: int, total: int, percent: int, passingPercent: int, moduleCompleted: bool}
      */
-    public function submitQuiz(User $user, int $moduleNumber, array $submittedAnswers): QuizAttempt
+    public function recordCrosswordQuiz(User $user, int $moduleNumber, int $correctWords, int $totalWords): array
     {
         $module = Module::query()
             ->where('module_number', $moduleNumber)
-            ->with(['cards:id,module_id', 'quizQuestions'])
+            ->withCount('cards')
             ->firstOrFail();
 
-        $totalCards = $module->cards->count();
-        $questions = $module->quizQuestions;
+        $totalCards = (int) $module->cards_count;
+        $passing = $this->passingPercent();
 
-        if ($questions->isEmpty()) {
+        if ($totalWords < 1) {
             throw ValidationException::withMessages([
-                'answers' => 'Soal kuis untuk modul ini belum tersedia.',
+                'quiz' => 'Soal kuis TTS untuk modul ini belum tersedia.',
             ]);
         }
 
-        $score = 0;
-        $normalizedAnswers = [];
+        $percent = (int) round($correctWords / $totalWords * 100);
+        $passed = $percent >= $passing;
 
-        foreach ($questions as $question) {
-            $rawChoice = $submittedAnswers[$question->id]
-                ?? $submittedAnswers[(string) $question->id]
-                ?? null;
-
-            if (
-                $rawChoice === null
-                || is_bool($rawChoice)
-                || is_array($rawChoice)
-                || (is_float($rawChoice) && floor($rawChoice) !== $rawChoice)
-                || (! is_int($rawChoice) && ! (is_string($rawChoice) && ctype_digit($rawChoice)))
-            ) {
-                throw ValidationException::withMessages([
-                    'answers' => 'Pastikan semua soal kuis sudah dijawab sebelum mengirim.',
-                ]);
-            }
-
-            $selectedIndex = (int) $rawChoice;
-            $optionCount = count($question->options);
-
-            if ($selectedIndex < 0 || $selectedIndex >= $optionCount) {
-                throw ValidationException::withMessages([
-                    'answers' => 'Ada pilihan jawaban kuis yang tidak valid.',
-                ]);
-            }
-
-            $normalizedAnswers[$question->id] = $selectedIndex;
-
-            if ($selectedIndex === (int) $question->correct_index) {
-                $score++;
-            }
-        }
-
-        return DB::transaction(function () use (
-            $user,
-            $moduleNumber,
-            $totalCards,
-            $score,
-            $questions,
-            $normalizedAnswers,
-        ): QuizAttempt {
+        return DB::transaction(function () use ($user, $moduleNumber, $correctWords, $totalWords, $percent, $passed, $passing, $totalCards): array {
             $progress = ModuleProgress::query()
                 ->where('user_id', $user->id)
                 ->where('module_number', $moduleNumber)
@@ -322,19 +260,20 @@ class ModuleService
             $isAlreadyCompleted = $progress->status === 'completed';
 
             if (! $isAlreadyCompleted && $progress->furthest_card < $totalCards) {
-                abort(403, 'Selesaikan membaca seluruh kartu materi sebelum mengirim kuis.');
+                abort(403, 'Selesaikan membaca seluruh kartu materi sebelum mengirim kuis TTS.');
             }
 
-            $attempt = QuizAttempt::create([
+            // Skor percobaan selalu dicatat, tetapi modul selesai hanya bila lulus ambang.
+            QuizAttempt::create([
                 'user_id' => $user->id,
                 'module_number' => $moduleNumber,
-                'score' => $score,
-                'total_questions' => $questions->count(),
-                'answers' => $normalizedAnswers,
+                'score' => $correctWords,
+                'total_questions' => $totalWords,
+                'answers' => ['score_percent' => $percent, 'passed' => $passed],
                 'attempted_at' => now(),
             ]);
 
-            if (! $isAlreadyCompleted) {
+            if ($passed && ! $isAlreadyCompleted) {
                 $progress->forceFill([
                     'status' => 'completed',
                     'last_card' => max($totalCards, (int) $progress->last_card),
@@ -343,7 +282,14 @@ class ModuleService
                 ])->save();
             }
 
-            return $attempt;
+            return [
+                'passed' => $passed,
+                'score' => $correctWords,
+                'total' => $totalWords,
+                'percent' => $percent,
+                'passingPercent' => $passing,
+                'moduleCompleted' => $progress->status === 'completed',
+            ];
         });
     }
 
@@ -354,73 +300,41 @@ class ModuleService
      */
     public function getQuizResultData(User $user, int $moduleNumber): ?array
     {
-        $latestAttempt = QuizAttempt::query()
-            ->where('user_id', $user->id)
-            ->where('module_number', $moduleNumber)
-            ->orderByDesc('attempted_at')
-            ->orderByDesc('id')
-            ->first();
-
-        if ($latestAttempt === null) {
-            return null;
-        }
-
-        $module = Module::query()
-            ->where('module_number', $moduleNumber)
-            ->with('quizQuestions')
-            ->firstOrFail();
-
-        $allAttempts = QuizAttempt::query()
+        $attempts = QuizAttempt::query()
             ->where('user_id', $user->id)
             ->where('module_number', $moduleNumber)
             ->orderBy('attempted_at')
             ->orderBy('id')
             ->get();
 
-        $bestScore = (int) $allAttempts->max('score');
-        $firstScore = (int) ($allAttempts->first()->score ?? $latestAttempt->score);
+        if ($attempts->isEmpty()) {
+            return null;
+        }
 
-        $savedAnswers = $latestAttempt->answers ?? [];
+        $module = Module::query()->where('module_number', $moduleNumber)->firstOrFail();
+        $latest = $attempts->last();
+        $passing = $this->passingPercent();
+        $percent = (int) round((int) $latest->score / max(1, (int) $latest->total_questions) * 100);
 
-        $questionsBreakdown = $module->quizQuestions->values()->map(function (QuizQuestion $question) use ($savedAnswers): array {
-            $rawSelected = $savedAnswers[$question->id] ?? $savedAnswers[(string) $question->id] ?? null;
-            $userAnswerIndex = $rawSelected !== null ? (int) $rawSelected : null;
-            $correctIndex = (int) $question->correct_index;
-
-            return [
-                'id' => $question->id,
-                'question_number' => $question->question_number,
-                'question' => $question->question,
-                'options' => $question->options,
-                'user_answer_index' => $userAnswerIndex,
-                'correct_index' => $correctIndex,
-                'is_correct' => $userAnswerIndex === $correctIndex,
-                'explanation' => $question->explanation,
-            ];
-        })->all();
-
-        $completedModulesCount = ModuleProgress::query()
+        $progress = ModuleProgress::query()
             ->where('user_id', $user->id)
-            ->where('status', 'completed')
-            ->count();
+            ->where('module_number', $moduleNumber)
+            ->first();
 
-        $nextModuleNumber = $moduleNumber < JourneyService::TOTAL_MODULES
-            ? $moduleNumber + 1
-            : null;
+        $nextModuleNumber = $moduleNumber < JourneyService::TOTAL_MODULES ? $moduleNumber + 1 : null;
 
         return [
             'moduleNumber' => $module->module_number,
             'moduleTitle' => $module->title,
-            'score' => $latestAttempt->score,
-            'totalQuestions' => $latestAttempt->total_questions > 0
-                ? $latestAttempt->total_questions
-                : $module->quizQuestions->count(),
-            'bestScore' => $bestScore,
-            'firstScore' => $firstScore,
-            'attemptCount' => $allAttempts->count(),
-            'questions' => $questionsBreakdown,
+            'score' => (int) $latest->score,
+            'totalWords' => (int) $latest->total_questions,
+            'percent' => $percent,
+            'passingPercent' => $passing,
+            'passed' => $percent >= $passing,
+            'bestScore' => (int) $attempts->max('score'),
+            'attemptCount' => $attempts->count(),
             'nextModuleNumber' => $nextModuleNumber,
-            'ttsUnlocked' => $completedModulesCount === JourneyService::TOTAL_MODULES,
+            'moduleCompleted' => $progress?->status === 'completed',
         ];
     }
 }

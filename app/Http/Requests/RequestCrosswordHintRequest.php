@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Services\CrosswordService;
+use App\Services\JourneyService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -47,7 +48,15 @@ class RequestCrosswordHintRequest extends FormRequest
                     return;
                 }
 
-                if (! $crosswordService->layout()->hasCellKey($cellKey)) {
+                $moduleNumber = (int) $this->route('no');
+
+                if ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES) {
+                    $validator->errors()->add('cell', 'Modul TTS tidak dikenali.');
+
+                    return;
+                }
+
+                if (! $crosswordService->layout($moduleNumber)->hasCellKey($cellKey)) {
                     $validator->errors()->add(
                         'cell',
                         'Kotak yang dipilih tidak termasuk sel aktif TTS.',

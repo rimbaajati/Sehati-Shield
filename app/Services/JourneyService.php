@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Module;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Journey\JourneyStatus;
 use App\Services\Journey\JourneyStep;
@@ -58,6 +59,9 @@ class JourneyService
             ->get()
             ->keyBy('module_number');
 
+        // Pembelajaran dapat dilonggarkan lewat pengaturan (PRD bagian 6).
+        $sequential = Setting::bool(Setting::KEY_MODULES_SEQUENTIAL, true);
+
         $progressByModule = $user->moduleProgress->keyBy('module_number');
         $attemptsByModule = $user->quizAttempts->groupBy('module_number');
 
@@ -73,7 +77,8 @@ class JourneyService
                 $completedModulesCount++;
             }
 
-            $previousCompleted = $number === 1
+            $previousCompleted = ! $sequential
+                || $number === 1
                 || ($progressByModule->get($number - 1)?->status === 'completed');
 
             if (! $pretestSubmitted) {
@@ -155,47 +160,32 @@ class JourneyService
             progressText: "{$completedModulesCount} dari ".self::TOTAL_MODULES.' modul',
         );
 
-        $crosswordStep = new JourneyStep(
-            key: 'crossword',
-            label: 'Teka-Teki Silang (TTS)',
-            status: ! $allModulesCompleted
-                ? self::STATUS_TERKUNCI
-                : ($crosswordCompleted ? self::STATUS_SELESAI : self::STATUS_BERJALAN),
-            lockedReason: $allModulesCompleted
-                ? null
-                : 'Selesaikan kelima modul belajar dulu untuk membuka TTS.',
-            href: '/tts',
-            progressText: $crosswordCompleted
-                ? 'Selesai dikerjakan'
-                : ($allModulesCompleted ? 'Siap dimainkan' : 'Menunggu 5 modul'),
-        );
-
         $posttestStep = new JourneyStep(
             key: 'posttest',
             label: 'Posttest Self-Efficacy',
-            status: ! $crosswordCompleted
+            status: ! $allModulesCompleted
                 ? self::STATUS_TERKUNCI
                 : ($posttestSubmitted ? self::STATUS_SELESAI : self::STATUS_BERJALAN),
-            lockedReason: $crosswordCompleted
+            lockedReason: $allModulesCompleted
                 ? null
-                : 'Selesaikan TTS dulu untuk membuka posttest.',
+                : 'Selesaikan kelima modul (termasuk kuis TTS tiap modul) dulu untuk membuka posttest.',
             href: '/posttest',
             progressText: $posttestSubmitted
                 ? 'Selesai dikerjakan'
-                : ($crosswordCompleted ? 'Siap dikerjakan' : 'Menunggu TTS'),
+                : ($allModulesCompleted ? 'Siap dikerjakan' : 'Menunggu 5 modul'),
         );
 
+        // Langkah perjalanan kini: pretest, 5 modul (kuis TTS termasuk di dalamnya), posttest.
         $rawProgress = (
             ($pretestSubmitted ? 1 : 0)
             + ($completedModulesCount / self::TOTAL_MODULES)
-            + ($crosswordCompleted ? 1 : 0)
             + ($posttestSubmitted ? 1 : 0)
-        ) / 4 * 100;
+        ) / 3 * 100;
 
         $progressPercent = (int) round($rawProgress);
 
         return new JourneyStatus(
-            steps: [$pretestStep, $modulStep, $crosswordStep, $posttestStep],
+            steps: [$pretestStep, $modulStep, $posttestStep],
             modules: $modules,
             progressPercent: $progressPercent,
             pretestTerkirim: $pretestSubmitted,
@@ -240,9 +230,8 @@ class JourneyService
         $rawProgress = (
             ($pretestSubmitted ? 1 : 0)
             + ($completedModulesCount / self::TOTAL_MODULES)
-            + ($crosswordCompleted ? 1 : 0)
             + ($posttestSubmitted ? 1 : 0)
-        ) / 4 * 100;
+        ) / 3 * 100;
 
         return [
             'progressPercent' => (int) round($rawProgress),
@@ -372,7 +361,7 @@ class JourneyService
             return new StepAccessDecision(
                 allowed: false,
                 redirectRoute: 'beranda',
-                reason: $step->lockedReason ?? 'Selesaikan TTS dulu untuk membuka posttest.',
+                reason: $step->lockedReason ?? 'Selesaikan kelima modul dulu untuk membuka posttest.',
                 statusCode: 403,
             );
         }

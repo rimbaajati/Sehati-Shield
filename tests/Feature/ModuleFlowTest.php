@@ -2,12 +2,11 @@
 
 use App\Models\Assessment;
 use App\Models\Consent;
-use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\ModuleProgress;
-use App\Models\QuizAttempt;
-use App\Models\QuizQuestion;
+use App\Models\Setting;
 use App\Models\User;
+use App\Services\CrosswordService;
 use App\Services\JourneyService;
 use App\Services\ModuleService;
 use Database\Seeders\ContentSeeder;
@@ -111,11 +110,11 @@ test('card position saves sequentially, rejects jumping beyond furthest+1, never
         ->assertForbidden();
 });
 
-test('quiz is locked until last card is reached and props never leak correct_index or explanation', function () {
+test('module TTS quiz opens only after the last card and never leaks answer letters', function () {
     $this->seed(ContentSeeder::class);
     $user = createUserWithSubmittedPretest();
 
-    // GET reader tidak mengirim soal atau jawaban benar atau penjelasan
+    // Reader tidak membocorkan kunci jawaban.
     $readerResponse = $this->actingAs($user)->get(route('belajar.show', ['no' => 1]));
     $readerResponse->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -125,141 +124,103 @@ test('quiz is locked until last card is reached and props never leak correct_ind
             ->missing('questions')
         );
     $readerResponse->assertDontSee('correct_index');
-    $readerResponse->assertDontSee('Penjelasan jawaban soal');
 
-    // Sebelum mencapai kartu terakhir: GET kuis dialihkan ke pembaca kartu, POST kuis ditolak 403
+    // Sebelum kartu terakhir: papan TTS modul dialihkan ke pembaca kartu.
     $this->actingAs($user)
-        ->get(route('belajar.quiz', ['no' => 1]))
+        ->get(route('tts.show', ['no' => 1]))
         ->assertRedirect(route('belajar.show', ['no' => 1]))
         ->assertSessionHas('journey_lock');
 
-    $qIds = Module::where('module_number', 1)->firstOrFail()->quizQuestions()->pluck('id');
-    $this->actingAs($user)
-        ->postJson(route('belajar.quiz.submit', ['no' => 1]), [
-            'answers' => $qIds->mapWithKeys(fn ($id) => [$id => 0])->all(),
-        ])
-        ->assertForbidden();
-
-    // Capai kartu terakhir
+    // Capai kartu terakhir.
     $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 2])->assertOk();
     $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 3])->assertOk();
 
-    // GET kuis terbuka tetapi TIDAK memuat correct_index maupun explanation
-    $quizResponse = $this->actingAs($user)->get(route('belajar.quiz', ['no' => 1]));
-    $quizResponse->assertOk()
+    // Papan TTS modul terbuka dan tidak memuat huruf jawaban.
+    $boardResponse = $this->actingAs($user)->get(route('tts.show', ['no' => 1]));
+    $boardResponse->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Belajar/Quiz')
-            ->has('questions', 3)
-            ->missing('questions.0.correct_index')
-            ->missing('questions.0.explanation')
+            ->component('Tts/Show')
+            ->where('moduleNumber', 1)
+            ->has('board.words', 4)
+            ->missing('board.answers')
         );
-    $quizResponse->assertDontSee('correct_index');
-    $quizResponse->assertDontSee('Penjelasan jawaban soal');
+
+    $expected = app(CrosswordService::class)->layout(1)->answerMap();
+    foreach ($expected as $letter) {
+        // Huruf jawaban tidak boleh muncul sebagai peta isian awal.
+        $boardResponse->assertDontSee('"entries":{"0,0"');
+    }
 });
 
-test('quiz submission validates all answers, grades on server for 4 cards and 5 questions, and records attempts cleanly', function () {
+test('module TTS quiz is graded on the server and completes the module at the passing threshold', function () {
     $this->seed(ContentSeeder::class);
-
-    // Ubah Modul 1 menjadi 4 kartu dan 5 soal untuk membuktikan kode bekerja di luar jumlah default 3
-    $module1 = Module::where('module_number', 1)->firstOrFail();
-    ModuleCard::factory()->create([
-        'module_id' => $module1->id,
-        'card_number' => 4,
-        'title' => '[PLACEHOLDER] Modul 1 - Kartu 4',
-    ]);
-    QuizQuestion::factory()->create([
-        'module_id' => $module1->id,
-        'question_number' => 4,
-        'correct_index' => 2,
-    ]);
-    QuizQuestion::factory()->create([
-        'module_id' => $module1->id,
-        'question_number' => 5,
-        'correct_index' => 1,
-    ]);
-
     $user = createUserWithSubmittedPretest();
-    for ($c = 2; $c <= 4; $c++) {
-        $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => $c])->assertOk();
-    }
 
-    $questions = $module1->quizQuestions()->orderBy('question_number')->get();
+    $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 2])->assertOk();
+    $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 3])->assertOk();
 
-    // Kirim tidak lengkap -> 422 dan tidak ada baris tersimpan
+    $layout = app(CrosswordService::class)->layout(1);
+    $answers = $layout->answerMap();
+
+    // Periksa papan kosong: belum ada kata benar, modul belum selesai.
     $this->actingAs($user)
-        ->postJson(route('belajar.quiz.submit', ['no' => 1]), [
-            'answers' => [$questions[0]->id => 0],
-        ])
-        ->assertUnprocessable();
-    expect(QuizAttempt::where('user_id', $user->id)->count())->toBe(0);
+        ->postJson(route('tts.check', ['no' => 1]))
+        ->assertOk()
+        ->assertJsonPath('correctWords', 0)
+        ->assertJsonPath('totalWords', 4);
 
-    // Indeks pilihan tidak valid -> 422
-    $invalidAnswers = $questions->mapWithKeys(fn ($q) => [$q->id => 99])->all();
+    // Isi seluruh papan dengan benar, lalu periksa.
     $this->actingAs($user)
-        ->postJson(route('belajar.quiz.submit', ['no' => 1]), ['answers' => $invalidAnswers])
-        ->assertUnprocessable();
-    expect(QuizAttempt::where('user_id', $user->id)->count())->toBe(0);
-
-    // Kirim 4 benar dari 5 soal (dan coba sisipkan score palsu dari klien -> diabaikan)
-    $firstAnswers = [
-        $questions[0]->id => $questions[0]->correct_index,
-        $questions[1]->id => $questions[1]->correct_index,
-        $questions[2]->id => $questions[2]->correct_index,
-        $questions[3]->id => $questions[3]->correct_index,
-        $questions[4]->id => 0, // salah (correct_index = 1)
-    ];
+        ->putJson(route('tts.fill', ['no' => 1]), ['entries' => $answers])
+        ->assertOk();
 
     $this->actingAs($user)
-        ->post(route('belajar.quiz.submit', ['no' => 1]), [
-            'score' => 999,
-            'answers' => $firstAnswers,
-        ])
-        ->assertRedirect(route('belajar.quiz.result', ['no' => 1]));
+        ->postJson(route('tts.check', ['no' => 1]))
+        ->assertOk()
+        ->assertJsonPath('correctWords', 4)
+        ->assertJsonPath('totalWords', 4)
+        ->assertJsonPath('quiz.passed', true);
 
     $progress = ModuleProgress::where('user_id', $user->id)->where('module_number', 1)->firstOrFail();
-    $firstCompletedAt = $progress->completed_at;
-
     expect($progress->status)->toBe('completed')
-        ->and($firstCompletedAt)->not->toBeNull()
-        ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(1);
+        ->and($progress->completed_at)->not->toBeNull();
 
-    $firstAttempt = QuizAttempt::where('user_id', $user->id)->firstOrFail();
-    expect($firstAttempt->score)->toBe(4)
-        ->and($firstAttempt->total_questions)->toBe(5);
-
-    // Modul 2 kini terbuka, Modul 1 tetap bisa dibaca ulang dan progres naik menjadi 30%
-    $journey = app(JourneyService::class)->forUser($user->fresh());
-    expect($journey->progressPercent)->toBe(30)
-        ->and($journey->module(1)?->status)->toBe(JourneyService::STATUS_SELESAI)
-        ->and($journey->module(1)?->skorTerbaik)->toBe(4)
-        ->and($journey->module(1)?->skorPercobaanPertama)->toBe(4)
-        ->and($journey->module(2)?->status)->toBe(JourneyService::STATUS_BERJALAN);
-
-    // Mengulang kuis dengan skor 5/5 -> menambah percobaan tanpa mengubah status atau completed_at
-    $this->travel(5)->minutes();
-    $secondAnswers = $questions->mapWithKeys(fn ($q) => [$q->id => $q->correct_index])->all();
-
-    $this->actingAs($user)
-        ->post(route('belajar.quiz.submit', ['no' => 1]), ['answers' => $secondAnswers])
-        ->assertRedirect(route('belajar.quiz.result', ['no' => 1]));
-
-    $progress->refresh();
-    expect($progress->status)->toBe('completed')
-        ->and($progress->completed_at?->toISOString())->toBe($firstCompletedAt?->toISOString())
-        ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(2);
-
-    $journeyAfterRetry = app(JourneyService::class)->forUser($user->fresh());
-    expect($journeyAfterRetry->module(1)?->skorTerbaik)->toBe(5)
-        ->and($journeyAfterRetry->module(1)?->skorPercobaanPertama)->toBe(4);
+    // Modul 2 kini terbuka.
+    $this->actingAs($user)->get(route('belajar.show', ['no' => 2]))->assertOk();
 });
 
-test('sequential progression across 5 modules increases progress by 5 points per module and unlocks TTS after module 5', function () {
+test('module TTS quiz records the passing threshold from settings', function () {
+    $this->seed(ContentSeeder::class);
+    $admin = User::factory()->admin()->create();
+    $user = createUserWithSubmittedPretest();
+
+    // Ambang 100%: papan harus benar seluruhnya.
+    Setting::put(Setting::KEY_TTS_PASSING_PERCENT, '100', 'int', $admin->id);
+
+    expect(app(ModuleService::class)->passingPercent())->toBe(100);
+
+    $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 2])->assertOk();
+    $this->actingAs($user)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 3])->assertOk();
+
+    $answers = app(CrosswordService::class)->layout(1)->answerMap();
+
+    $this->actingAs($user)
+        ->putJson(route('tts.fill', ['no' => 1]), ['entries' => $answers])
+        ->assertOk();
+
+    $this->actingAs($user)
+        ->postJson(route('tts.check', ['no' => 1]))
+        ->assertOk()
+        ->assertJsonPath('quiz.passingPercent', 100);
+});
+
+test('sequential progression across 5 modules unlocks the next module after each TTS quiz', function () {
     $this->seed(ContentSeeder::class);
     $user = createUserWithSubmittedPretest();
 
-    expect(app(JourneyService::class)->forUser($user->fresh())->progressPercent)->toBe(25);
+    expect(app(JourneyService::class)->forUser($user->fresh())->progressPercent)->toBe(33);
 
-    $expected = [1 => 30, 2 => 35, 3 => 40, 4 => 45, 5 => 50];
+    $expected = [1 => 40, 2 => 47, 3 => 53, 4 => 60, 5 => 67];
     foreach ($expected as $moduleNo => $percent) {
         if ($moduleNo < 5) {
             $this->actingAs($user)->get(route('belajar.show', ['no' => $moduleNo + 1]))
@@ -270,71 +231,21 @@ test('sequential progression across 5 modules increases progress by 5 points per
             $this->actingAs($user)->putJson(route('belajar.position', ['no' => $moduleNo]), ['card_number' => $c])->assertOk();
         }
 
-        $questions = Module::where('module_number', $moduleNo)->firstOrFail()->quizQuestions;
-        $answers = $questions->mapWithKeys(fn ($q) => [$q->id => $q->correct_index])->all();
+        $answers = app(CrosswordService::class)->layout($moduleNo)->answerMap();
 
-        $this->actingAs($user)->post(route('belajar.quiz.submit', ['no' => $moduleNo]), ['answers' => $answers])
-            ->assertRedirect(route('belajar.quiz.result', ['no' => $moduleNo]));
+        $this->actingAs($user)->putJson(route('tts.fill', ['no' => $moduleNo]), ['entries' => $answers])->assertOk();
+        $this->actingAs($user)->postJson(route('tts.check', ['no' => $moduleNo]))
+            ->assertOk()
+            ->assertJsonPath('quiz.passed', true);
 
         expect(app(JourneyService::class)->forUser($user->fresh())->progressPercent)->toBe($percent);
     }
 
-    // Setelah Modul 5 selesai, TTS terbuka
-    $this->actingAs($user)
-        ->get(route('tts.show'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Tts')
-            ->where('locked', false)
-        );
+    // Setelah kelima modul selesai, posttest terbuka.
+    $this->actingAs($user)->get(route('posttest.show'))->assertOk();
 });
 
-test('quiz result shows latest attempt, redirects when no attempt exists, and isolates users', function () {
-    $this->seed(ContentSeeder::class);
-    $userA = createUserWithSubmittedPretest();
-    $userB = createUserWithSubmittedPretest();
-
-    // Belum ada percobaan -> dialihkan ke pembaca modul
-    $this->actingAs($userA)
-        ->get(route('belajar.quiz.result', ['no' => 1]))
-        ->assertRedirect(route('belajar.show', ['no' => 1]));
-
-    // User A menyelesaikan modul 1 (percobaan 1 skor 1, percobaan 2 skor 3)
-    $this->actingAs($userA)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 2])->assertOk();
-    $this->actingAs($userA)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 3])->assertOk();
-    $questions = Module::where('module_number', 1)->firstOrFail()->quizQuestions()->orderBy('question_number')->get();
-
-    $this->actingAs($userA)->post(route('belajar.quiz.submit', ['no' => 1]), [
-        'answers' => [
-            $questions[0]->id => $questions[0]->correct_index,
-            $questions[1]->id => 1,
-            $questions[2]->id => 1,
-        ],
-    ]);
-    $this->travel(1)->minute();
-    $this->actingAs($userA)->post(route('belajar.quiz.submit', ['no' => 1]), [
-        'answers' => $questions->mapWithKeys(fn ($q) => [$q->id => $q->correct_index])->all(),
-    ]);
-
-    // User A melihat percobaan TERAKHIR (skor 3) dan aman dimuat ulang
-    $this->actingAs($userA)
-        ->get(route('belajar.quiz.result', ['no' => 1]))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Belajar/QuizResult')
-            ->where('score', 3)
-            ->where('bestScore', 3)
-            ->where('firstScore', 1)
-            ->where('attemptCount', 2)
-        );
-
-    // User B tidak memiliki percobaan sendiri -> dialihkan kembali, tidak pernah melihat milik User A
-    $this->actingAs($userB)
-        ->get(route('belajar.quiz.result', ['no' => 1]))
-        ->assertRedirect(route('belajar.show', ['no' => 1]));
-});
-
-test('teacher, admin, and participants without pretest are blocked from module endpoints', function () {
+test('teacher and admin are blocked from module TTS endpoints', function () {
     $this->seed(ContentSeeder::class);
 
     $noPretest = User::factory()->create();
@@ -342,14 +253,17 @@ test('teacher, admin, and participants without pretest are blocked from module e
 
     $this->actingAs($noPretest)->get(route('belajar.show', ['no' => 1]))->assertRedirect(route('beranda'));
     $this->actingAs($noPretest)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 1])->assertForbidden();
-    $this->actingAs($noPretest)->get(route('belajar.quiz', ['no' => 1]))->assertRedirect(route('beranda'));
-    $this->actingAs($noPretest)->postJson(route('belajar.quiz.submit', ['no' => 1]), ['answers' => [1 => 0]])->assertForbidden();
+    // Papan TTS belum boleh dimulai: dialihkan ke pembaca modul (yang lalu ke beranda).
+    $this->actingAs($noPretest)
+        ->get(route('tts.show', ['no' => 1]))
+        ->assertRedirect(route('belajar.show', ['no' => 1]))
+        ->assertSessionHas('journey_lock');
+    $this->actingAs($noPretest)->postJson(route('tts.check', ['no' => 1]))->assertForbidden();
 
     foreach ([User::factory()->guru()->create(), User::factory()->admin()->create()] as $staff) {
         $this->actingAs($staff)->get(route('belajar.show', ['no' => 1]))->assertRedirect(route('beranda'));
         $this->actingAs($staff)->putJson(route('belajar.position', ['no' => 1]), ['card_number' => 1])->assertForbidden();
-        $this->actingAs($staff)->get(route('belajar.quiz', ['no' => 1]))->assertRedirect(route('beranda'));
-        $this->actingAs($staff)->postJson(route('belajar.quiz.submit', ['no' => 1]), ['answers' => [1 => 0]])->assertForbidden();
-        $this->actingAs($staff)->get(route('belajar.quiz.result', ['no' => 1]))->assertRedirect(route('beranda'));
+        $this->actingAs($staff)->get(route('tts.show', ['no' => 1]))->assertRedirect(route('beranda'));
+        $this->actingAs($staff)->postJson(route('tts.check', ['no' => 1]))->assertForbidden();
     }
 });

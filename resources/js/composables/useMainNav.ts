@@ -2,7 +2,7 @@ import type { CartoonIconName } from '@/components/CartoonIcon.vue';
 import { beranda } from '@/routes';
 import { index as belajarIndex } from '@/routes/belajar';
 import { show as showHasil } from '@/routes/hasil';
-import { show as showTts } from '@/routes/tts';
+import { index as ttsIndex } from '@/routes/tts';
 import type { JourneySummary } from '@/types/journey';
 
 export type MainNavTabKey = 'beranda' | 'belajar' | 'tts' | 'hasil';
@@ -22,7 +22,7 @@ export const MAIN_NAV_TABS: MainNavTabItem[] = [
         href: belajarIndex.url(),
         icon: 'book',
     },
-    { key: 'tts', label: 'TTS', href: showTts.url(), icon: 'puzzle' },
+    { key: 'tts', label: 'TTS', href: ttsIndex.url(), icon: 'puzzle' },
     { key: 'hasil', label: 'Hasil', href: showHasil.url(), icon: 'chart' },
 ];
 
@@ -94,8 +94,9 @@ export function isMainNavTabLocked(
         return !journeySummary.pretestTerkirim;
     }
 
+    // Kuis TTS melekat pada tiap modul, jadi tab TTS hanya terkunci sebelum pretest.
     if (tabKey === 'tts') {
-        return !journeySummary.semuaModulSelesai;
+        return !journeySummary.pretestTerkirim;
     }
 
     return false;

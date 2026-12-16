@@ -15,6 +15,7 @@ class CrosswordWord extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'module_number',
         'number',
         'direction',
         'answer',
@@ -29,6 +30,7 @@ class CrosswordWord extends Model
     protected function casts(): array
     {
         return [
+            'module_number' => 'integer',
             'number' => 'integer',
             'row' => 'integer',
             'col' => 'integer',

@@ -1,3 +1,4 @@
+export * from './admin';
 export * from './assessment';
 export * from './auth';
 export * from './crossword';

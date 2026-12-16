@@ -4,8 +4,8 @@ use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentItem;
 use App\Models\Consent;
+use App\Models\CrosswordWord;
 use App\Models\GameProgress;
-use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
@@ -33,7 +33,7 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         $answersMap = $preAssessment->answers()->pluck('value', 'item_number')->map(fn ($v) => (int) $v)->all();
         $expectedScore = app(SelfEfficacyScorer::class)->score($items, $answersMap);
 
-        expect($journey->progressPercent)->toBe(25)
+        expect($journey->progressPercent)->toBe(33)
             ->and($journey->pretestTerkirim)->toBeTrue()
             ->and($preAssessment->instrument_version)->toBe(config('sehati.instrument_version'))
             ->and($preAssessment->total_score)->toBe($expectedScore->totalScore)
@@ -48,25 +48,28 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         $journey = $service->forUser($user->fresh());
         $mod2Progress = ModuleProgress::where('user_id', $user->id)->where('module_number', 2)->firstOrFail();
         $mod2Attempt = QuizAttempt::where('user_id', $user->id)->where('module_number', 2)->firstOrFail();
-        $mod2Questions = Module::where('module_number', 2)->firstOrFail()->quizQuestions;
+        // Kuis modul kini berupa TTS: jumlah soal = jumlah kata pada papan modul tersebut.
+        $mod2Words = CrosswordWord::where('module_number', 2)->count();
 
-        expect($journey->progressPercent)->toBe(40)
+        expect($journey->progressPercent)->toBe(53)
             ->and(ModuleProgress::where('user_id', $user->id)->count())->toBe(3)
             ->and($mod2Progress->last_card)->toBe(3)
             ->and($mod2Progress->furthest_card)->toBe(3)
             ->and($mod2Progress->completed_at)->not->toBeNull()
             ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(3)
-            ->and($mod2Attempt->total_questions)->toBe($mod2Questions->count())
-            ->and($mod2Attempt->score)->toBe($mod2Questions->count());
+            ->and($mod2Attempt->total_questions)->toBe($mod2Words)
+            ->and($mod2Attempt->score)->toBe($mod2Words);
 
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'tts'])
             ->assertSuccessful();
         $journey = $service->forUser($user->fresh());
+        // Progres TTS modul 1 tetap tersimpan sebagai bagian dari kuis modul.
         $ttsProgress = GameProgress::where('user_id', $user->id)
             ->where('game_type', 'crossword')
+            ->where('module_number', 1)
             ->firstOrFail();
-        $expectedMap = app(CrosswordService::class)->layout()->answerMap();
-        expect($journey->progressPercent)->toBe(75)
+        $expectedMap = app(CrosswordService::class)->layout(1)->answerMap();
+        expect($journey->progressPercent)->toBe(67)
             ->and($journey->semuaModulSelesai)->toBeTrue()
             ->and($journey->crosswordSelesai)->toBeTrue()
             ->and($ttsProgress->hints_used)->toBe(0)

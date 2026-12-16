@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Services\CrosswordService;
+use App\Services\JourneyService;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
@@ -48,7 +49,16 @@ class SaveCrosswordEntriesRequest extends FormRequest
                     return;
                 }
 
-                $layout = $crosswordService->layout();
+                // Papan TTS kini per modul: nomor modul diambil dari rute.
+                $moduleNumber = (int) $this->route('no');
+
+                if ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES) {
+                    $validator->errors()->add('entries', 'Modul TTS tidak dikenali.');
+
+                    return;
+                }
+
+                $layout = $crosswordService->layout($moduleNumber);
                 if (count($entries) > $layout->totalCells()) {
                     $validator->errors()->add(
                         'entries',

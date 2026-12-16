@@ -96,7 +96,7 @@ test('sequential module lock denies modul 2 until modul 1 is completed and allow
     $this->actingAs($user)->get('/belajar/abc')->assertNotFound();
 });
 
-test('tts POST is denied before all 5 modules complete and posttest POST is denied until crossword completes', function () {
+test('posttest POST is denied until all 5 modules complete and stays open after them', function () {
     $user = User::factory()->create();
     Consent::factory()->create(['user_id' => $user->id]);
     Assessment::factory()->create([
@@ -114,25 +114,14 @@ test('tts POST is denied before all 5 modules complete and posttest POST is deni
         ]);
     }
 
-    $this->actingAs($user)->post('/__test/tts/submit')->assertForbidden();
+    // Modul 1-4 selesai: posttest masih terkunci.
     $this->actingAs($user)->post('/__test/posttest/submit')->assertForbidden();
 
-    // Selesaikan modul ke-5 -> TTS terbuka, posttest masih 403
+    // Selesaikan modul ke-5 (kuis TTS termasuk di dalamnya) -> posttest terbuka.
     ModuleProgress::factory()->create([
         'user_id' => $user->id,
         'module_number' => 5,
         'status' => 'completed',
-    ]);
-
-    $this->actingAs($user)->post('/__test/tts/submit')->assertOk();
-    $this->actingAs($user)->post('/__test/posttest/submit')->assertForbidden();
-
-    // Selesaikan crossword -> posttest terbuka
-    GameProgress::factory()->create([
-        'user_id' => $user->id,
-        'game_type' => 'crossword',
-        'is_completed' => true,
-        'completed_at' => now(),
     ]);
 
     $this->actingAs($user)->get('/posttest')->assertOk();
@@ -203,15 +192,14 @@ test('locked tab pages render friendly locked state without leaking content prop
             ->whereType('lockedReason', 'string')
         );
 
+    // Tab TTS kini berupa daftar kuis modul; isi papan tidak dikirim saat terkunci.
     $this->actingAs($user)
         ->get('/tts')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Tts')
-            ->where('locked', true)
-            ->where('completed', false)
-            ->whereType('lockedReason', 'string')
+            ->component('Tts/Index')
             ->missing('words')
+            ->missing('board')
         );
 
     $this->actingAs($user)
@@ -223,19 +211,22 @@ test('locked tab pages render friendly locked state without leaking content prop
         );
 });
 
-test('teacher and admin do not receive journey data and are directed to role placeholder', function () {
+test('teacher and admin do not receive journey data and never enter the participant journey', function () {
     $guru = User::factory()->guru()->create();
     $admin = User::factory()->admin()->create();
 
+    // Guru diarahkan ke area guru (bukan lagi halaman sementara).
+    $this->actingAs($guru)
+        ->get('/beranda')
+        ->assertRedirect(route('guru.dashboard'));
+
+    // Admin diarahkan ke panel admin (bukan halaman peserta).
+    $this->actingAs($admin)
+        ->get('/beranda')
+        ->assertRedirect(route('admin.dashboard'));
+
     foreach ([$guru, $admin] as $staff) {
-        $this->actingAs($staff)
-            ->get('/beranda')
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('RolePlaceholder')
-                ->where('role', $staff->role)
-                ->where('journey', null)
-            );
+        expect($staff->isParticipant())->toBeFalse();
 
         $this->actingAs($staff)->get('/belajar')->assertRedirect(route('beranda'));
         $this->actingAs($staff)->get('/tts')->assertRedirect(route('beranda'));

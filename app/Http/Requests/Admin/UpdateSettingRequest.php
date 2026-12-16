@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\Models\Setting;
+use Illuminate\Foundation\Http\FormRequest;
+
+class UpdateSettingRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return (bool) $this->user()?->isAdmin();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            Setting::KEY_MODULES_SEQUENTIAL => ['required', 'boolean'],
+            Setting::KEY_TTS_HINT_LIMIT => ['required', 'integer', 'min:0', 'max:20'],
+            Setting::KEY_TTS_PASSING_PERCENT => ['required', 'integer', 'min:1', 'max:100'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'modules_sequential.required' => 'Pengaturan kunci modul wajib dipilih.',
+            'tts_hint_limit.required' => 'Batas hint TTS wajib diisi.',
+            'tts_hint_limit.integer' => 'Batas hint TTS harus berupa angka.',
+            'tts_hint_limit.min' => 'Batas hint TTS minimal 0.',
+            'tts_hint_limit.max' => 'Batas hint TTS maksimal 20.',
+        ];
+    }
+}

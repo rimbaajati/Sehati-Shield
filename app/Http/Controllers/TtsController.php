@@ -6,20 +6,29 @@ use App\Http\Requests\RequestCrosswordHintRequest;
 use App\Http\Requests\SaveCrosswordEntriesRequest;
 use App\Services\CrosswordService;
 use App\Services\JourneyService;
+use App\Services\ModuleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * TTS kini berjalan sebagai kuis di akhir tiap modul, bukan satu papan besar
+ * pada langkah tersendiri. Seluruh aturan tetap dinilai di server.
+ */
 class TtsController extends Controller
 {
     public function __construct(
         private readonly JourneyService $journeyService,
         private readonly CrosswordService $crosswordService,
+        private readonly ModuleService $moduleService,
     ) {}
 
-    public function show(Request $request): Response|RedirectResponse
+    /**
+     * Tab TTS menjadi pintu masuk ke kuis TTS tiap modul.
+     */
+    public function index(Request $request): Response|RedirectResponse
     {
         $user = $request->user();
 
@@ -28,33 +37,44 @@ class TtsController extends Controller
         }
 
         $journey = $this->journeyService->forUser($user);
-        $ttsStep = $journey->step('crossword');
 
-        if ($ttsStep === null || $ttsStep->status === JourneyService::STATUS_TERKUNCI) {
-            return Inertia::render('Tts', [
-                'locked' => true,
-                'lockedReason' => $ttsStep->lockedReason ?? 'Selesaikan kelima modul belajar dulu untuk membuka TTS.',
-                'completed' => false,
-                'board' => null,
-            ]);
+        return Inertia::render('Tts/Index', [
+            'modules' => $journey->toArray()['modules'],
+            'passingPercent' => $this->moduleService->passingPercent(),
+        ]);
+    }
+
+    public function show(Request $request, string $no): Response|RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user->isParticipant()) {
+            return redirect()->route('beranda');
         }
 
-        $board = $this->crosswordService->getBoardData($user);
+        $moduleNumber = (int) $no;
 
-        return Inertia::render('Tts', [
-            'locked' => false,
-            'lockedReason' => null,
-            'completed' => $board['completed'],
+        if (! $this->moduleService->canStartQuiz($user, $moduleNumber)) {
+            return redirect()
+                ->route('belajar.show', ['no' => $moduleNumber])
+                ->with('journey_lock', 'Baca semua kartu materi sampai kartu terakhir dulu sebelum memainkan kuis TTS.');
+        }
+
+        $board = $this->crosswordService->getBoardData($user, $moduleNumber);
+
+        return Inertia::render('Tts/Show', [
+            'moduleNumber' => $moduleNumber,
+            'passingPercent' => $this->moduleService->passingPercent(),
             'board' => $board,
         ]);
     }
 
-    public function fill(SaveCrosswordEntriesRequest $request): JsonResponse|RedirectResponse
+    public function fill(SaveCrosswordEntriesRequest $request, string $no): JsonResponse|RedirectResponse
     {
         /** @var array<string, string|null> $entries */
         $entries = $request->validated('entries');
 
-        $result = $this->crosswordService->saveEntries($request->user(), $entries);
+        $result = $this->crosswordService->saveEntries($request->user(), (int) $no, $entries);
 
         if ($request->expectsJson()) {
             return response()->json($result);
@@ -63,13 +83,30 @@ class TtsController extends Controller
         return back();
     }
 
-    public function check(Request $request): JsonResponse|RedirectResponse
+    /**
+     * Periksa papan lalu catat percobaan kuis modul bila papan selesai.
+     */
+    public function check(Request $request, string $no): JsonResponse|RedirectResponse
     {
         if (! $request->user()?->isParticipant()) {
             abort(403);
         }
 
-        $result = $this->crosswordService->checkEntries($request->user());
+        $moduleNumber = (int) $no;
+        $result = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
+
+        $quiz = null;
+
+        if ($result['correctWords'] === $result['totalWords']) {
+            $quiz = $this->moduleService->recordCrosswordQuiz(
+                $request->user(),
+                $moduleNumber,
+                $result['correctWords'],
+                $result['totalWords'],
+            );
+        }
+
+        $result['quiz'] = $quiz;
 
         if ($request->expectsJson()) {
             return response()->json($result);
@@ -78,11 +115,24 @@ class TtsController extends Controller
         return back();
     }
 
-    public function hint(RequestCrosswordHintRequest $request): JsonResponse|RedirectResponse
+    public function hint(RequestCrosswordHintRequest $request, string $no): JsonResponse|RedirectResponse
     {
         $cellKey = (string) $request->validated('cell');
+        $moduleNumber = (int) $no;
 
-        $result = $this->crosswordService->useHint($request->user(), $cellKey);
+        $result = $this->crosswordService->useHint($request->user(), $moduleNumber, $cellKey);
+
+        // Hint yang melengkapi papan juga menyelesaikan kuis modul.
+        if ($result['selesai']) {
+            $checked = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
+
+            $result['quiz'] = $this->moduleService->recordCrosswordQuiz(
+                $request->user(),
+                $moduleNumber,
+                $checked['correctWords'],
+                $checked['totalWords'],
+            );
+        }
 
         if ($request->expectsJson()) {
             return response()->json($result);
@@ -91,13 +141,13 @@ class TtsController extends Controller
         return back();
     }
 
-    public function reveal(Request $request): JsonResponse|RedirectResponse
+    public function reveal(Request $request, string $no): JsonResponse|RedirectResponse
     {
         if (! $request->user()?->isParticipant()) {
             abort(403);
         }
 
-        $result = $this->crosswordService->revealAnswers($request->user());
+        $result = $this->crosswordService->revealAnswers($request->user(), (int) $no);
 
         if ($request->expectsJson()) {
             return response()->json($result);
@@ -106,13 +156,13 @@ class TtsController extends Controller
         return back();
     }
 
-    public function reset(Request $request): JsonResponse|RedirectResponse
+    public function reset(Request $request, string $no): JsonResponse|RedirectResponse
     {
         if (! $request->user()?->isParticipant()) {
             abort(403);
         }
 
-        $result = $this->crosswordService->resetBoard($request->user());
+        $result = $this->crosswordService->resetBoard($request->user(), (int) $no);
 
         if ($request->expectsJson()) {
             return response()->json($result);

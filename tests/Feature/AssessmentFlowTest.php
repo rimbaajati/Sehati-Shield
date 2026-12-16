@@ -149,9 +149,9 @@ test('submit rejects incomplete assessment with 422, computes score for 10 items
         ->and((float) $assessment->average_score)->toBe(3.7)
         ->and($assessment->submitted_at)->not->toBeNull();
 
-    // Dampak ke JourneyService: 25% dan Modul 1 terbuka
+    // Dampak ke JourneyService: 33% (1 dari 3 langkah) dan Modul 1 terbuka
     $journey = app(JourneyService::class)->forUser($user->fresh());
-    expect($journey->progressPercent)->toBe(25)
+    expect($journey->progressPercent)->toBe(33)
         ->and($journey->pretestTerkirim)->toBeTrue()
         ->and($journey->module(1)?->status)->toBe(JourneyService::STATUS_BERJALAN);
 
@@ -169,13 +169,13 @@ test('submit rejects incomplete assessment with 422, computes score for 10 items
         ->and(AssessmentAnswer::where('assessment_id', $assessment->id)->where('item_number', 1)->value('value'))->toBe(4);
 });
 
-test('posttest endpoints are locked until crossword completes, then work end-to-end to 100%', function () {
+test('posttest endpoints are locked until all modules complete, then work end-to-end to 100%', function () {
     $this->seed(ContentSeeder::class);
 
     $user = User::factory()->create(['username' => 'Nadia048']);
     Consent::factory()->create(['user_id' => $user->id]);
 
-    // Sebelum TTS selesai, simpan jawaban & kirim posttest ditolak 403 lewat permintaan langsung
+    // Sebelum kelima modul selesai, simpan jawaban & kirim posttest ditolak 403 lewat permintaan langsung
     $this->actingAs($user)
         ->putJson(route('posttest.answer'), ['item_number' => 1, 'value' => 4])
         ->assertForbidden();
@@ -184,10 +184,10 @@ test('posttest endpoints are locked until crossword completes, then work end-to-
         ->postJson(route('posttest.submit'))
         ->assertForbidden();
 
-    // Simulasikan progres sampai TTS selesai via sehati:progres tts
+    // Simulasikan progres sampai kelima modul selesai via sehati:progres
     app()->detectEnvironment(fn () => 'local');
     try {
-        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'tts'])
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul'])
             ->assertSuccessful();
     } finally {
         app()->detectEnvironment(fn () => 'testing');

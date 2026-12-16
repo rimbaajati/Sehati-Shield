@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Services\SettingsStore;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $key
+ * @property string|null $value
+ * @property string $type
+ * @property int|null $updated_by
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
+#[Fillable(['key', 'value', 'type', 'updated_by'])]
+class Setting extends Model
+{
+    public const KEY_MODULES_SEQUENTIAL = 'modules_sequential';
+
+    public const KEY_TTS_HINT_LIMIT = 'tts_hint_limit';
+
+    public const KEY_TTS_PASSING_PERCENT = 'tts_passing_percent';
+
+    protected $primaryKey = 'key';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    /**
+     * Nilai bawaan bila baris pengaturan belum pernah disimpan admin.
+     *
+     * @return array<string, array{value: string, type: string}>
+     */
+    public static function defaults(): array
+    {
+        return [
+            self::KEY_MODULES_SEQUENTIAL => ['value' => '1', 'type' => 'bool'],
+            self::KEY_TTS_HINT_LIMIT => ['value' => (string) config('sehati.tts_hint_limit', 3), 'type' => 'int'],
+            self::KEY_TTS_PASSING_PERCENT => ['value' => '80', 'type' => 'int'],
+        ];
+    }
+
+    public static function bool(string $key, bool $default): bool
+    {
+        $row = app(SettingsStore::class)->find($key);
+
+        if ($row === null) {
+            return $default;
+        }
+
+        return in_array($row->value, ['1', 'true', 'ya'], true);
+    }
+
+    public static function int(string $key, int $default): int
+    {
+        $row = app(SettingsStore::class)->find($key);
+
+        if ($row === null || $row->value === null || $row->value === '') {
+            return $default;
+        }
+
+        return (int) $row->value;
+    }
+
+    public static function put(string $key, string $value, string $type, ?int $updatedBy = null): void
+    {
+        self::query()->updateOrCreate(
+            ['key' => $key],
+            ['value' => $value, 'type' => $type, 'updated_by' => $updatedBy],
+        );
+
+        app(SettingsStore::class)->forget();
+    }
+}

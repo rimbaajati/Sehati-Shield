@@ -42,6 +42,8 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $isParticipant = $user !== null && $user->isParticipant();
+        $isAdmin = $user !== null && $user->isAdmin();
+        $isTeacher = $user !== null && $user->isTeacher();
 
         return [
             ...parent::share($request),
@@ -62,6 +64,23 @@ class HandleInertiaRequests extends Middleware
             'journey' => $isParticipant && $user->hasRecordedConsent()
                 ? $this->journeyService->summaryForUser($user)
                 : null,
+            'guru' => $isTeacher ? [
+                'nav' => [
+                    ['key' => 'dashboard', 'label' => 'Dasbor Kelas', 'href' => '/guru', 'icon' => 'chart'],
+                    ['key' => 'peserta', 'label' => 'Peserta', 'href' => '/guru/peserta', 'icon' => 'user'],
+                ],
+            ] : null,
+            'admin' => $isAdmin ? [
+                'nav' => [
+                    ['key' => 'dashboard', 'label' => 'Dasbor', 'href' => '/admin', 'icon' => 'chart'],
+                    ['key' => 'peserta', 'label' => 'Peserta', 'href' => '/admin/peserta', 'icon' => 'user'],
+                    ['key' => 'kelas', 'label' => 'Kelas', 'href' => '/admin/kelas', 'icon' => 'home'],
+                    ['key' => 'rekap', 'label' => 'Rekap', 'href' => '/admin/rekap', 'icon' => 'book'],
+                    ['key' => 'ekspor', 'label' => 'Ekspor', 'href' => '/admin/ekspor', 'icon' => 'award'],
+                    ['key' => 'konten', 'label' => 'Konten', 'href' => '/admin/konten/modul', 'icon' => 'compass'],
+                    ['key' => 'persetujuan', 'label' => 'Persetujuan', 'href' => '/admin/persetujuan', 'icon' => 'shield'],
+                ],
+            ] : null,
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
                 'journey_lock' => fn () => $request->session()->get('journey_lock'),

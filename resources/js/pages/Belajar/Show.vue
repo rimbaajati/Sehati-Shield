@@ -15,7 +15,7 @@ import {
     useModulePositionAutosave,
     type ModulePositionTransport,
 } from '@/composables/useModulePositionAutosave';
-import { index as belajarIndex, position, quiz } from '@/routes/belajar';
+import { index as belajarIndex, position } from '@/routes/belajar';
 import type { ModuleReaderData } from '@/types/module';
 
 const props = defineProps<{
@@ -35,7 +35,8 @@ const currentCardNumber = ref<number>(initialCard);
 const cardTitleRef = useTemplateRef<HTMLHeadingElement>('cardTitleRef');
 
 const positionUrl = position.url({ no: props.module.number });
-const quizUrl = computed(() => quiz.url({ no: props.module.number }));
+// Kuis modul berupa TTS, jadi tombol kuis mengarah ke papan TTS modul ini.
+const quizUrl = computed(() => `/tts/${props.module.number}`);
 
 const autosave = useModulePositionAutosave({
     positionUrl,
@@ -156,8 +157,9 @@ const startQuiz = () => {
                     <p class="text-xs">
                         Kamu sedang membaca ulang dari kartu 1.
                         <span v-if="module.bestQuizScore !== null">
-                            Skor kuis terbaik: {{ module.bestQuizScore }} dari
-                            {{ module.questionCount }}.
+                            Skor kuis TTS terbaik:
+                            {{ module.bestQuizScore }} dari
+                            {{ module.questionCount }} kata.
                         </span>
                     </p>
                 </div>
@@ -169,7 +171,7 @@ const startQuiz = () => {
                 data-test="repeat-quiz-shortcut"
             >
                 <RotateCcw class="size-4" aria-hidden="true" />
-                <span>Ulangi kuis</span>
+                <span>Ulangi kuis TTS</span>
             </Link>
         </section>
 
@@ -298,7 +300,8 @@ const startQuiz = () => {
                     Belum tersimpan
                 </span>
                 <span v-else class="text-text-muted">
-                    {{ module.questionCount }} soal kuis menanti di akhir modul
+                    {{ module.questionCount }} soal kuis TTS menanti di akhir
+                    modul
                 </span>
             </div>
 
@@ -341,8 +344,8 @@ const startQuiz = () => {
                             autosave.hasUnsavedChanges.value
                                 ? 'Menyimpan...'
                                 : module.isCompleted
-                                  ? 'Ulangi Kuis'
-                                  : 'Mulai Kuis'
+                                  ? 'Ulangi Kuis TTS'
+                                  : 'Mulai Kuis TTS'
                         }}
                     </span>
                     <ArrowRight class="size-4" aria-hidden="true" />

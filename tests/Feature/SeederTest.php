@@ -46,16 +46,27 @@ test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment 
             ->and($item->scale_labels)->toBe(AssessmentItem::DEFAULT_SCALE_LABELS);
     }
 
-    $words = CrosswordWord::orderBy('number')->get();
-    foreach ($words as $word) {
-        expect($word->row)->not->toBeNull()
-            ->and($word->col)->not->toBeNull();
+    // TTS kini menjadi kuis tiap modul: 20 kata dibagi 4 kata per modul.
+    for ($moduleNumber = 1; $moduleNumber <= 5; $moduleNumber++) {
+        $words = CrosswordWord::query()
+            ->where('module_number', $moduleNumber)
+            ->orderBy('number')
+            ->get();
+
+        expect($words)->toHaveCount(4);
+
+        foreach ($words as $word) {
+            expect($word->row)->not->toBeNull()
+                ->and($word->col)->not->toBeNull();
+        }
+
+        $layout = CrosswordLayout::fromWords($words);
+        expect($layout->rowCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_ROWS)
+            ->and($layout->colCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_COLS)
+            ->and($layout->words())->toHaveCount(4);
     }
 
-    $layout = CrosswordLayout::fromWords($words);
-    expect($layout->rowCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_ROWS)
-        ->and($layout->colCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_COLS)
-        ->and($layout->words())->toHaveCount(20);
+    expect(CrosswordWord::query()->distinct()->pluck('answer')->count())->toBe(20);
 
     foreach (CrosswordFact::orderBy('urutan')->get() as $fact) {
         expect($fact->teks)->toStartWith('[PLACEHOLDER]');
