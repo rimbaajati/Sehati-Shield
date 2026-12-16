@@ -52,11 +52,6 @@ const resolvedTab = computed<BottomNavTab>(() =>
                 ]"
                 :data-test="`bottom-nav-${tab.key}`"
             >
-                <span
-                    v-if="resolvedTab === tab.key"
-                    class="absolute top-0.5 h-1 w-8 rounded-full bg-primary"
-                    aria-hidden="true"
-                />
                 <span class="relative inline-flex items-center justify-center">
                     <CartoonIcon :name="tab.icon" size-class="size-6" />
                     <CartoonIcon

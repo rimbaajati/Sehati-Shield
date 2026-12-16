@@ -64,11 +64,6 @@ const resolvedTab = computed<MainNavTabKey>(() =>
                 >
                     (terkunci)
                 </span>
-                <span
-                    v-if="resolvedTab === tab.key"
-                    class="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-primary"
-                    aria-hidden="true"
-                />
             </Link>
         </div>
     </nav>
