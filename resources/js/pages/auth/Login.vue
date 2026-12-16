@@ -10,99 +10,104 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'Masuk ke SEHATI',
+        description:
+            'Masukkan username dan kata sandimu untuk melanjutkan belajar.',
     },
 });
 
 defineProps<{
     status?: string;
-    canResetPassword: boolean;
 }>();
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head title="Masuk" />
 
     <div
         v-if="status"
-        class="mb-4 text-center text-sm font-medium text-green-600"
+        role="status"
+        class="mb-4 rounded-xl border border-status-done-border bg-status-done-bg p-3 text-sm font-medium text-status-done-text"
     >
         {{ status }}
     </div>
-
 
     <Form
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
+        class="flex flex-col gap-5"
     >
-        <div class="grid gap-6">
+        <div class="grid gap-4">
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="username">Username</Label>
                 <Input
-                    id="email"
-                    type="email"
-                    name="email"
+                    id="username"
+                    type="text"
+                    name="username"
                     required
                     v-focus
                     :tabindex="1"
-                    autocomplete="email"
-                    placeholder="email@example.com"
+                    autocomplete="username"
+                    placeholder="Contoh: Nadia048"
+                    aria-describedby="username-help"
                 />
-                <InputError :message="errors.email" />
+                <p id="username-help" class="text-xs text-muted-foreground">
+                    Gunakan username yang dibuat saat pendaftaran.
+                </p>
+                <InputError :message="errors.username" />
             </div>
 
             <div class="grid gap-2">
-                <div class="flex items-center justify-between">
-                    <Label for="password">Password</Label>
-                    <TextLink
-                        v-if="canResetPassword"
-                        :href="request()"
-                        class="text-sm"
-                        :tabindex="5"
-                    >
-                        Forgot your password?
-                    </TextLink>
-                </div>
+                <Label for="password">Kata Sandi</Label>
                 <PasswordInput
                     id="password"
                     name="password"
                     required
                     :tabindex="2"
                     autocomplete="current-password"
-                    placeholder="Password"
+                    placeholder="Masukkan kata sandi"
                 />
                 <InputError :message="errors.password" />
             </div>
 
-            <div class="flex items-center justify-between">
-                <Label for="remember" class="flex items-center space-x-3">
+            <div class="flex items-center">
+                <Label
+                    for="remember"
+                    class="flex min-h-[44px] items-center gap-2.5 text-sm text-foreground"
+                >
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>Tetap masuk di perangkat ini</span>
                 </Label>
+            </div>
+
+            <div
+                class="rounded-xl border border-info-border bg-info-bg p-3 text-xs leading-relaxed text-info-text"
+            >
+                Lupa kata sandi? Hubungi guru atau admin sekolahmu untuk
+                membantu mereset kata sandi akunmu.
             </div>
 
             <Button
                 type="submit"
-                class="mt-4 w-full"
+                class="sehati-btn-primary mt-1 w-full rounded-xl text-sm font-semibold"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                Log in
+                <span>Masuk</span>
             </Button>
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            Belum punya akun?
+            <TextLink :href="register()" :tabindex="5" class="font-semibold">
+                Daftar sekarang
+            </TextLink>
         </div>
     </Form>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { home } from '@/routes';
+import { show as showPrivacy } from '@/routes/privacy';
 
 defineProps<{
     title?: string;
@@ -11,33 +11,53 @@ defineProps<{
 
 <template>
     <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
+        class="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-6 sm:px-6"
     >
-        <div class="w-full max-w-sm">
-            <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
+        <div class="w-full max-w-md space-y-5">
+            <header
+                class="sehati-header-gradient rounded-[var(--radius-card)] p-5 shadow-[var(--shadow-card)]"
+            >
+                <Link
+                    :href="home()"
+                    class="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-semibold tracking-tight text-brand-on-gradient"
+                >
+                    <span
+                        class="flex size-9 items-center justify-center rounded-xl border border-brand-on-gradient/30 bg-brand-on-gradient/15 text-base font-bold"
+                        aria-hidden="true"
                     >
-                        <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                        >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                            />
-                        </div>
-                        <span class="sr-only">{{ title }}</span>
-                    </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">
-                            {{ description }}
-                        </p>
-                    </div>
+                        S
+                    </span>
+                    <span>SEHATI</span>
+                </Link>
+                <p class="mt-2 text-sm text-brand-on-gradient/95">
+                    Remaja Sehat, Bebas Kanker Serviks, Masa Depan Cerah!
+                </p>
+            </header>
+
+            <main class="sehati-card p-5 sm:p-6">
+                <div class="mb-5 space-y-1.5">
+                    <h1 class="text-xl font-semibold text-foreground">
+                        {{ title }}
+                    </h1>
+                    <p
+                        v-if="description"
+                        class="text-sm leading-relaxed text-muted-foreground"
+                    >
+                        {{ description }}
+                    </p>
                 </div>
+
                 <slot />
-            </div>
+            </main>
+
+            <footer class="text-center text-xs text-muted-foreground">
+                <Link
+                    :href="showPrivacy()"
+                    class="inline-flex min-h-[44px] items-center px-3 font-medium text-primary underline underline-offset-4"
+                >
+                    Kebijakan Privasi SEHATI
+                </Link>
+            </footer>
         </div>
     </div>
 </template>

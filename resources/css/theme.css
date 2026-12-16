@@ -1,0 +1,100 @@
+:root {
+    /* Latar belakang putih lembut dan permukaan kartu */
+    --color-bg-soft: #fff8fa;
+    --color-bg-muted: #fdf2f8;
+    --color-card-bg: #ffffff;
+    --color-card-border: #f5d0e2;
+
+    /* Warna merek & gradasi pink ke merah */
+    --color-brand-pink: #ec4899;
+    --color-brand-rose: #f43f5e;
+    --color-brand-red: #e11d48;
+    --color-brand-deep: #be123c;
+    --color-brand-on-gradient: #ffffff;
+    --gradient-brand: linear-gradient(135deg, #ec4899 0%, #e11d48 100%);
+    --gradient-brand-hover: linear-gradient(135deg, #db2777 0%, #be123c 100%);
+
+    /* Tipografi & kontras teks gelap */
+    --color-text-primary: #1f1623;
+    --color-text-secondary: #4a3548;
+    --color-text-muted: #6b5367;
+
+    /* Status perjalanan belajar */
+    --color-status-done-bg: #ecfdf5;
+    --color-status-done-text: #065f46;
+    --color-status-done-border: #a7f3d0;
+
+    --color-status-active-bg: #fdf2f8;
+    --color-status-active-text: #9d174d;
+    --color-status-active-border: #f9a8d4;
+
+    --color-status-locked-bg: #f4f1f5;
+    --color-status-locked-text: #5f5260;
+    --color-status-locked-border: #e2dce4;
+
+    /* Peringatan & info ramah remaja */
+    --color-info-bg: #fdf2f8;
+    --color-info-text: #831843;
+    --color-info-border: #fbcfe8;
+
+    --color-warning-bg: #fffbeb;
+    --color-warning-text: #92400e;
+    --color-warning-border: #fde68a;
+
+    --color-danger-bg: #fff1f2;
+    --color-danger-text: #9f1239;
+    --color-danger-border: #fecdd3;
+
+    /* Token TTS untuk tahap berikutnya */
+    --color-cell-word-highlight: #fce7f3;
+    --color-cell-active-bg: #fbcfe8;
+    --color-cell-active-ring: #db2777;
+
+    /* Bentuk & bayangan */
+    --radius: 0.875rem;
+    --radius-card: 1.25rem;
+    --radius-pill: 9999px;
+    --shadow-card:
+        0 8px 24px -8px rgba(219, 39, 119, 0.14),
+        0 2px 8px -2px rgba(31, 22, 35, 0.05);
+    --shadow-button: 0 6px 16px -4px rgba(225, 29, 72, 0.28);
+
+    /* Target ketuk & ukuran layar mobile-first */
+    --tap-target-min: 44px;
+
+    /* Pemetaan token semantik untuk Tailwind & komponen UI */
+    --background: var(--color-bg-soft);
+    --foreground: var(--color-text-primary);
+    --card: var(--color-card-bg);
+    --card-foreground: var(--color-text-primary);
+    --popover: var(--color-card-bg);
+    --popover-foreground: var(--color-text-primary);
+    --primary: #db2777;
+    --primary-foreground: var(--color-brand-on-gradient);
+    --secondary: var(--color-bg-muted);
+    --secondary-foreground: #831843;
+    --muted: #fce7f3;
+    --muted-foreground: var(--color-text-muted);
+    --accent: #fbcfe8;
+    --accent-foreground: #831843;
+    --destructive: var(--color-brand-deep);
+    --destructive-foreground: var(--color-brand-on-gradient);
+    --border: var(--color-card-border);
+    --input: var(--color-card-border);
+    --ring: #db2777;
+
+    --chart-1: #ec4899;
+    --chart-2: #e11d48;
+    --chart-3: #059669;
+    --chart-4: #f59e0b;
+    --chart-5: #8b5cf6;
+
+    --sidebar: var(--color-card-bg);
+    --sidebar-foreground: var(--color-text-primary);
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: var(--color-bg-muted);
+    --sidebar-accent-foreground: var(--secondary-foreground);
+    --sidebar-border: var(--color-card-border);
+    --sidebar-ring: var(--ring);
+}

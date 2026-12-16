@@ -2,11 +2,16 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\JourneyService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
 {
+    public function __construct(
+        private readonly JourneyService $journeyService,
+    ) {}
+
     /**
      * The root template that's loaded on the first page visit.
      *
@@ -35,13 +40,34 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $isParticipant = $user !== null && $user->isParticipant();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'role' => $user->role,
+                    'class_id' => $user->class_id,
+                    'email' => $user->email,
+                    'has_consent' => $user->hasRecordedConsent(),
+                    'created_at' => $user->created_at?->toISOString(),
+                    'updated_at' => $user->updated_at?->toISOString(),
+                ] : null,
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'journey' => $isParticipant && $user->hasRecordedConsent()
+                ? $this->journeyService->summaryForUser($user)
+                : null,
+            'flash' => [
+                'status' => fn () => $request->session()->get('status'),
+                'journey_lock' => fn () => $request->session()->get('journey_lock'),
+                'just_registered' => fn () => (bool) $request->session()->get('just_registered', false),
+                'registered_username' => fn () => $request->session()->get('registered_username'),
+            ],
         ];
     }
 }

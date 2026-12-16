@@ -1,0 +1,111 @@
+<?php
+
+use App\Models\Assessment;
+use App\Models\AssessmentAnswer;
+use App\Models\Consent;
+use App\Models\GameProgress;
+use App\Models\ModuleProgress;
+use App\Models\QuizAttempt;
+use App\Models\User;
+use App\Services\JourneyService;
+use Database\Seeders\ContentSeeder;
+
+test('sehati:progres sets expected state for every step and is idempotent in local environment', function () {
+    $this->seed(ContentSeeder::class);
+
+    $user = User::factory()->create(['username' => 'Nadia048']);
+    Consent::factory()->create(['user_id' => $user->id]);
+
+    app()->detectEnvironment(fn () => 'local');
+
+    try {
+        $service = app(JourneyService::class);
+
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'pretest'])
+            ->assertSuccessful();
+        $journey = $service->forUser($user->fresh());
+        expect($journey->progressPercent)->toBe(25)
+            ->and($journey->pretestTerkirim)->toBeTrue()
+            ->and(AssessmentAnswer::count())->toBe(3);
+
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul:3'])
+            ->assertSuccessful();
+        // Idempoten saat dijalankan ulang
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul:3'])
+            ->assertSuccessful();
+        $journey = $service->forUser($user->fresh());
+        expect($journey->progressPercent)->toBe(40)
+            ->and(ModuleProgress::where('user_id', $user->id)->count())->toBe(3)
+            ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(3);
+
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'tts'])
+            ->assertSuccessful();
+        $journey = $service->forUser($user->fresh());
+        expect($journey->progressPercent)->toBe(75)
+            ->and($journey->semuaModulSelesai)->toBeTrue()
+            ->and($journey->crosswordSelesai)->toBeTrue();
+
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'posttest'])
+            ->assertSuccessful();
+        $journey = $service->forUser($user->fresh());
+        expect($journey->progressPercent)->toBe(100)
+            ->and($journey->posttestTerkirim)->toBeTrue();
+
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'baru'])
+            ->assertSuccessful();
+        $journey = $service->forUser($user->fresh());
+        expect($journey->progressPercent)->toBe(0)
+            ->and(Assessment::where('user_id', $user->id)->count())->toBe(0)
+            ->and(Consent::where('user_id', $user->id)->count())->toBe(1);
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+});
+
+test('sehati:reset clears user progress while preserving account and consent in local environment', function () {
+    $this->seed(ContentSeeder::class);
+
+    $user = User::factory()->create(['username' => 'Nadia048']);
+    Consent::factory()->create(['user_id' => $user->id]);
+
+    app()->detectEnvironment(fn () => 'local');
+
+    try {
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'posttest'])
+            ->assertSuccessful();
+
+        $this->artisan('sehati:reset', ['username' => 'Nadia048'])
+            ->assertSuccessful();
+
+        expect(User::where('username', 'Nadia048')->exists())->toBeTrue()
+            ->and(Consent::where('user_id', $user->id)->count())->toBe(1)
+            ->and(Assessment::where('user_id', $user->id)->count())->toBe(0)
+            ->and(AssessmentAnswer::count())->toBe(0)
+            ->and(ModuleProgress::where('user_id', $user->id)->count())->toBe(0)
+            ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(0)
+            ->and(GameProgress::where('user_id', $user->id)->count())->toBe(0);
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+});
+
+test('local artisan progress commands refuse to run outside local environment', function () {
+    $user = User::factory()->create(['username' => 'Nadia048']);
+    Consent::factory()->create(['user_id' => $user->id]);
+
+    app()->detectEnvironment(fn () => 'production');
+
+    try {
+        $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'pretest'])
+            ->expectsOutputToContain('APP_ENV=local')
+            ->assertFailed();
+
+        $this->artisan('sehati:reset', ['username' => 'Nadia048'])
+            ->expectsOutputToContain('APP_ENV=local')
+            ->assertFailed();
+
+        expect(Assessment::where('user_id', $user->id)->count())->toBe(0);
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+});

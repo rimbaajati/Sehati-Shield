@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { JourneySummary } from '@/types/journey';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -19,7 +20,13 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
-            sidebarOpen: boolean;
+            journey: JourneySummary | null;
+            flash?: {
+                status?: string | null;
+                journey_lock?: string | null;
+                just_registered?: boolean;
+                registered_username?: string | null;
+            };
             [key: string]: unknown;
         };
     }

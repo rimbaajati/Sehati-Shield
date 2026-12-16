@@ -1,16 +1,17 @@
+export type UserRole = 'peserta' | 'guru' | 'admin';
+
 export type User = {
     id: number;
     name: string;
-    email: string;
-    avatar?: string;
-    email_verified_at: string | null;
+    username: string;
+    role: UserRole;
+    class_id: number | null;
+    email: string | null;
+    has_consent?: boolean;
     created_at: string;
     updated_at: string;
-    [key: string]: unknown;
 };
 
 export type Auth = {
-    user: User;
+    user: User | null;
 };
-
-

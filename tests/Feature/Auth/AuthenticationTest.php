@@ -1,70 +1,103 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Tests\TestCase;
+use Inertia\Testing\AssertableInertia as Assert;
 
-class AuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+test('login screen can be rendered', function () {
+    $response = $this->get(route('login'));
 
-    public function test_login_screen_can_be_rendered()
-    {
-        $response = $this->get(route('login'));
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('auth/Login'));
+});
 
-        $response->assertOk();
-    }
+test('users can authenticate using username without email (case-insensitive)', function () {
+    $user = User::factory()->create([
+        'username' => 'Nadia048',
+        'email' => null,
+        'password' => Hash::make('rahasia123'),
+    ]);
 
-    public function test_users_can_authenticate_using_the_login_screen()
-    {
-        $user = User::factory()->create();
+    $response = $this->post(route('login.store'), [
+        'username' => 'nadia048',
+        'password' => 'rahasia123',
+    ]);
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+    $this->assertAuthenticatedAs($user);
+    $response->assertRedirect(route('beranda'));
+});
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
+test('users cannot authenticate with wrong password', function () {
+    User::factory()->create([
+        'username' => 'Nadia048',
+        'password' => Hash::make('rahasia123'),
+    ]);
 
-    public function test_users_can_not_authenticate_with_invalid_password()
-    {
-        $user = User::factory()->create();
+    $response = $this->post(route('login.store'), [
+        'username' => 'Nadia048',
+        'password' => 'salah-banget',
+    ]);
 
+    $this->assertGuest();
+    $response->assertSessionHasErrors('username');
+});
+
+test('login rate limiting blocks excessive attempts', function () {
+    $user = User::factory()->create([
+        'username' => 'Nadia048',
+        'password' => Hash::make('rahasia123'),
+    ]);
+
+    $throttleKey = 'nadia048|127.0.0.1';
+    RateLimiter::clear($throttleKey);
+
+    for ($i = 0; $i < 5; $i++) {
         $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
+            'username' => $user->username,
+            'password' => 'salah-banget',
         ]);
-
-        $this->assertGuest();
     }
 
-    public function test_users_can_logout()
-    {
-        $user = User::factory()->create();
+    $blockedResponse = $this->post(route('login.store'), [
+        'username' => $user->username,
+        'password' => 'rahasia123',
+    ]);
 
-        $response = $this->actingAs($user)->post(route('logout'));
+    $this->assertGuest();
+    expect($blockedResponse->getStatusCode())->toBe(429);
+});
 
-        $response->assertRedirect(route('home'));
+test('users can log out via keluar route', function () {
+    $user = User::factory()->create();
 
-        $this->assertGuest();
-    }
+    $response = $this->actingAs($user)->post(route('logout'));
 
-    public function test_users_are_rate_limited()
-    {
-        $user = User::factory()->create();
+    $this->assertGuest();
+    $response->assertRedirect('/');
+});
 
-        RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
+test('artisan command resets password for a user by username', function () {
+    $user = User::factory()->create([
+        'username' => 'Nadia048',
+        'password' => Hash::make('lama12345'),
+    ]);
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+    $this->artisan('sehati:reset-password', [
+        'username' => 'nadia048',
+        'password' => 'baru12345',
+    ])->assertSuccessful();
 
-        $response->assertTooManyRequests();
-    }
-}
+    $user->refresh();
+    expect(Hash::check('baru12345', $user->password))->toBeTrue();
+
+    $this->artisan('sehati:reset-password', [
+        'username' => 'TidakAda999',
+        'password' => 'baru12345',
+    ])->assertFailed();
+
+    $this->artisan('sehati:reset-password', [
+        'username' => 'Nadia048',
+        'password' => 'pendek',
+    ])->assertFailed();
+});

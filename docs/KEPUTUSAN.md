@@ -35,3 +35,22 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - `quiz_attempts` merujuk langsung ke `user_id` (`onDelete('cascade')`) dan `module_number` (1-5) agar sejalan dengan tabel di PRD bagian 11 serta menjamin penghapusan akun yang bersih.
 - `crossword_words` diisi dari daftar kata kandidat pada PRD bagian 10.1 dengan `row` dan `col` bernilai `NULL` karena penyusunan grid dikerjakan pada tahap TTS berikutnya.
 - Tidak ada fakta medis final atau butir self-efficacy buatan sendiri; seluruh konten modul, kuis, dan asesmen menggunakan penanda `[PLACEHOLDER]` / `[BUTIR PLACEHOLDER n]`.
+
+## 6. JourneyService & Rumus Progres (Prompt 2)
+- `App\Services\JourneyService` menjadi satu-satunya sumber kebenaran aturan kunci perjalanan belajar. Status langkah (`selesai`, `berjalan`, `terkunci`) selalu diturunkan langsung dari data di basis data (`consents`, `assessments`, `module_progress`, `quiz_attempts`, `game_progress`, `modules`) dengan eager loading (`loadMissing`).
+- **Rumus persentase progres keseluruhan (0–100):**
+  `round(((pretestTerkirim ? 1 : 0) + (modulSelesai / 5) + (crosswordSelesai ? 1 : 0) + (posttestTerkirim ? 1 : 0)) / 4 * 100)`.
+- **Ringkasan shared Inertia (`HandleInertiaRequests`):** `summaryForUser()` membagikan progres ringkas untuk peserta yang sudah menyetujui (`progressPercent` dan 4 penanda boolean), sedangkan peran `guru` dan `admin` mendapat `journey: null`.
+
+## 7. Penegakan Aturan Kunci N-04 & Keadaan Terkunci Ramah N-05
+- **N-04 (Route guard di server):** Middleware `EnsureJourneyStep` (`journey:{langkah}`) dipasang pada `/pretest`, `/belajar/{no}`, dan `/posttest` (serta seluruh endpoint simpan/kirim masing-masing pada tahap berikutnya).
+  - Permintaan `GET` ke langkah yang masih terkunci diarahkan ke `/beranda` dengan flash `journey_lock` berisi alasan ramah remaja.
+  - Permintaan `GET` ke `/pretest` atau `/posttest` yang sudah berstatus `submitted` diarahkan ke `/hasil` dengan flash `journey_lock` (tidak dapat dikerjakan ulang).
+  - Permintaan non-`GET` (`POST`, `PUT`, `PATCH`, `DELETE`) ke langkah terkunci atau asesmen yang sudah terkirim ditolak dengan status HTTP `403` (JSON `{'message': ...}` untuk request JSON/XHR, respons `403` untuk Inertia/form).
+  - Nomor modul di luar `1..5` (atau non-numerik) pada `/belajar/{no}` dijawab `404`.
+- **N-05 (Halaman tab terkunci yang ramah tanpa bocor data isi):** Tab `/belajar` dan `/tts` tetap dapat dibuka oleh peserta yang sudah menyetujui, namun ketika langkahnya terkunci, kontroler hanya mengirim `locked: true`, `lockedReason`, dan tombol kembali ke `/beranda` (tanpa daftar/isi modul atau kata TTS). Tab `/hasil` terbuka bagi semua peserta yang sudah menyetujui untuk menampilkan progres dan ringkasan sementara.
+- **Peran guru/admin:** Tidak memiliki perjalanan belajar maupun `BottomNav`; sementara diarahkan ke halaman `RolePlaceholder` dengan tombol `Keluar`.
+
+## 8. Pembersihan Sisa Starter Kit & Perintah Lokal
+- Sisa starter kit yang tidak dipakai di PRD (`HandleAppearance`, `useAppearance`, `useCurrentUrl`, `useInitials`, `ui/sidebar`, `ui/input-otp`, `ui/navigation-menu`, `ui/breadcrumb`, `views: true` bawaan Fortify yang mengekspos `/user/confirm-password`, serta `Features::updatePasswords()`) dihapus/dinonaktifkan; rute `/masuk` dan `/daftar` didefinisikan eksplisit pada `routes/web.php`.
+- Perintah `sehati:progres` dan `sehati:reset` hanya berjalan pada `APP_ENV=local` dan menolak eksekusi di luar lingkungan `local`.

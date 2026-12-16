@@ -1,0 +1,160 @@
+// @vitest-environment happy-dom
+import { mount } from '@vue/test-utils';
+import { describe, expect, it } from 'vitest';
+import BottomNav from '@/components/BottomNav.vue';
+import JourneyCard from '@/components/JourneyCard.vue';
+import ProgressBar from '@/components/ProgressBar.vue';
+import type { JourneyStep } from '@/types/journey';
+
+const LinkStub = {
+    name: 'Link',
+    props: ['href'],
+    template: '<a :href="href" v-bind="$attrs"><slot /></a>',
+};
+
+describe('BottomNav', () => {
+    it('renders 4 tabs with aria-label and marks the active tab via aria-current', () => {
+        const wrapper = mount(BottomNav, {
+            props: { currentPath: '/belajar' },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        const nav = wrapper.find('nav');
+        expect(nav.attributes('aria-label')).toBe('Navigasi utama');
+
+        const berandaTab = wrapper.get('[data-test="bottom-nav-beranda"]');
+        const belajarTab = wrapper.get('[data-test="bottom-nav-belajar"]');
+        const ttsTab = wrapper.get('[data-test="bottom-nav-tts"]');
+        const hasilTab = wrapper.get('[data-test="bottom-nav-hasil"]');
+
+        expect(berandaTab.attributes('aria-current')).toBeUndefined();
+        expect(belajarTab.attributes('aria-current')).toBe('page');
+        expect(ttsTab.attributes('aria-current')).toBeUndefined();
+        expect(hasilTab.attributes('aria-current')).toBeUndefined();
+        expect(wrapper.text()).toContain('Beranda');
+        expect(wrapper.text()).toContain('Belajar');
+        expect(wrapper.text()).toContain('TTS');
+        expect(wrapper.text()).toContain('Hasil');
+    });
+
+    it('supports explicit activeTab prop for TTS and Hasil', () => {
+        const wrapper = mount(BottomNav, {
+            props: { activeTab: 'tts' },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(
+            wrapper
+                .get('[data-test="bottom-nav-tts"]')
+                .attributes('aria-current'),
+        ).toBe('page');
+        expect(
+            wrapper
+                .get('[data-test="bottom-nav-hasil"]')
+                .attributes('aria-current'),
+        ).toBeUndefined();
+    });
+});
+
+describe('ProgressBar', () => {
+    it('renders accessible progressbar attributes and percentage label', () => {
+        const wrapper = mount(ProgressBar, {
+            props: {
+                value: 45,
+                label: 'Progres Belajarmu',
+            },
+        });
+
+        const bar = wrapper.get('[role="progressbar"]');
+        expect(bar.attributes('aria-label')).toBe('Progres Belajarmu');
+        expect(bar.attributes('aria-valuemin')).toBe('0');
+        expect(bar.attributes('aria-valuemax')).toBe('100');
+        expect(bar.attributes('aria-valuenow')).toBe('45');
+        expect(bar.attributes('aria-valuetext')).toBe('45% selesai');
+        expect(wrapper.get('[data-test="progress-percent"]').text()).toBe(
+            '45%',
+        );
+    });
+});
+
+describe('JourneyCard', () => {
+    it('renders completed state with Lihat link', () => {
+        const step: JourneyStep = {
+            key: 'pretest',
+            label: 'Pretest Self-Efficacy',
+            status: 'selesai',
+            lockedReason: null,
+            href: '/pretest',
+            progressText: 'Selesai dikerjakan',
+        };
+
+        const wrapper = mount(JourneyCard, {
+            props: { step, stepNumber: 1 },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(wrapper.text()).toContain('Selesai');
+        expect(
+            wrapper.get('[data-test="journey-action-pretest"]').text(),
+        ).toContain('Lihat');
+    });
+
+    it('renders active state with Lanjut link', () => {
+        const step: JourneyStep = {
+            key: 'modul',
+            label: 'Belajar 5 Modul',
+            status: 'berjalan',
+            lockedReason: null,
+            href: '/belajar',
+            progressText: '2 dari 5 modul',
+        };
+
+        const wrapper = mount(JourneyCard, {
+            props: { step, stepNumber: 2 },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(wrapper.text()).toContain('Berjalan');
+        expect(wrapper.text()).toContain('2 dari 5 modul');
+        const link = wrapper.get('[data-test="journey-action-modul"]');
+        expect(link.text()).toContain('Lanjut');
+        expect(link.attributes('href')).toBe('/belajar');
+    });
+
+    it('toggles locked reason inline when locked card button is clicked', async () => {
+        const step: JourneyStep = {
+            key: 'crossword',
+            label: 'Teka-Teki Silang (TTS)',
+            status: 'terkunci',
+            lockedReason:
+                'Selesaikan kelima modul belajar dulu untuk membuka TTS.',
+            href: '/tts',
+            progressText: 'Menunggu 5 modul',
+        };
+
+        const wrapper = mount(JourneyCard, {
+            props: { step, stepNumber: 3 },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        const button = wrapper.get(
+            '[data-test="journey-locked-btn-crossword"]',
+        );
+        expect(button.attributes('aria-expanded')).toBe('false');
+        expect(
+            wrapper
+                .find('[data-test="journey-locked-reason-crossword"]')
+                .exists(),
+        ).toBe(false);
+
+        await button.trigger('click');
+
+        expect(button.attributes('aria-expanded')).toBe('true');
+        const reason = wrapper.get(
+            '[data-test="journey-locked-reason-crossword"]',
+        );
+        expect(reason.text()).toContain(
+            'Selesaikan kelima modul belajar dulu untuk membuka TTS.',
+        );
+    });
+});
