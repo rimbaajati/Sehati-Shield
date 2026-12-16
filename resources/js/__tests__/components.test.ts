@@ -2,6 +2,9 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import BottomNav from '@/components/BottomNav.vue';
+import CartoonIcon, {
+    type CartoonIconName,
+} from '@/components/CartoonIcon.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
@@ -272,5 +275,33 @@ describe('JourneyCard', () => {
         expect(reason.text()).toContain(
             'Selesaikan kelima modul belajar dulu untuk membuka TTS.',
         );
+    });
+});
+
+describe('CartoonIcon', () => {
+    it('renders all cartoon SVG icon variants using theme CSS variables without literal colors', () => {
+        const names: CartoonIconName[] = [
+            'home',
+            'book',
+            'puzzle',
+            'chart',
+            'award',
+            'lock',
+            'check',
+            'sparkles',
+            'user',
+            'shield',
+            'compass',
+        ];
+
+        for (const name of names) {
+            const wrapper = mount(CartoonIcon, {
+                props: { name },
+            });
+            const svg = wrapper.get('svg');
+            expect(svg.attributes('aria-hidden')).toBe('true');
+            expect(svg.attributes('data-cartoon-icon')).toBe(name);
+            expect(wrapper.html()).toContain('var(--color-cartoon-outline)');
+        }
     });
 });

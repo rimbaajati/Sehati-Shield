@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { Lock } from '@lucide/vue';
 import { computed } from 'vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import {
     isMainNavTabLocked,
     MAIN_NAV_TABS,
@@ -50,16 +50,12 @@ const resolvedTab = computed<MainNavTabKey>(() =>
                 ]"
                 :data-test="`desktop-nav-${tab.key}`"
             >
-                <component
-                    :is="tab.icon"
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                />
+                <CartoonIcon :name="tab.icon" size-class="size-5" />
                 <span>{{ tab.label }}</span>
-                <Lock
+                <CartoonIcon
                     v-if="isMainNavTabLocked(tab.key, journeySummary)"
-                    class="size-3.5 shrink-0 text-status-locked-text"
-                    aria-hidden="true"
+                    name="lock"
+                    size-class="size-4"
                     :data-test="`desktop-nav-lock-${tab.key}`"
                 />
                 <span

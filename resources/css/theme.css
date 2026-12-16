@@ -11,6 +11,16 @@
     --color-btn-primary-lip: #9d174d;
     --color-btn-secondary-lip: #0f766e;
 
+    /* Token warna isian ikon SVG kartun */
+    --color-icon-pink: #ff5ca8;
+    --color-icon-gold: #fbbf24;
+    --color-icon-amber: #f97316;
+    --color-icon-teal: #2dd4bf;
+    --color-icon-blue: #38bdf8;
+    --color-icon-green: #4ade80;
+    --color-icon-cream: #fff8e7;
+    --color-icon-white: #ffffff;
+
     /* Warna merek & gradasi pink-magenta glossy + aksen cerah */
     --color-brand-pink: #ff4fa3;
     --color-brand-rose: #f43f8e;

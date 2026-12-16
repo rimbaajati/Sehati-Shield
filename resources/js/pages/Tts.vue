@@ -2,18 +2,14 @@
 import { Head, Link, http } from '@inertiajs/vue3';
 import {
     AlertCircle,
-    ArrowLeft,
     ArrowRight,
-    Award,
-    CheckCircle2,
-    Grid2x2,
-    Lock,
+    ArrowLeft,
     Play,
     RotateCcw,
-    Sparkles,
 } from '@lucide/vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import Board from '@/components/Board.vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
 import Toolbar from '@/components/Toolbar.vue';
@@ -445,7 +441,7 @@ const handleReset = async (asPlayAgain = false) => {
         <header class="sehati-card space-y-2 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                    <Grid2x2 class="size-5 text-primary" aria-hidden="true" />
+                    <CartoonIcon name="puzzle" size-class="size-6" />
                     <h1 class="text-xl font-bold text-foreground">
                         Teka-Teki Silang (TTS)
                     </h1>
@@ -455,7 +451,7 @@ const handleReset = async (asPlayAgain = false) => {
                     class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
                     data-test="tts-completed-badge"
                 >
-                    <CheckCircle2 class="size-3.5" aria-hidden="true" />
+                    <CartoonIcon name="check" size-class="size-4" />
                     <span>TTS Selesai</span>
                 </span>
             </div>
@@ -474,7 +470,7 @@ const handleReset = async (asPlayAgain = false) => {
                 class="mx-auto flex size-12 items-center justify-center rounded-2xl border border-status-locked-border bg-card text-status-locked-text"
                 aria-hidden="true"
             >
-                <Lock class="size-6" />
+                <CartoonIcon name="lock" size-class="size-7" />
             </div>
             <div class="space-y-1.5">
                 <h2 class="text-base font-semibold text-foreground">
@@ -573,10 +569,10 @@ const handleReset = async (asPlayAgain = false) => {
                 >
                     <div class="flex items-start gap-3">
                         <div
-                            class="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-status-done-border bg-card text-status-done-text"
+                            class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-card"
                             aria-hidden="true"
                         >
-                            <Award class="size-6" />
+                            <CartoonIcon name="award" size-class="size-7" />
                         </div>
                         <div class="space-y-1">
                             <h2
@@ -597,10 +593,7 @@ const handleReset = async (asPlayAgain = false) => {
                         <h3
                             class="flex items-center gap-1.5 text-sm font-bold text-foreground"
                         >
-                            <Sparkles
-                                class="size-4 text-primary"
-                                aria-hidden="true"
-                            />
+                            <CartoonIcon name="sparkles" size-class="size-4" />
                             <span>Kartu Penjelasan Singkat</span>
                         </h3>
                         <ul class="space-y-2">

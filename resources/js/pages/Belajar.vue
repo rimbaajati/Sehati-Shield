@@ -1,14 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import {
-    ArrowLeft,
-    ArrowRight,
-    BookOpen,
-    CheckCircle2,
-    Clock,
-    Lock,
-} from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Clock } from '@lucide/vue';
 import { ref } from 'vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import { beranda } from '@/routes';
 import type { ModuleJourneyItem } from '@/types/journey';
 
@@ -32,7 +26,7 @@ const toggleLockedModule = (moduleNumber: number) => {
     <div class="space-y-5">
         <header class="sehati-card space-y-1.5 p-5 sm:p-6">
             <div class="flex items-center gap-2.5">
-                <BookOpen class="size-5 text-primary" aria-hidden="true" />
+                <CartoonIcon name="book" size-class="size-6" />
                 <h1 class="text-xl font-bold text-foreground">
                     Belajar 5 Modul
                 </h1>
@@ -49,10 +43,10 @@ const toggleLockedModule = (moduleNumber: number) => {
             data-test="belajar-locked-state"
         >
             <div
-                class="mx-auto flex size-12 items-center justify-center rounded-2xl border border-status-locked-border bg-card text-status-locked-text"
+                class="mx-auto flex size-12 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-card"
                 aria-hidden="true"
             >
-                <Lock class="size-6" />
+                <CartoonIcon name="lock" size-class="size-7" />
             </div>
             <div class="space-y-1.5">
                 <h2 class="text-base font-semibold text-foreground">
@@ -100,13 +94,15 @@ const toggleLockedModule = (moduleNumber: number) => {
                             ]"
                             aria-hidden="true"
                         >
-                            <CheckCircle2
+                            <CartoonIcon
                                 v-if="mod.status === 'selesai'"
-                                class="size-5"
+                                name="check"
+                                size-class="size-6"
                             />
-                            <Lock
+                            <CartoonIcon
                                 v-else-if="mod.status === 'terkunci'"
-                                class="size-5"
+                                name="lock"
+                                size-class="size-5"
                             />
                             <span v-else>{{ mod.number }}</span>
                         </div>

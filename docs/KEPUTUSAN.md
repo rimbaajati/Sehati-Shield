@@ -137,3 +137,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
   - Baris Bento bawah: kartu catatan semangat dengan tautan akun & privasi + 4 pintasan cepat (`Belajar`, `TTS`, `Hasil`, `Profil`) + kartu peta 5 modul.
   - Ilustrasi Beranda memakai 3 gambar kartun lokal yang disimpan di `public/images/sehati-klinik.jpg`, `public/images/sehati-belajar.jpg`, dan `public/images/sehati-sehat.jpg` dengan overlay keterbacaan `.sehati-hero-scrim`, `.sehati-teal-scrim`, dan `.sehati-light-scrim` di `resources/css/app.css`.
   - Tetap memakai seluruh data `JourneyService` yang sudah dikirim `BerandaController` tanpa menambah query database atau elemen fiktif di luar lingkup PRD.
+
+## 15. Ikon SVG Kartun Terpusat (`CartoonIcon.vue`)
+- **Cara 1 dipilih:** Menambahkan `CartoonIcon.vue` berisi 11 ikon SVG kartun (*home, book, puzzle, chart, award, lock, check, sparkles, user, shield, compass*) dengan garis tepi `var(--color-cartoon-outline)` dan warna isian CSS variables `--color-icon-*` di `resources/css/theme.css`.
+- Digunakan pada navigasi utama (`BottomNav`, `DesktopNav`), header/footer (`AppLayout`), `JourneyCard`, `Beranda`, `Belajar`, `Tts`, `Hasil`, dan `QuizResult`, sementara ikon mikro utilitas tetap memakai `@lucide/vue` agar tetap tajam pada ukuran kecil.

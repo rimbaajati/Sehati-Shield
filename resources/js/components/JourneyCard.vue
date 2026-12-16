@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ArrowRight, CheckCircle2, Lock } from '@lucide/vue';
+import { ArrowRight, Lock } from '@lucide/vue';
 import { ref } from 'vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import type { JourneyStep } from '@/types/journey';
 
 const props = defineProps<{
@@ -80,13 +81,15 @@ const toggleLockedReason = () => {
                     ]"
                     aria-hidden="true"
                 >
-                    <CheckCircle2
+                    <CartoonIcon
                         v-if="step.status === 'selesai'"
-                        class="size-5"
+                        name="check"
+                        size-class="size-6"
                     />
-                    <Lock
+                    <CartoonIcon
                         v-else-if="step.status === 'terkunci'"
-                        class="size-4"
+                        name="lock"
+                        size-class="size-5"
                     />
                     <span v-else>{{ stepNumber }}</span>
                 </div>
@@ -135,13 +138,15 @@ const toggleLockedReason = () => {
                     ]"
                     aria-hidden="true"
                 >
-                    <CheckCircle2
+                    <CartoonIcon
                         v-if="step.status === 'selesai'"
-                        class="size-4"
+                        name="check"
+                        size-class="size-5"
                     />
-                    <Lock
+                    <CartoonIcon
                         v-else-if="step.status === 'terkunci'"
-                        class="size-3.5"
+                        name="lock"
+                        size-class="size-4"
                     />
                     <span v-else>{{ stepNumber }}</span>
                 </div>

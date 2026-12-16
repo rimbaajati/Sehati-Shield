@@ -3,12 +3,11 @@ import { Head, Link } from '@inertiajs/vue3';
 import {
     ArrowLeft,
     ArrowRight,
-    Award,
     CheckCircle2,
-    Grid2x2,
     RotateCcw,
     XCircle,
 } from '@lucide/vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import { Button } from '@/components/ui/button';
 import {
     index as belajarIndex,
@@ -28,10 +27,10 @@ defineProps<QuizResultData>();
         <section class="sehati-card space-y-4 p-5 sm:p-6">
             <div class="flex items-start gap-3">
                 <div
-                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-status-done-border bg-status-done-bg text-status-done-text"
+                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-status-done-bg"
                     aria-hidden="true"
                 >
-                    <Award class="size-6" />
+                    <CartoonIcon name="award" size-class="size-7" />
                 </div>
 
                 <div class="space-y-1">
@@ -77,7 +76,7 @@ defineProps<QuizResultData>();
                     class="sehati-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
                     data-test="go-to-tts-button"
                 >
-                    <Grid2x2 class="size-4" aria-hidden="true" />
+                    <CartoonIcon name="puzzle" size-class="size-4" />
                     <span>Buka TTS</span>
                 </Link>
             </div>

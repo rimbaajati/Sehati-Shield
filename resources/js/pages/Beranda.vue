@@ -1,21 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import {
-    AlertCircle,
-    ArrowRight,
-    Award,
-    BarChart3,
-    BookOpen,
-    CheckCircle2,
-    ChevronRight,
-    Compass,
-    Grid2x2,
-    Lock,
-    ShieldCheck,
-    Sparkles,
-    UserCircle2,
-} from '@lucide/vue';
+import { AlertCircle, ArrowRight, ChevronRight } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import CartoonIcon, {
+    type CartoonIconName,
+} from '@/components/CartoonIcon.vue';
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import { index as belajarIndex } from '@/routes/belajar';
@@ -151,13 +140,22 @@ const heroCopy = computed(() => {
     }
 });
 
-const quickShortcuts = computed(() => [
+const quickShortcuts = computed<
+    Array<{
+        key: string;
+        label: string;
+        sub: string;
+        href: string;
+        icon: CartoonIconName;
+        toneClass: string;
+    }>
+>(() => [
     {
         key: 'belajar',
         label: 'Belajar',
         sub: `${completedModulesCount.value}/5 Modul`,
         href: belajarIndex.url(),
-        icon: BookOpen,
+        icon: 'book',
         toneClass:
             'border-status-active-border bg-status-active-bg text-status-active-text',
     },
@@ -170,7 +168,7 @@ const quickShortcuts = computed(() => [
               ? 'Siap main'
               : 'Terkunci',
         href: showTts.url(),
-        icon: Grid2x2,
+        icon: 'puzzle',
         toneClass: 'border-warning-border bg-warning-bg text-warning-text',
     },
     {
@@ -178,7 +176,7 @@ const quickShortcuts = computed(() => [
         label: 'Hasil',
         sub: `${props.journeyStatus.progressPercent}%`,
         href: showHasil.url(),
-        icon: BarChart3,
+        icon: 'chart',
         toneClass: 'border-info-border bg-info-bg text-info-text',
     },
     {
@@ -186,7 +184,7 @@ const quickShortcuts = computed(() => [
         label: 'Profil',
         sub: user.value?.username ?? 'Akun',
         href: editProfile.url(),
-        icon: UserCircle2,
+        icon: 'user',
         toneClass:
             'border-status-done-border bg-status-done-bg text-status-done-text',
     },
@@ -246,7 +244,7 @@ const quickShortcuts = computed(() => [
                     aria-label="Profil peserta"
                     class="inline-flex size-11 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
                 >
-                    <UserCircle2 class="size-5" aria-hidden="true" />
+                    <CartoonIcon name="user" size-class="size-6" />
                 </Link>
             </div>
         </section>
@@ -281,15 +279,9 @@ const quickShortcuts = computed(() => [
                                         : 'bg-warning-bg text-warning-text',
                                 ]"
                             >
-                                <Award
-                                    v-if="allDone"
-                                    class="size-3.5"
-                                    aria-hidden="true"
-                                />
-                                <Sparkles
-                                    v-else
-                                    class="size-3.5"
-                                    aria-hidden="true"
+                                <CartoonIcon
+                                    :name="allDone ? 'award' : 'sparkles'"
+                                    size-class="size-4"
                                 />
                                 <span>{{ heroCopy.badge }}</span>
                             </span>
@@ -524,7 +516,10 @@ const quickShortcuts = computed(() => [
                             <span
                                 class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-status-active-bg px-3 py-1 text-xs font-extrabold text-status-active-text"
                             >
-                                <Sparkles class="size-3.5" aria-hidden="true" />
+                                <CartoonIcon
+                                    name="sparkles"
+                                    size-class="size-4"
+                                />
                                 <span>Catatan Semangat SEHATI</span>
                             </span>
                             <blockquote
@@ -570,14 +565,14 @@ const quickShortcuts = computed(() => [
                             :href="editProfile.url()"
                             class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3.5 py-2 text-xs font-bold text-foreground transition hover:bg-muted"
                         >
-                            <UserCircle2 class="size-4" aria-hidden="true" />
+                            <CartoonIcon name="user" size-class="size-4" />
                             <span>Profil</span>
                         </Link>
                         <Link
                             :href="showPrivacy.url()"
                             class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-info-bg px-3.5 py-2 text-xs font-bold text-info-text transition hover:opacity-90"
                         >
-                            <ShieldCheck class="size-4" aria-hidden="true" />
+                            <CartoonIcon name="shield" size-class="size-4" />
                             <span>Privasi</span>
                         </Link>
                     </div>
@@ -599,12 +594,15 @@ const quickShortcuts = computed(() => [
                     >
                         <span
                             :class="[
-                                'flex size-10 items-center justify-center rounded-xl border-2',
+                                'flex size-11 items-center justify-center rounded-xl border-2',
                                 item.toneClass,
                             ]"
                             aria-hidden="true"
                         >
-                            <component :is="item.icon" class="size-5" />
+                            <CartoonIcon
+                                :name="item.icon"
+                                size-class="size-7"
+                            />
                         </span>
                         <span class="text-xs font-extrabold text-foreground">
                             {{ item.label }}
@@ -631,9 +629,9 @@ const quickShortcuts = computed(() => [
                             <h3
                                 class="flex items-center gap-1.5 text-base font-extrabold text-foreground"
                             >
-                                <Compass
-                                    class="size-4 text-info-text"
-                                    aria-hidden="true"
+                                <CartoonIcon
+                                    name="compass"
+                                    size-class="size-5"
                                 />
                                 <span>Peta 5 Modul Belajar</span>
                             </h3>
@@ -657,15 +655,15 @@ const quickShortcuts = computed(() => [
                                 ]"
                             >
                                 <span>Modul {{ mod.number }}</span>
-                                <CheckCircle2
+                                <CartoonIcon
                                     v-if="mod.status === 'selesai'"
-                                    class="size-3.5"
-                                    aria-hidden="true"
+                                    name="check"
+                                    size-class="size-4"
                                 />
-                                <Lock
+                                <CartoonIcon
                                     v-else-if="mod.status === 'terkunci'"
-                                    class="size-3"
-                                    aria-hidden="true"
+                                    name="lock"
+                                    size-class="size-3.5"
                                 />
                             </span>
                         </div>

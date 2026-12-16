@@ -1,5 +1,4 @@
-import { BarChart3, BookOpen, Grid2x2, Home } from '@lucide/vue';
-import type { Component } from 'vue';
+import type { CartoonIconName } from '@/components/CartoonIcon.vue';
 import { beranda } from '@/routes';
 import { index as belajarIndex } from '@/routes/belajar';
 import { show as showHasil } from '@/routes/hasil';
@@ -12,19 +11,19 @@ export type MainNavTabItem = {
     key: MainNavTabKey;
     label: string;
     href: string;
-    icon: Component;
+    icon: CartoonIconName;
 };
 
 export const MAIN_NAV_TABS: MainNavTabItem[] = [
-    { key: 'beranda', label: 'Beranda', href: beranda.url(), icon: Home },
+    { key: 'beranda', label: 'Beranda', href: beranda.url(), icon: 'home' },
     {
         key: 'belajar',
         label: 'Belajar',
         href: belajarIndex.url(),
-        icon: BookOpen,
+        icon: 'book',
     },
-    { key: 'tts', label: 'TTS', href: showTts.url(), icon: Grid2x2 },
-    { key: 'hasil', label: 'Hasil', href: showHasil.url(), icon: BarChart3 },
+    { key: 'tts', label: 'TTS', href: showTts.url(), icon: 'puzzle' },
+    { key: 'hasil', label: 'Hasil', href: showHasil.url(), icon: 'chart' },
 ];
 
 export const MAIN_NAV_COMPONENTS = [

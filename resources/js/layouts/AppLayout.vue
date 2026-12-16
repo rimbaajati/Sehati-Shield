@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { LogOut, ShieldCheck, UserCircle2 } from '@lucide/vue';
+import { LogOut } from '@lucide/vue';
 import { computed } from 'vue';
 import BottomNav from '@/components/BottomNav.vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
 import {
     MAIN_NAV_COMPONENTS,
@@ -51,10 +52,10 @@ const handleLogout = () => {
                     class="inline-flex min-h-[44px] items-center gap-2.5 font-semibold text-brand-on-gradient"
                 >
                     <span
-                        class="flex size-9 items-center justify-center rounded-xl border border-brand-on-gradient/30 bg-brand-on-gradient/15 text-base font-bold"
+                        class="flex size-10 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card shadow-[0_2px_0_var(--color-card-lip)]"
                         aria-hidden="true"
                     >
-                        S
+                        <CartoonIcon name="shield" size-class="size-6" />
                     </span>
                     <div class="leading-tight">
                         <span class="block text-base font-bold tracking-tight">
@@ -87,7 +88,7 @@ const handleLogout = () => {
                         ]"
                         data-test="header-profile-link"
                     >
-                        <UserCircle2 class="size-5" aria-hidden="true" />
+                        <CartoonIcon name="user" size-class="size-5" />
                         <span class="hidden sm:inline">Profil</span>
                     </Link>
 
@@ -137,7 +138,7 @@ const handleLogout = () => {
                     :href="showPrivacy()"
                     class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary underline underline-offset-4"
                 >
-                    <ShieldCheck class="size-4" aria-hidden="true" />
+                    <CartoonIcon name="shield" size-class="size-4" />
                     <span>Kebijakan Privasi</span>
                 </Link>
             </div>

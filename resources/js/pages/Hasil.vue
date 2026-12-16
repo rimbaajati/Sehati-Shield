@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { BarChart3, CheckCircle2, Lock } from '@lucide/vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import { beranda } from '@/routes';
 import type { JourneyStatus } from '@/types/journey';
@@ -16,7 +16,7 @@ defineProps<{
     <div class="space-y-5">
         <header class="sehati-card space-y-4 p-5 sm:p-6">
             <div class="flex items-center gap-2.5">
-                <BarChart3 class="size-5 text-primary" aria-hidden="true" />
+                <CartoonIcon name="chart" size-class="size-6" />
                 <h1 class="text-xl font-bold text-foreground">
                     Ringkasan Hasil
                 </h1>
@@ -33,7 +33,7 @@ defineProps<{
                 v-if="!journeyStatus.posttestTerkirim"
                 class="flex items-start gap-3 rounded-xl border border-info-border bg-info-bg p-4 text-sm text-info-text"
             >
-                <Lock class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+                <CartoonIcon name="lock" size-class="size-5" class="mt-0.5" />
                 <div class="space-y-1">
                     <p class="font-semibold">
                         Hasil lengkap muncul setelah posttest selesai.
@@ -49,10 +49,7 @@ defineProps<{
                 v-else
                 class="flex items-start gap-3 rounded-xl border border-status-done-border bg-status-done-bg p-4 text-sm text-status-done-text"
             >
-                <CheckCircle2
-                    class="mt-0.5 size-5 shrink-0"
-                    aria-hidden="true"
-                />
+                <CartoonIcon name="check" size-class="size-5" class="mt-0.5" />
                 <div class="space-y-1">
                     <p class="font-semibold">
                         Semua langkah perjalanan belajarmu sudah selesai!
