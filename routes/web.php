@@ -64,6 +64,23 @@ Route::middleware(['auth', 'consent'])->group(function () {
     });
 
     Route::get('/tts', [TtsController::class, 'show'])->name('tts.show');
+    Route::middleware('journey:tts')->group(function () {
+        Route::put('/tts/isi', [TtsController::class, 'fill'])
+            ->middleware('throttle:tts-fill')
+            ->name('tts.fill');
+        Route::post('/tts/periksa', [TtsController::class, 'check'])
+            ->middleware('throttle:tts-action')
+            ->name('tts.check');
+        Route::post('/tts/hint', [TtsController::class, 'hint'])
+            ->middleware('throttle:tts-action')
+            ->name('tts.hint');
+        Route::post('/tts/ungkap', [TtsController::class, 'reveal'])
+            ->middleware('throttle:tts-action')
+            ->name('tts.reveal');
+        Route::post('/tts/ulangi', [TtsController::class, 'reset'])
+            ->middleware('throttle:tts-action')
+            ->name('tts.reset');
+    });
 
     Route::middleware('journey:posttest')->group(function () {
         Route::get('/posttest', [AssessmentController::class, 'show'])

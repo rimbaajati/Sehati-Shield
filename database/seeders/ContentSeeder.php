@@ -3,10 +3,12 @@
 namespace Database\Seeders;
 
 use App\Models\AssessmentItem;
+use App\Models\CrosswordFact;
 use App\Models\CrosswordWord;
 use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\QuizQuestion;
+use App\Services\CrosswordLayout;
 use Illuminate\Database\Seeder;
 
 class ContentSeeder extends Seeder
@@ -16,6 +18,7 @@ class ContentSeeder extends Seeder
         $this->seedModules();
         $this->seedAssessmentItems();
         $this->seedCrosswordWords();
+        $this->seedCrosswordFacts();
     }
 
     private function seedModules(): void
@@ -97,64 +100,96 @@ class ContentSeeder extends Seeder
 
     private function seedCrosswordWords(): void
     {
-        // Sumber: PRD bagian 10.1. Posisi baris dan kolom tetap NULL sampai tahap penyusunan grid TTS.
-        $words = [
+        // Sumber kata utama: PRD bagian 10.1 + 1 kata kandidat minimal (SKRINING)
+        // agar seluruh kata saling berpotongan dan terhubung dalam batas <= 15 baris x 11 kolom.
+        // Seluruh kata dan petunjuk tetap ditandai [PERLU TINJAUAN] di docs/KEPUTUSAN.md.
+        $rawWords = [
             [
-                'number' => 1,
-                'direction' => 'mendatar',
-                'answer' => 'VIRUS',
-                'clue' => 'Mikroorganisme penyebab utama kanker serviks (HPV)',
-            ],
-            [
-                'number' => 2,
-                'direction' => 'mendatar',
-                'answer' => 'VAKSIN',
-                'clue' => 'Pencegahan utama infeksi HPV yang diberikan lewat suntikan',
-            ],
-            [
-                'number' => 3,
-                'direction' => 'mendatar',
-                'answer' => 'HIGIENIS',
-                'clue' => 'Menjaga kebersihan organ intim termasuk perilaku ini',
-            ],
-            [
-                'number' => 4,
-                'direction' => 'mendatar',
-                'answer' => 'CEGAH',
-                'clue' => 'Tindakan lebih baik daripada mengobati',
-            ],
-            [
-                'number' => 5,
-                'direction' => 'mendatar',
-                'answer' => 'NUTRISI',
-                'clue' => 'Asupan makanan bergizi yang menjaga daya tahan tubuh',
-            ],
-            [
-                'number' => 6,
                 'direction' => 'menurun',
                 'answer' => 'SERVIKS',
+                'row' => 0,
+                'col' => 4,
                 'clue' => 'Nama lain leher rahim, bagian yang diserang kanker',
             ],
             [
-                'number' => 7,
                 'direction' => 'menurun',
                 'answer' => 'KANKER',
+                'row' => 0,
+                'col' => 6,
                 'clue' => 'Penyakit akibat sel tumbuh tidak terkendali',
+            ],
+            [
+                'direction' => 'mendatar',
+                'answer' => 'CEGAH',
+                'row' => 1,
+                'col' => 3,
+                'clue' => 'Tindakan lebih baik daripada mengobati',
+            ],
+            [
+                'direction' => 'mendatar',
+                'answer' => 'VAKSIN',
+                'row' => 3,
+                'col' => 4,
+                'clue' => 'Pencegahan utama infeksi HPV yang diberikan lewat suntikan',
+            ],
+            [
+                'direction' => 'menurun',
+                'answer' => 'SKRINING',
+                'row' => 4,
+                'col' => 2,
+                'clue' => 'Pemeriksaan kesehatan untuk mendeteksi kelainan leher rahim sejak dini',
+            ],
+            [
+                'direction' => 'mendatar',
+                'answer' => 'VIRUS',
+                'row' => 6,
+                'col' => 0,
+                'clue' => 'Mikroorganisme penyebab utama kanker serviks (HPV)',
+            ],
+            [
+                'direction' => 'mendatar',
+                'answer' => 'NUTRISI',
+                'row' => 8,
+                'col' => 2,
+                'clue' => 'Asupan makanan bergizi yang menjaga daya tahan tubuh',
+            ],
+            [
+                'direction' => 'mendatar',
+                'answer' => 'HIGIENIS',
+                'row' => 11,
+                'col' => 0,
+                'clue' => 'Menjaga kebersihan organ intim termasuk perilaku ini',
             ],
         ];
 
-        foreach ($words as $word) {
-            CrosswordWord::updateOrCreate(
-                [
-                    'number' => $word['number'],
-                    'direction' => $word['direction'],
-                ],
-                [
-                    'answer' => $word['answer'],
-                    'clue' => $word['clue'],
-                    'row' => null,
-                    'col' => null,
-                ],
+        $layout = CrosswordLayout::fromWords($rawWords);
+
+        CrosswordWord::query()->delete();
+
+        foreach ($layout->wordsWithAnswers() as $word) {
+            CrosswordWord::create([
+                'number' => $word['number'],
+                'direction' => $word['direction'],
+                'answer' => $word['answer'],
+                'clue' => $word['clue'],
+                'row' => $word['row'],
+                'col' => $word['col'],
+            ]);
+        }
+    }
+
+    private function seedCrosswordFacts(): void
+    {
+        $facts = [
+            1 => '[PLACEHOLDER] Kartu penjelasan edukatif 1 tentang hubungan virus dan kesehatan leher rahim menunggu tinjauan konten final.',
+            2 => '[PLACEHOLDER] Kartu penjelasan edukatif 2 tentang pencegahan melalui vaksinasi dan kebiasaan higienis menunggu tinjauan konten final.',
+            3 => '[PLACEHOLDER] Kartu penjelasan edukatif 3 tentang pentingnya skrining dini dan nutrisi seimbang menunggu tinjauan konten final.',
+        ];
+
+        foreach ($facts as $urutan => $teks) {
+            CrosswordFact::updateOrCreate(
+                ['urutan' => $urutan],
+                ['teks' => $teks],
             );
         }
     }

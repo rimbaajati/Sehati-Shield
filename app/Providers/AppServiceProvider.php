@@ -55,5 +55,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('module-position', fn (Request $request): Limit => Limit::perMinute(120)->by($byUserOrIp($request)));
 
         RateLimiter::for('module-quiz-submit', fn (Request $request): Limit => Limit::perMinute(20)->by($byUserOrIp($request)));
+
+        RateLimiter::for('tts-fill', fn (Request $request): Limit => Limit::perMinute(120)->by($byUserOrIp($request)));
+
+        RateLimiter::for('tts-action', fn (Request $request): Limit => Limit::perMinute(60)->by($byUserOrIp($request)));
     }
 }

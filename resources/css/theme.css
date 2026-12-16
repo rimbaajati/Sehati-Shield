@@ -45,10 +45,35 @@
     --color-danger-text: #9f1239;
     --color-danger-border: #fecdd3;
 
-    /* Token TTS untuk tahap berikutnya */
+    /* Token TTS */
     --color-cell-word-highlight: #fce7f3;
     --color-cell-active-bg: #fbcfe8;
     --color-cell-active-ring: #db2777;
+    --color-cell-bg: #ffffff;
+    --color-cell-border: #e5c3d6;
+    --color-cell-text: #1f1623;
+    --color-cell-block-bg: #2e1f2d;
+    --color-cell-block-border: #1f1623;
+    --color-cell-correct-bg: #ecfdf5;
+    --color-cell-correct-border: #059669;
+    --color-cell-correct-text: #065f46;
+    --color-cell-wrong-bg: #fff1f2;
+    --color-cell-wrong-border: #e11d48;
+    --color-cell-wrong-text: #9f1239;
+    --color-cell-hint-bg: #fffbeb;
+    --color-cell-hint-border: #d97706;
+    --color-cell-hint-text: #92400e;
+    --color-cell-revealed-bg: #fdf2f8;
+    --color-cell-revealed-border: #9d174d;
+    --color-cell-revealed-text: #831843;
+
+    /* Token panel petunjuk mendatar dan menurun (selaras tema, non-warna tetap ada di markup) */
+    --color-clue-across-bg: #fdf2f8;
+    --color-clue-across-border: #f9a8d4;
+    --color-clue-across-text: #9d174d;
+    --color-clue-down-bg: #fffbeb;
+    --color-clue-down-border: #fde68a;
+    --color-clue-down-text: #92400e;
 
     /* Bentuk & bayangan */
     --radius: 0.875rem;

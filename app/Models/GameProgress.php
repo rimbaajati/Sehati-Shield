@@ -2,11 +2,22 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Database\Factories\GameProgressFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $game_type
+ * @property array<string, string>|null $saved_entries
+ * @property int $hints_used
+ * @property bool $revealed
+ * @property bool $is_completed
+ * @property CarbonInterface|null $completed_at
+ */
 class GameProgress extends Model
 {
     /** @use HasFactory<GameProgressFactory> */
@@ -21,6 +32,8 @@ class GameProgress extends Model
         'user_id',
         'game_type',
         'saved_entries',
+        'hints_used',
+        'revealed',
         'is_completed',
         'completed_at',
     ];
@@ -33,6 +46,8 @@ class GameProgress extends Model
         return [
             'user_id' => 'integer',
             'saved_entries' => 'array',
+            'hints_used' => 'integer',
+            'revealed' => 'boolean',
             'is_completed' => 'boolean',
             'completed_at' => 'datetime',
         ];

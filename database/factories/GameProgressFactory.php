@@ -17,6 +17,8 @@ class GameProgressFactory extends Factory
             'user_id' => User::factory(),
             'game_type' => 'crossword',
             'saved_entries' => [],
+            'hints_used' => 0,
+            'revealed' => false,
             'is_completed' => false,
             'completed_at' => null,
         ];

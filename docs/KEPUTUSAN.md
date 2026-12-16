@@ -76,3 +76,45 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
   - Jawaban kuis disimpan di state komponen (tanpa `localStorage`/`sessionStorage`) dan dikirim ke server sebagai peta `question_id => option_index` untuk dinilai di server.
   - Pengiriman kuis pertama yang sah menandai `module_progress.status = 'completed'` dan mengisi `completed_at` secara idempoten dengan `lockForUpdate()`; percobaan ulang hanya menambah baris baru di `quiz_attempts` (menyimpan `score`, `total_questions`, `answers`, `attempted_at`) tanpa mengubah `status` atau `completed_at`. Kuis tidak memiliki nilai kelulusan.
 - **Simpan posisi di memori:** Komposabel `useModulePositionAutosave` mengirim `PUT /belajar/{no}/posisi` via `http.getClient()` dengan antrean backoff retry di memori (tanpa penyimpanan browser) dan menahan tombol **Mulai Kuis** pada kartu terakhir sampai posisi tersimpan di server.
+
+## 11. Teka-Teki Silang (TTS) — Prompt 5
+- **Keputusan desain & keamanan:**
+  - Huruf jawaban **tidak pernah** dikirim ke browser pada `GET /tts` maupun `POST /tts/periksa`, kecuali melalui tindakan yang sah (`POST /tts/hint` untuk satu huruf, `POST /tts/ungkap` saat Tampilkan Jawaban, atau papan yang sudah selesai pada `is_completed`).
+  - Pemeriksaan (`POST /tts/periksa`), Hint (`POST /tts/hint`), penyelesaian (`PUT /tts/isi` / Hint terakhir), dan Tampilkan Jawaban (`POST /tts/ungkap`) dinilai penuh di server melalui `App\Services\CrosswordService` dan `App\Services\CrosswordLayout`. Klien tidak pernah mengirim status selesai.
+  - Tombol **Periksa** tidak dibatasi jumlah pemakaiannya karena TTS adalah alat belajar untuk mengulang materi, bukan ujian (percobaan berulang boleh dipakai untuk memperbaiki kesalahan huruf).
+  - Tombol **Hint** dibatasi `config('sehati.tts_hint_limit')` (default `3` huruf per percobaan) dan direset menjadi `0` ketika menekan **Ulangi**.
+  - **Tampilkan Jawaban (F-12):** mengisi papan dan menandai `game_progress.revealed = true`. Selama `revealed` bernilai `true`, TTS tidak dapat diselesaikan; pemain harus menekan **Ulangi** dan mengisi sendiri. Aturan ini merupakan bagian alur belajar, bukan pengaman kecurangan.
+  - Setelah selesai (`is_completed = true` dan `completed_at` terisi secara idempoten dengan `lockForUpdate()`), status selesai tidak pernah kembali. Tombol **Main lagi** memanggil `POST /tts/ulangi` untuk mengosongkan papan sebagai latihan tanpa mengubah `is_completed` atau `completed_at`.
+- **Simpan otomatis di memori (F-14) & Input ponsel:**
+  - `useCrosswordAutosave` mengirim batch perubahan sel ke `PUT /tts/isi` dengan debounce dan retry backoff di memori (tanpa `localStorage`/`sessionStorage`), serta menahan tombol **Periksa** dan **Hint** selama ada perubahan yang belum tersimpan.
+  - Input ponsel menggunakan satu elemen `<input>` tersembunyi secara visual (bukan `display:none`) dengan sentinel `' '` dan penanganan `beforeinput` (`deleteContentBackward`) + `input` agar ketik dan Backspace stabil pada Chrome Android maupun Safari iOS.
+- **Susunan Grid Final (`12 baris x 10 kolom`, batas maksimum `15 x 11`):**
+  - Ketujuh kata awal pada PRD bagian 10.1 (`VIRUS`, `VAKSIN`, `HIGIENIS`, `CEGAH`, `NUTRISI` mendatar; `SERVIKS`, `KANKER` menurun) tidak dapat disusun saling terhubung tanpa membentuk deretan huruf tak terdaftar pada arah tegak lurus (karena 5 kata mendatar hanya tersedia memotong 2 kata menurun).
+  - Oleh karena itu ditambahkan **1 kata kandidat minimal** dari daftar PRD bagian 10.1 yaitu **`SKRINING` (menurun)** sehingga terbentuk **8 kata** yang seluruhnya valid dan terhubung dalam `12 baris x 10 kolom`:
+
+```text
+    0 1 2 3 4 5 6 7 8 9
+ 0  . . . . S . K . . .
+ 1  . . . C E G A H . .
+ 2  . . . . R . N . . .
+ 3  . . . . V A K S I N
+ 4  . . S . I . E . . .
+ 5  . . K . K . R . . .
+ 6  V I R U S . . . . .
+ 7  . . I . . . . . . .
+ 8  . . N U T R I S I .
+ 9  . . I . . . . . . .
+10  . . N . . . . . . .
+11  H I G I E N I S . .
+```
+
+- **Daftar kata, posisi, dan petunjuk final `[PERLU TINJAUAN]`** (seluruh kata dan teks petunjuk ditandai perlu ditinjau ulang bersama peninjau konten/KBBI sebelum rilis):
+  - **1 Menurun** — `SERVIKS` `(baris 0, kolom 4)`: "Nama lain leher rahim, bagian yang diserang kanker" `[PERLU TINJAUAN]`
+  - **2 Menurun** — `KANKER` `(baris 0, kolom 6)`: "Penyakit akibat sel tumbuh tidak terkendali" `[PERLU TINJAUAN]`
+  - **3 Mendatar** — `CEGAH` `(baris 1, kolom 3)`: "Tindakan lebih baik daripada mengobati" `[PERLU TINJAUAN]`
+  - **4 Mendatar** — `VAKSIN` `(baris 3, kolom 4)`: "Pencegahan utama infeksi HPV yang diberikan lewat suntikan" `[PERLU TINJAUAN]`
+  - **5 Menurun** — `SKRINING` `(baris 4, kolom 2)` *(kata kandidat tambahan minimal dari PRD 10.1)*: "Pemeriksaan kesehatan untuk mendeteksi kelainan leher rahim sejak dini" `[PERLU TINJAUAN]`
+  - **6 Mendatar** — `VIRUS` `(baris 6, kolom 0)`: "Mikroorganisme penyebab utama kanker serviks (HPV)" `[PERLU TINJAUAN]`
+  - **7 Mendatar** — `NUTRISI` `(baris 8, kolom 2)`: "Asupan makanan bergizi yang menjaga daya tahan tubuh" `[PERLU TINJAUAN]`
+  - **8 Mendatar** — `HIGIENIS` `(baris 11, kolom 0)`: "Menjaga kebersihan organ intim termasuk perilaku ini" `[PERLU TINJAUAN]`
+- **Kartu penjelasan edukatif (`crossword_facts`):** 3 kartu sementara bertanda `[PLACEHOLDER]` menunggu konten final.

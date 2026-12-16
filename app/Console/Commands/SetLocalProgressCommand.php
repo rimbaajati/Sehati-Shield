@@ -5,11 +5,11 @@ namespace App\Console\Commands;
 use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentItem;
-use App\Models\GameProgress;
 use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Services\CrosswordService;
 use App\Services\JourneyService;
 use App\Services\ModuleService;
 use App\Services\SelfEfficacyScorer;
@@ -29,6 +29,7 @@ class SetLocalProgressCommand extends Command
         JourneyService $journeyService,
         SelfEfficacyScorer $scorer,
         ModuleService $moduleService,
+        CrosswordService $crosswordService,
     ): int {
         if (! app()->environment('local')) {
             $this->error('Perintah sehati:progres hanya boleh dijalankan pada lingkungan local (APP_ENV=local).');
@@ -64,7 +65,7 @@ class SetLocalProgressCommand extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer, $moduleService): void {
+        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer, $moduleService, $crosswordService): void {
             $this->clearUserProgress($user);
 
             if ($stepArg === 'baru') {
@@ -86,13 +87,7 @@ class SetLocalProgressCommand extends Command
                 return;
             }
 
-            GameProgress::create([
-                'user_id' => $user->id,
-                'game_type' => 'crossword',
-                'saved_entries' => ['seeded' => true],
-                'is_completed' => true,
-                'completed_at' => now(),
-            ]);
+            $crosswordService->seedCompletedForUser($user);
 
             if ($stepArg === 'tts') {
                 return;

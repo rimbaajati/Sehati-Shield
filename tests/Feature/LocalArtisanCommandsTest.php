@@ -9,6 +9,7 @@ use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Services\CrosswordService;
 use App\Services\JourneyService;
 use App\Services\SelfEfficacyScorer;
 use Database\Seeders\ContentSeeder;
@@ -61,9 +62,17 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'tts'])
             ->assertSuccessful();
         $journey = $service->forUser($user->fresh());
+        $ttsProgress = GameProgress::where('user_id', $user->id)
+            ->where('game_type', 'crossword')
+            ->firstOrFail();
+        $expectedMap = app(CrosswordService::class)->layout()->answerMap();
         expect($journey->progressPercent)->toBe(75)
             ->and($journey->semuaModulSelesai)->toBeTrue()
-            ->and($journey->crosswordSelesai)->toBeTrue();
+            ->and($journey->crosswordSelesai)->toBeTrue()
+            ->and($ttsProgress->hints_used)->toBe(0)
+            ->and($ttsProgress->revealed)->toBeFalse()
+            ->and($ttsProgress->completed_at)->not->toBeNull()
+            ->and($ttsProgress->saved_entries)->toEqualCanonicalizing($expectedMap);
 
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'posttest'])
             ->assertSuccessful();
