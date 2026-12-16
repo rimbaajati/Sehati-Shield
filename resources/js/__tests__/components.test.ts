@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
+import AppLogo from '@/components/AppLogo.vue';
 import BottomNav from '@/components/BottomNav.vue';
 import CartoonIcon, {
     type CartoonIconName,
@@ -303,5 +304,25 @@ describe('CartoonIcon', () => {
             expect(svg.attributes('data-cartoon-icon')).toBe(name);
             expect(wrapper.html()).toContain('var(--color-cartoon-outline)');
         }
+    });
+});
+
+describe('AppLogo', () => {
+    it('renders mark and full SEHATI logos from storage images', () => {
+        const mark = mount(AppLogo, {
+            props: { variant: 'mark' },
+        });
+        expect(mark.get('img').attributes('src')).toBe(
+            '/storage/images/sehati-logo-mark.png',
+        );
+        expect(mark.get('img').attributes('alt')).toBe('SEHATI');
+
+        const full = mount(AppLogo, {
+            props: { variant: 'full', alt: 'Logo SEHATI' },
+        });
+        expect(full.get('img').attributes('src')).toBe(
+            '/storage/images/sehati-logo-full.png',
+        );
+        expect(full.get('img').attributes('alt')).toBe('Logo SEHATI');
     });
 });

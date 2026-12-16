@@ -2,6 +2,7 @@
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { ArrowRight, LockKeyhole, ShieldCheck, UserPlus } from '@lucide/vue';
 import { computed } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
 import { beranda, login, register } from '@/routes';
 import { show as showConsent } from '@/routes/consent';
 import { show as showPrivacy } from '@/routes/privacy';
@@ -21,18 +22,21 @@ const flashStatus = computed(() => page.props.flash?.status);
             <header
                 class="sehati-header-gradient rounded-[var(--radius-card)] p-6 shadow-[var(--shadow-card)]"
             >
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3.5">
                     <span
-                        class="flex size-11 items-center justify-center rounded-2xl border border-brand-on-gradient/30 bg-brand-on-gradient/15 text-xl font-bold"
-                        aria-hidden="true"
+                        class="inline-flex items-center rounded-2xl border-2 border-cartoon-outline bg-card px-3.5 py-2 shadow-[0_2px_0_var(--color-card-lip)]"
                     >
-                        S
+                        <AppLogo
+                            variant="full"
+                            class="h-9 w-auto object-contain"
+                            alt="SEHATI"
+                        />
                     </span>
                     <div>
-                        <h1 class="text-2xl font-bold tracking-tight">
-                            SEHATI
-                        </h1>
-                        <p class="text-sm text-brand-on-gradient/95">
+                        <h1 class="sr-only">SEHATI</h1>
+                        <p
+                            class="text-sm font-medium text-brand-on-gradient/95"
+                        >
                             Belajar Pencegahan Kanker Serviks untuk Remaja
                         </p>
                     </div>

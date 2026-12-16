@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import AppLogo from '@/components/AppLogo.vue';
 import { home } from '@/routes';
 import { show as showPrivacy } from '@/routes/privacy';
 
@@ -19,15 +20,13 @@ defineProps<{
             >
                 <Link
                     :href="home()"
-                    class="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-semibold tracking-tight text-brand-on-gradient"
+                    class="inline-flex min-h-[44px] items-center rounded-2xl border-2 border-cartoon-outline bg-card px-3.5 py-1.5 shadow-[0_2px_0_var(--color-card-lip)]"
                 >
-                    <span
-                        class="flex size-9 items-center justify-center rounded-xl border border-brand-on-gradient/30 bg-brand-on-gradient/15 text-base font-bold"
-                        aria-hidden="true"
-                    >
-                        S
-                    </span>
-                    <span>SEHATI</span>
+                    <AppLogo
+                        variant="full"
+                        class="h-8 w-auto object-contain"
+                        alt="SEHATI"
+                    />
                 </Link>
                 <p class="mt-2 text-sm text-brand-on-gradient/95">
                     Remaja Sehat, Bebas Kanker Serviks, Masa Depan Cerah!

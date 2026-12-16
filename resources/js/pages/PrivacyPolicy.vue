@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, ShieldCheck } from '@lucide/vue';
+import { ArrowLeft } from '@lucide/vue';
 import { computed } from 'vue';
+import AppLogo from '@/components/AppLogo.vue';
 import { beranda, home } from '@/routes';
 import { show as showConsent } from '@/routes/consent';
 
@@ -35,8 +36,17 @@ const backLabel = computed(() => {
             <header
                 class="sehati-header-gradient rounded-[var(--radius-card)] p-5 shadow-[var(--shadow-card)]"
             >
-                <div class="flex items-center gap-2.5">
-                    <ShieldCheck class="size-6 shrink-0" aria-hidden="true" />
+                <div class="flex items-center gap-3">
+                    <span
+                        class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card p-1 shadow-[0_2px_0_var(--color-card-lip)]"
+                        aria-hidden="true"
+                    >
+                        <AppLogo
+                            variant="mark"
+                            class="size-full object-contain"
+                            alt=""
+                        />
+                    </span>
                     <div>
                         <p
                             class="text-xs font-medium text-brand-on-gradient/90"

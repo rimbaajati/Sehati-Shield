@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { LogOut } from '@lucide/vue';
 import { computed } from 'vue';
 import BottomNav from '@/components/BottomNav.vue';
+import AppLogo from '@/components/AppLogo.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
 import {
@@ -52,10 +53,14 @@ const handleLogout = () => {
                     class="inline-flex min-h-[44px] items-center gap-2.5 font-semibold text-brand-on-gradient"
                 >
                     <span
-                        class="flex size-10 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card shadow-[0_2px_0_var(--color-card-lip)]"
+                        class="flex size-10 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card p-1 shadow-[0_2px_0_var(--color-card-lip)]"
                         aria-hidden="true"
                     >
-                        <CartoonIcon name="shield" size-class="size-6" />
+                        <AppLogo
+                            variant="mark"
+                            class="size-full object-contain"
+                            alt=""
+                        />
                     </span>
                     <div class="leading-tight">
                         <span class="block text-base font-bold tracking-tight">
