@@ -63,7 +63,9 @@ const handleLogout = () => {
                         />
                     </span>
                     <div class="leading-tight">
-                        <span class="block text-base font-bold tracking-tight">
+                        <span
+                            class="block font-display text-base font-bold tracking-tight"
+                        >
                             SEHATI
                         </span>
                         <span

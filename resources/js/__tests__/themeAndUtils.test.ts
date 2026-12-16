@@ -33,6 +33,8 @@ describe('SEHATI frontend utilities & theme tokens', () => {
             '--color-cell-active-bg',
             '--color-cell-active-ring',
             '--tap-target-min: 44px',
+            '--font-body-family',
+            '--font-display-family',
         ];
 
         for (const token of requiredTokens) {

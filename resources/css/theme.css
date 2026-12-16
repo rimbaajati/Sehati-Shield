@@ -47,6 +47,11 @@
     );
 
     /* Tipografi & kontras teks gelap */
+    --font-body-family:
+        'Nunito', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display-family:
+        'Fredoka', 'Nunito', ui-sans-serif, system-ui, sans-serif;
     --color-text-primary: #2d1409;
     --color-text-secondary: #532c19;
     --color-text-muted: #6d4735;
