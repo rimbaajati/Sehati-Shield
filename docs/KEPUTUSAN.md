@@ -135,7 +135,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
   - Baris Hero Bento 2 kolom (`lg:grid-cols-12`): kartu besar sorotan langkah aktif sekarang (`Lanjut ->`) + 2 kartu samping berisi total kemajuan (`ProgressBar`) dan ringkasan modul.
   - Baris 4 kartu sejajar (`Perjalanan Belajarmu`: `sm:grid-cols-2 lg:grid-cols-4`) memakai `JourneyCard.vue` vertikal.
   - Baris Bento bawah: kartu catatan semangat dengan tautan akun & privasi + 4 pintasan cepat (`Belajar`, `TTS`, `Hasil`, `Profil`) + kartu peta 5 modul.
-  - Ilustrasi Beranda memakai 3 gambar kartun lokal yang disimpan di `public/images/sehati-klinik.jpg`, `public/images/sehati-belajar.jpg`, dan `public/images/sehati-sehat.jpg` dengan overlay keterbacaan `.sehati-hero-scrim`, `.sehati-teal-scrim`, dan `.sehati-light-scrim` di `resources/css/app.css`.
+  - Ilustrasi Beranda memakai 3 gambar kartun lokal yang disimpan di `storage/app/public/images/` (`sehati-klinik.jpg`, `sehati-belajar.jpg`, `sehati-sehat.jpg`) dan ditautkan melalui `php artisan storage:link` ke `/storage/images/...`, dengan overlay keterbacaan `.sehati-hero-scrim`, `.sehati-teal-scrim`, dan `.sehati-light-scrim` di `resources/css/app.css`.
   - Tetap memakai seluruh data `JourneyService` yang sudah dikirim `BerandaController` tanpa menambah query database atau elemen fiktif di luar lingkup PRD.
 
 ## 15. Ikon SVG Kartun Terpusat (`CartoonIcon.vue`)

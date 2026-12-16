@@ -30,17 +30,17 @@ const journeyLockMessage = computed(() => page.props.flash?.journey_lock);
 const galleryImages = [
     {
         id: 'klinik',
-        src: '/images/sehati-klinik.jpg',
+        src: '/storage/images/sehati-klinik.jpg',
         alt: 'Ilustrasi tenaga kesehatan menjelaskan edukasi kesehatan bersama remaja',
     },
     {
         id: 'belajar',
-        src: '/images/sehati-belajar.jpg',
+        src: '/storage/images/sehati-belajar.jpg',
         alt: 'Ilustrasi dua remaja belajar membaca buku dan tablet bersama',
     },
     {
         id: 'sehat',
-        src: '/images/sehati-sehat.jpg',
+        src: '/storage/images/sehati-sehat.jpg',
         alt: 'Ilustrasi dua remaja berolahraga dan membawa buah sehat di sekolah',
     },
 ] as const;
@@ -372,7 +372,7 @@ const quickShortcuts = computed<
                     data-test="beranda-progress-card"
                 >
                     <img
-                        src="/images/sehati-sehat.jpg"
+                        src="/storage/images/sehati-sehat.jpg"
                         alt="Ilustrasi aktivitas sehat"
                         class="absolute inset-0 size-full object-cover"
                     />
@@ -430,7 +430,7 @@ const quickShortcuts = computed<
                         class="flex min-h-[44px] items-center gap-3 rounded-2xl border-2 border-border bg-secondary/70 p-2.5 transition hover:bg-secondary"
                     >
                         <img
-                            src="/images/sehati-belajar.jpg"
+                            src="/storage/images/sehati-belajar.jpg"
                             alt="Ilustrasi belajar modul"
                             class="size-14 shrink-0 rounded-xl border-2 border-cartoon-outline object-cover"
                         />
@@ -517,7 +517,7 @@ const quickShortcuts = computed<
                     data-test="beranda-inspiration-card"
                 >
                     <img
-                        src="/images/sehati-belajar.jpg"
+                        src="/storage/images/sehati-belajar.jpg"
                         alt="Ilustrasi belajar bersama"
                         class="absolute inset-0 size-full object-cover"
                     />
@@ -556,7 +556,7 @@ const quickShortcuts = computed<
                 >
                     <div class="flex min-w-0 items-center gap-3">
                         <img
-                            src="/images/sehati-klinik.jpg"
+                            src="/storage/images/sehati-klinik.jpg"
                             alt="Avatar SEHATI"
                             class="size-12 shrink-0 rounded-xl border-2 border-cartoon-outline object-cover"
                         />
@@ -630,7 +630,7 @@ const quickShortcuts = computed<
                     data-test="beranda-module-map-card"
                 >
                     <img
-                        src="/images/sehati-sehat.jpg"
+                        src="/storage/images/sehati-sehat.jpg"
                         alt="Ilustrasi peta belajar SEHATI"
                         class="absolute inset-0 size-full object-cover"
                     />
