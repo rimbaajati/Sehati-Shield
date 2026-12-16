@@ -194,7 +194,7 @@ const quickShortcuts = computed<
 <template>
     <Head title="Beranda" />
 
-    <div class="space-y-6">
+    <div class="space-y-4 sm:space-y-6">
         <div
             v-if="journeyLockMessage"
             role="alert"
@@ -207,24 +207,26 @@ const quickShortcuts = computed<
             </p>
         </div>
 
-        <!-- Baris Sapaan Atas (menggantikan Hello, Explorer + kapsul kanan) -->
+        <!-- Baris Sapaan Atas (ringkas di mobile, lengkap di tablet/desktop) -->
         <section
             aria-label="Sapaan peserta"
-            class="flex flex-wrap items-center justify-between gap-3"
+            class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3"
             data-test="beranda-greeting-row"
         >
-            <div class="space-y-1">
-                <h1 class="text-2xl font-extrabold text-foreground sm:text-3xl">
+            <div class="min-w-0 space-y-0.5 sm:space-y-1">
+                <h1 class="text-xl font-extrabold text-foreground sm:text-3xl">
                     Halo, {{ user?.name ?? 'Teman' }}!
                 </h1>
-                <p class="text-sm font-medium text-text-secondary">
+                <p
+                    class="text-xs leading-relaxed font-medium text-text-secondary sm:text-sm"
+                >
                     Remaja Sehat, Bebas Kanker Serviks, Masa Depan Cerah!
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span
-                    class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-1 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)]"
+                    class="inline-flex min-h-[36px] items-center gap-1 rounded-full border-2 border-cartoon-outline bg-card px-3 py-1 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] sm:min-h-[40px] sm:px-4"
                 >
                     <span>@</span>
                     <strong data-test="beranda-username">
@@ -234,7 +236,7 @@ const quickShortcuts = computed<
 
                 <span
                     v-if="className"
-                    class="inline-flex min-h-[40px] items-center rounded-full border-2 border-info-border bg-info-bg px-3.5 py-1 text-xs font-bold text-info-text"
+                    class="inline-flex min-h-[36px] items-center rounded-full border-2 border-info-border bg-info-bg px-3 py-1 text-xs font-bold text-info-text sm:min-h-[40px] sm:px-3.5"
                 >
                     Kelas: {{ className }}
                 </span>
@@ -242,7 +244,7 @@ const quickShortcuts = computed<
                 <Link
                     :href="editProfile.url()"
                     aria-label="Profil peserta"
-                    class="inline-flex size-11 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                    class="hidden size-11 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary sm:inline-flex"
                 >
                     <CartoonIcon name="user" size-class="size-6" />
                 </Link>
@@ -252,12 +254,12 @@ const quickShortcuts = computed<
         <!-- Bento Hero: Kartu Ilustrasi Utama (kiri) + Kartu Progres & Modul Aktif (kanan) -->
         <section
             aria-label="Sorotan langkah belajar"
-            class="grid gap-4 lg:grid-cols-12"
+            class="grid gap-3 sm:gap-4 lg:grid-cols-12"
             data-test="beranda-hero-bento"
         >
             <!-- Kartu Hero Utama Berilustrasi -->
             <article
-                class="sehati-card relative min-h-[300px] overflow-hidden lg:col-span-8 lg:min-h-[340px]"
+                class="sehati-card relative min-h-[250px] overflow-hidden sm:min-h-[300px] lg:col-span-8 lg:min-h-[340px]"
                 data-test="beranda-hero-card"
             >
                 <img
@@ -267,13 +269,15 @@ const quickShortcuts = computed<
                 />
 
                 <div
-                    class="sehati-hero-scrim relative z-10 flex h-full min-h-[300px] flex-col justify-between gap-5 p-5 sm:p-6 lg:min-h-[340px]"
+                    class="sehati-hero-scrim relative z-10 flex h-full min-h-[250px] flex-col justify-between gap-4 p-4 sm:min-h-[300px] sm:gap-5 sm:p-6 lg:min-h-[340px]"
                 >
-                    <div class="max-w-lg space-y-2.5">
-                        <div class="flex flex-wrap items-center gap-2">
+                    <div class="max-w-lg space-y-2">
+                        <div
+                            class="flex flex-wrap items-center justify-between gap-2"
+                        >
                             <span
                                 :class="[
-                                    'inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline px-3 py-1 text-xs font-extrabold tracking-wide uppercase',
+                                    'inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide uppercase sm:px-3 sm:py-1 sm:text-xs',
                                     allDone
                                         ? 'bg-status-done-bg text-status-done-text'
                                         : 'bg-warning-bg text-warning-text',
@@ -285,22 +289,30 @@ const quickShortcuts = computed<
                                 />
                                 <span>{{ heroCopy.badge }}</span>
                             </span>
+
+                            <span
+                                class="rounded-full border-2 border-cartoon-outline bg-card/95 px-2.5 py-0.5 text-[11px] font-bold text-foreground sm:hidden"
+                            >
+                                {{ activeStep.progressText }}
+                            </span>
                         </div>
 
                         <h2
-                            class="text-2xl leading-tight font-extrabold sm:text-3xl"
+                            class="text-xl leading-tight font-extrabold sm:text-3xl"
                         >
                             {{ heroCopy.title }}
                         </h2>
 
-                        <p class="text-sm leading-relaxed opacity-95">
+                        <p
+                            class="text-xs leading-relaxed opacity-95 sm:text-sm"
+                        >
                             {{ heroCopy.description }}
                         </p>
 
                         <div class="pt-1">
                             <Link
                                 :href="heroCopy.ctaHref"
-                                class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold"
+                                class="sehati-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold sm:w-auto sm:px-6"
                                 data-test="beranda-hero-cta"
                             >
                                 <span>{{ heroCopy.ctaLabel }}</span>
@@ -311,7 +323,7 @@ const quickShortcuts = computed<
 
                     <!-- Deret Mini Thumbnail Ilustrasi (gaya strip lingkaran bawah di Santorini) -->
                     <div
-                        class="flex flex-wrap items-center justify-between gap-3"
+                        class="flex flex-wrap items-center justify-between gap-2 sm:gap-3"
                     >
                         <div class="flex items-center gap-2">
                             <button
@@ -344,7 +356,7 @@ const quickShortcuts = computed<
                         </div>
 
                         <span
-                            class="rounded-full border-2 border-cartoon-outline bg-card/95 px-3 py-1 text-xs font-bold text-foreground"
+                            class="hidden rounded-full border-2 border-cartoon-outline bg-card/95 px-3 py-1 text-xs font-bold text-foreground sm:inline-flex"
                         >
                             {{ activeStep.progressText }}
                         </span>
@@ -560,17 +572,17 @@ const quickShortcuts = computed<
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2">
+                    <div class="flex w-full items-center gap-2 sm:w-auto">
                         <Link
                             :href="editProfile.url()"
-                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3.5 py-2 text-xs font-bold text-foreground transition hover:bg-muted"
+                            class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3.5 py-2 text-xs font-bold text-foreground transition hover:bg-muted sm:flex-initial"
                         >
                             <CartoonIcon name="user" size-class="size-4" />
                             <span>Profil</span>
                         </Link>
                         <Link
                             :href="showPrivacy.url()"
-                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-info-bg px-3.5 py-2 text-xs font-bold text-info-text transition hover:opacity-90"
+                            class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-info-bg px-3.5 py-2 text-xs font-bold text-info-text transition hover:opacity-90 sm:flex-initial"
                         >
                             <CartoonIcon name="shield" size-class="size-4" />
                             <span>Privasi</span>
@@ -671,7 +683,7 @@ const quickShortcuts = computed<
                         <div>
                             <Link
                                 :href="belajarIndex.url()"
-                                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                                class="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary sm:w-auto"
                             >
                                 <span>Buka Peta Modul</span>
                                 <ArrowRight

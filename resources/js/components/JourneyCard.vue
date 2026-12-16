@@ -24,7 +24,7 @@ const toggleLockedReason = () => {
 <template>
     <article
         :class="[
-            'flex h-full flex-col justify-between gap-3.5 rounded-[var(--radius-card)] border-2 p-3.5 transition',
+            'flex h-full flex-col justify-between gap-3 rounded-[var(--radius-card)] border-2 p-3.5 transition',
             step.status === 'selesai'
                 ? 'border-status-done-border bg-status-done-bg/85 shadow-[var(--shadow-card)]'
                 : step.status === 'berjalan'
@@ -33,10 +33,16 @@ const toggleLockedReason = () => {
         ]"
         :data-test="`journey-card-${step.key}`"
     >
-        <div class="space-y-3">
+        <div
+            :class="[
+                imageUrl
+                    ? 'flex items-center gap-3 sm:flex-col sm:items-stretch sm:gap-3'
+                    : 'space-y-3',
+            ]"
+        >
             <div
                 v-if="imageUrl"
-                class="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border-2 border-cartoon-outline bg-secondary"
+                class="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl border-2 border-cartoon-outline bg-secondary sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-2xl"
             >
                 <img
                     :src="imageUrl"
@@ -49,73 +55,55 @@ const toggleLockedReason = () => {
                             : ''
                     "
                 />
-                <span
-                    :class="[
-                        'absolute top-2 right-2 inline-flex items-center gap-1 rounded-full border-2 border-cartoon-outline px-2.5 py-0.5 text-[11px] font-extrabold',
-                        step.status === 'selesai'
-                            ? 'bg-status-done-bg text-status-done-text'
-                            : step.status === 'berjalan'
-                              ? 'bg-status-active-bg text-status-active-text'
-                              : 'bg-card text-status-locked-text',
-                    ]"
-                >
-                    {{
-                        step.status === 'selesai'
-                            ? 'Selesai'
-                            : step.status === 'berjalan'
-                              ? 'Berjalan'
-                              : 'Terkunci'
-                    }}
-                </span>
             </div>
 
-            <div v-else class="flex items-center justify-between gap-2">
-                <div
-                    :class="[
-                        'flex size-10 shrink-0 items-center justify-center rounded-xl border-2 text-sm font-bold',
-                        step.status === 'selesai'
-                            ? 'border-status-done-border bg-card text-status-done-text'
-                            : step.status === 'berjalan'
-                              ? 'border-status-active-border bg-status-active-bg text-status-active-text'
-                              : 'border-status-locked-border bg-card text-status-locked-text',
-                    ]"
-                    aria-hidden="true"
-                >
-                    <CartoonIcon
-                        v-if="step.status === 'selesai'"
-                        name="check"
-                        size-class="size-6"
-                    />
-                    <CartoonIcon
-                        v-else-if="step.status === 'terkunci'"
-                        name="lock"
-                        size-class="size-5"
-                    />
-                    <span v-else>{{ stepNumber }}</span>
+            <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                    <div
+                        :class="[
+                            'flex size-8 shrink-0 items-center justify-center rounded-xl border-2 text-xs font-bold sm:size-9 sm:text-sm',
+                            step.status === 'selesai'
+                                ? 'border-status-done-border bg-card text-status-done-text'
+                                : step.status === 'berjalan'
+                                  ? 'border-status-active-border bg-status-active-bg text-status-active-text'
+                                  : 'border-status-locked-border bg-card text-status-locked-text',
+                        ]"
+                        aria-hidden="true"
+                    >
+                        <CartoonIcon
+                            v-if="step.status === 'selesai'"
+                            name="check"
+                            size-class="size-5"
+                        />
+                        <CartoonIcon
+                            v-else-if="step.status === 'terkunci'"
+                            name="lock"
+                            size-class="size-4"
+                        />
+                        <span v-else>{{ stepNumber }}</span>
+                    </div>
+
+                    <span
+                        :class="[
+                            'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold sm:text-xs',
+                            step.status === 'selesai'
+                                ? 'border-status-done-border bg-card text-status-done-text'
+                                : step.status === 'berjalan'
+                                  ? 'border-status-active-border bg-status-active-bg text-status-active-text'
+                                  : 'border-status-locked-border bg-card text-status-locked-text',
+                        ]"
+                    >
+                        {{
+                            step.status === 'selesai'
+                                ? 'Selesai'
+                                : step.status === 'berjalan'
+                                  ? 'Berjalan'
+                                  : 'Terkunci'
+                        }}
+                    </span>
                 </div>
 
-                <span
-                    :class="[
-                        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold',
-                        step.status === 'selesai'
-                            ? 'border-status-done-border bg-card text-status-done-text'
-                            : step.status === 'berjalan'
-                              ? 'border-status-active-border bg-status-active-bg text-status-active-text'
-                              : 'border-status-locked-border bg-card text-status-locked-text',
-                    ]"
-                >
-                    {{
-                        step.status === 'selesai'
-                            ? 'Selesai'
-                            : step.status === 'berjalan'
-                              ? 'Berjalan'
-                              : 'Terkunci'
-                    }}
-                </span>
-            </div>
-
-            <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0 space-y-0.5">
+                <div class="space-y-0.5">
                     <h3
                         class="text-sm leading-snug font-extrabold text-foreground sm:text-base"
                     >
@@ -124,31 +112,6 @@ const toggleLockedReason = () => {
                     <p class="text-xs leading-relaxed text-text-muted">
                         {{ step.progressText }}
                     </p>
-                </div>
-
-                <div
-                    v-if="imageUrl"
-                    :class="[
-                        'flex size-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-extrabold',
-                        step.status === 'selesai'
-                            ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                            : step.status === 'berjalan'
-                              ? 'border-status-active-border bg-status-active-bg text-status-active-text'
-                              : 'border-status-locked-border bg-card text-status-locked-text',
-                    ]"
-                    aria-hidden="true"
-                >
-                    <CartoonIcon
-                        v-if="step.status === 'selesai'"
-                        name="check"
-                        size-class="size-5"
-                    />
-                    <CartoonIcon
-                        v-else-if="step.status === 'terkunci'"
-                        name="lock"
-                        size-class="size-4"
-                    />
-                    <span v-else>{{ stepNumber }}</span>
                 </div>
             </div>
         </div>
