@@ -192,5 +192,20 @@ describe('Beranda bento layout', () => {
         expect(
             wrapper.find('[data-test="beranda-module-map-card"]').exists(),
         ).toBe(true);
+        expect(
+            wrapper
+                .get('[data-test="beranda-hero-card"] img')
+                .attributes('src'),
+        ).toBe('/images/sehati-klinik.jpg');
+        expect(
+            wrapper
+                .get('[data-test="journey-card-modul"] img')
+                .attributes('src'),
+        ).toBe('/images/sehati-belajar.jpg');
+        expect(
+            wrapper
+                .get('[data-test="journey-card-crossword"] img')
+                .attributes('src'),
+        ).toBe('/images/sehati-sehat.jpg');
     });
 });

@@ -7,6 +7,7 @@ import {
     BarChart3,
     BookOpen,
     CheckCircle2,
+    ChevronRight,
     Compass,
     Grid2x2,
     Lock,
@@ -14,7 +15,7 @@ import {
     Sparkles,
     UserCircle2,
 } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import { index as belajarIndex } from '@/routes/belajar';
@@ -22,7 +23,11 @@ import { show as showHasil } from '@/routes/hasil';
 import { show as showPrivacy } from '@/routes/privacy';
 import { edit as editProfile } from '@/routes/profile';
 import { show as showTts } from '@/routes/tts';
-import type { JourneyStatus, JourneyStep } from '@/types/journey';
+import type {
+    JourneyStepKey,
+    JourneyStatus,
+    JourneyStep,
+} from '@/types/journey';
 
 const props = defineProps<{
     className: string | null;
@@ -32,6 +37,36 @@ const props = defineProps<{
 const page = usePage();
 const user = computed(() => page.props.auth.user);
 const journeyLockMessage = computed(() => page.props.flash?.journey_lock);
+
+const galleryImages = [
+    {
+        id: 'klinik',
+        src: '/images/sehati-klinik.jpg',
+        alt: 'Ilustrasi tenaga kesehatan menjelaskan edukasi kesehatan bersama remaja',
+    },
+    {
+        id: 'belajar',
+        src: '/images/sehati-belajar.jpg',
+        alt: 'Ilustrasi dua remaja belajar membaca buku dan tablet bersama',
+    },
+    {
+        id: 'sehat',
+        src: '/images/sehati-sehat.jpg',
+        alt: 'Ilustrasi dua remaja berolahraga dan membawa buah sehat di sekolah',
+    },
+] as const;
+
+const selectedHeroIndex = ref(0);
+const activeHeroImage = computed(
+    () => galleryImages[selectedHeroIndex.value] ?? galleryImages[0],
+);
+
+const stepImages: Record<JourneyStepKey, { src: string; alt: string }> = {
+    pretest: galleryImages[0],
+    modul: galleryImages[1],
+    crossword: galleryImages[2],
+    posttest: galleryImages[0],
+};
 
 const allDone = computed(
     () =>
@@ -174,7 +209,7 @@ const quickShortcuts = computed(() => [
             </p>
         </div>
 
-        <!-- Baris Sapaan Atas (gaya header bento) -->
+        <!-- Baris Sapaan Atas (menggantikan Hello, Explorer + kapsul kanan) -->
         <section
             aria-label="Sapaan peserta"
             class="flex flex-wrap items-center justify-between gap-3"
@@ -191,7 +226,7 @@ const quickShortcuts = computed(() => [
 
             <div class="flex flex-wrap items-center gap-2">
                 <span
-                    class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-3.5 py-1 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)]"
+                    class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-1 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)]"
                 >
                     <span>@</span>
                     <strong data-test="beranda-username">
@@ -201,111 +236,125 @@ const quickShortcuts = computed(() => [
 
                 <span
                     v-if="className"
-                    class="inline-flex min-h-[38px] items-center rounded-full border-2 border-info-border bg-info-bg px-3.5 py-1 text-xs font-bold text-info-text"
+                    class="inline-flex min-h-[40px] items-center rounded-full border-2 border-info-border bg-info-bg px-3.5 py-1 text-xs font-bold text-info-text"
                 >
                     Kelas: {{ className }}
                 </span>
 
                 <Link
-                    :href="showPrivacy()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-border bg-card px-3.5 py-1.5 text-xs font-bold text-primary transition hover:bg-secondary"
+                    :href="editProfile.url()"
+                    aria-label="Profil peserta"
+                    class="inline-flex size-11 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
                 >
-                    <ShieldCheck class="size-4" aria-hidden="true" />
-                    <span>Privasi</span>
+                    <UserCircle2 class="size-5" aria-hidden="true" />
                 </Link>
             </div>
         </section>
 
-        <!-- Bento Hero: Langkah Aktif Utama (kiri) + Progres & Modul (kanan) -->
+        <!-- Bento Hero: Kartu Ilustrasi Utama (kiri) + Kartu Progres & Modul Aktif (kanan) -->
         <section
             aria-label="Sorotan langkah belajar"
             class="grid gap-4 lg:grid-cols-12"
             data-test="beranda-hero-bento"
         >
-            <!-- Kartu Hero Utama -->
+            <!-- Kartu Hero Utama Berilustrasi -->
             <article
-                class="sehati-card flex flex-col justify-between gap-5 p-5 sm:p-6 lg:col-span-8"
+                class="sehati-card relative min-h-[300px] overflow-hidden lg:col-span-8 lg:min-h-[340px]"
                 data-test="beranda-hero-card"
             >
-                <div class="space-y-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span
-                            :class="[
-                                'inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1 text-xs font-extrabold tracking-wide uppercase',
-                                allDone
-                                    ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                                    : 'border-status-active-border bg-status-active-bg text-status-active-text',
-                            ]"
-                        >
-                            <Award
-                                v-if="allDone"
-                                class="size-3.5"
-                                aria-hidden="true"
-                            />
-                            <Sparkles
-                                v-else
-                                class="size-3.5"
-                                aria-hidden="true"
-                            />
-                            <span>{{ heroCopy.badge }}</span>
-                        </span>
+                <img
+                    :src="activeHeroImage.src"
+                    :alt="activeHeroImage.alt"
+                    class="absolute inset-0 size-full object-cover"
+                />
 
-                        <span class="text-xs font-semibold text-text-muted">
-                            {{ activeStep.progressText }}
-                        </span>
+                <div
+                    class="sehati-hero-scrim relative z-10 flex h-full min-h-[300px] flex-col justify-between gap-5 p-5 sm:p-6 lg:min-h-[340px]"
+                >
+                    <div class="max-w-lg space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                :class="[
+                                    'inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline px-3 py-1 text-xs font-extrabold tracking-wide uppercase',
+                                    allDone
+                                        ? 'bg-status-done-bg text-status-done-text'
+                                        : 'bg-warning-bg text-warning-text',
+                                ]"
+                            >
+                                <Award
+                                    v-if="allDone"
+                                    class="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                <Sparkles
+                                    v-else
+                                    class="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                <span>{{ heroCopy.badge }}</span>
+                            </span>
+                        </div>
+
+                        <h2
+                            class="text-2xl leading-tight font-extrabold sm:text-3xl"
+                        >
+                            {{ heroCopy.title }}
+                        </h2>
+
+                        <p class="text-sm leading-relaxed opacity-95">
+                            {{ heroCopy.description }}
+                        </p>
+
+                        <div class="pt-1">
+                            <Link
+                                :href="heroCopy.ctaHref"
+                                class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold"
+                                data-test="beranda-hero-cta"
+                            >
+                                <span>{{ heroCopy.ctaLabel }}</span>
+                                <ArrowRight class="size-4" aria-hidden="true" />
+                            </Link>
+                        </div>
                     </div>
 
-                    <h2
-                        class="text-xl leading-tight font-extrabold text-foreground sm:text-2xl"
+                    <!-- Deret Mini Thumbnail Ilustrasi (gaya strip lingkaran bawah di Santorini) -->
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3"
                     >
-                        {{ heroCopy.title }}
-                    </h2>
+                        <div class="flex items-center gap-2">
+                            <button
+                                v-for="(img, index) in galleryImages"
+                                :key="img.id"
+                                type="button"
+                                :aria-label="`Tampilkan ilustrasi ${index + 1}`"
+                                :aria-pressed="selectedHeroIndex === index"
+                                :class="[
+                                    'size-11 overflow-hidden rounded-full border-2 transition focus:outline-none',
+                                    selectedHeroIndex === index
+                                        ? 'scale-105 border-warning-border ring-2 ring-card'
+                                        : 'border-card/90 opacity-85 hover:opacity-100',
+                                ]"
+                                @click="selectedHeroIndex = index"
+                            >
+                                <img
+                                    :src="img.src"
+                                    :alt="img.alt"
+                                    class="size-full object-cover"
+                                />
+                            </button>
 
-                    <p
-                        class="max-w-2xl text-sm leading-relaxed text-text-secondary"
-                    >
-                        {{ heroCopy.description }}
-                    </p>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <Link
-                        :href="heroCopy.ctaHref"
-                        class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-2xl px-6 py-2.5 text-sm font-bold"
-                        data-test="beranda-hero-cta"
-                    >
-                        <span>{{ heroCopy.ctaLabel }}</span>
-                        <ArrowRight class="size-4" aria-hidden="true" />
-                    </Link>
-
-                    <div class="flex items-center gap-1.5">
-                        <span
-                            v-for="(step, idx) in journeyStatus.steps"
-                            :key="step.key"
-                            :title="`${step.label}: ${step.status}`"
-                            :class="[
-                                'inline-flex size-8 items-center justify-center rounded-full border-2 text-xs font-extrabold',
-                                step.status === 'selesai'
-                                    ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                                    : step.status === 'berjalan'
-                                      ? 'border-status-active-border bg-status-active-bg text-status-active-text'
-                                      : 'border-status-locked-border bg-status-locked-bg text-status-locked-text',
-                            ]"
-                        >
-                            <CheckCircle2
-                                v-if="step.status === 'selesai'"
-                                class="size-4"
-                                aria-hidden="true"
-                            />
-                            <Lock
-                                v-else-if="step.status === 'terkunci'"
-                                class="size-3.5"
-                                aria-hidden="true"
-                            />
-                            <span v-else>{{ idx + 1 }}</span>
-                            <span class="sr-only">
-                                {{ step.label }}: {{ step.status }}
+                            <span
+                                class="inline-flex size-11 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-xs font-extrabold text-foreground shadow-[0_2px_0_var(--color-card-lip)]"
+                                title="4 Tahap Belajar"
+                            >
+                                4★
                             </span>
+                        </div>
+
+                        <span
+                            class="rounded-full border-2 border-cartoon-outline bg-card/95 px-3 py-1 text-xs font-bold text-foreground"
+                        >
+                            {{ activeStep.progressText }}
                         </span>
                     </div>
                 </div>
@@ -313,67 +362,103 @@ const quickShortcuts = computed(() => [
 
             <!-- Tumpukan 2 Kartu Samping -->
             <div class="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-                <!-- Kartu Persentase Progres (pengganti kartu 27° Sunny) -->
+                <!-- Kartu Progres Berilustrasi (pengganti kartu 27° Sunny) -->
                 <article
-                    class="sehati-card flex flex-col justify-between gap-3 bg-info-bg p-5"
+                    class="sehati-card relative overflow-hidden"
                     data-test="beranda-progress-card"
                 >
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span
-                            class="text-xs font-extrabold tracking-wide text-info-text uppercase"
-                        >
-                            Total Kemajuan
-                        </span>
-                        <span
-                            class="text-3xl font-extrabold text-info-text"
-                            aria-hidden="true"
-                        >
-                            {{ journeyStatus.progressPercent }}%
-                        </span>
-                    </div>
-
-                    <ProgressBar
-                        :value="journeyStatus.progressPercent"
-                        label="Progres Perjalanan Belajarmu"
+                    <img
+                        src="/images/sehati-sehat.jpg"
+                        alt="Ilustrasi aktivitas sehat"
+                        class="absolute inset-0 size-full object-cover"
                     />
+                    <div
+                        class="sehati-teal-scrim relative z-10 flex h-full flex-col justify-between gap-3 p-5"
+                    >
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p
+                                    class="text-3xl leading-none font-extrabold text-info-text"
+                                    aria-hidden="true"
+                                >
+                                    {{ journeyStatus.progressPercent }}%
+                                </p>
+                                <p
+                                    class="mt-1 text-xs font-extrabold text-info-text"
+                                >
+                                    Progres Belajarmu
+                                </p>
+                            </div>
+                            <span
+                                class="rounded-full border-2 border-cartoon-outline bg-card px-2.5 py-0.5 text-[11px] font-extrabold text-foreground"
+                            >
+                                {{ completedModulesCount }}/5 Modul
+                            </span>
+                        </div>
+
+                        <ProgressBar
+                            :value="journeyStatus.progressPercent"
+                            label="Progres Perjalanan Belajarmu"
+                        />
+                    </div>
                 </article>
 
-                <!-- Kartu Ringkasan Modul (pengganti Upcoming Trip) -->
+                <!-- Kartu Modul Aktif (pengganti Upcoming Trip) -->
                 <article
-                    class="sehati-card flex flex-col justify-between gap-3 bg-warning-bg/75 p-5"
+                    class="sehati-card flex flex-col justify-between gap-3 bg-card p-4 sm:p-5"
                     data-test="beranda-module-summary"
                 >
                     <div class="flex items-center justify-between gap-2">
-                        <span
-                            class="text-xs font-extrabold tracking-wide text-warning-text uppercase"
+                        <h3 class="text-sm font-extrabold text-foreground">
+                            Modul Aktif
+                        </h3>
+                        <Link
+                            :href="belajarIndex.url()"
+                            class="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-primary hover:underline"
                         >
-                            Ringkasan Modul
-                        </span>
-                        <span
-                            class="rounded-full border border-warning-border bg-card px-2.5 py-0.5 text-xs font-bold text-warning-text"
-                        >
-                            {{ completedModulesCount }} / 5 Selesai
-                        </span>
+                            <span>Lihat Semua</span>
+                            <ArrowRight class="size-3.5" aria-hidden="true" />
+                        </Link>
                     </div>
-
-                    <p
-                        class="line-clamp-2 text-sm leading-snug font-bold text-foreground"
-                    >
-                        {{
-                            journeyStatus.pretestTerkirim
-                                ? currentModule
-                                    ? `Modul ${currentModule.number}: ${currentModule.title}`
-                                    : 'Siap belajar 5 modul'
-                                : 'Terbuka setelah kamu menyelesaikan Pretest'
-                        }}
-                    </p>
 
                     <Link
                         :href="belajarIndex.url()"
-                        class="inline-flex min-h-[44px] items-center justify-between rounded-xl border-2 border-cartoon-outline bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                        class="flex min-h-[44px] items-center gap-3 rounded-2xl border-2 border-border bg-secondary/70 p-2.5 transition hover:bg-secondary"
                     >
-                        <span>Lihat Daftar Modul</span>
-                        <ArrowRight class="size-4" aria-hidden="true" />
+                        <img
+                            src="/images/sehati-belajar.jpg"
+                            alt="Ilustrasi belajar modul"
+                            class="size-14 shrink-0 rounded-xl border-2 border-cartoon-outline object-cover"
+                        />
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                            <p
+                                class="truncate text-sm font-extrabold text-foreground"
+                            >
+                                {{
+                                    journeyStatus.pretestTerkirim
+                                        ? currentModule
+                                            ? `Modul ${currentModule.number}`
+                                            : 'Semua Modul'
+                                        : 'Pretest Terlebih Dulu'
+                                }}
+                            </p>
+                            <p
+                                class="truncate text-xs font-medium text-text-secondary"
+                            >
+                                {{
+                                    journeyStatus.pretestTerkirim &&
+                                    currentModule
+                                        ? currentModule.title
+                                        : 'Buka modul bertahap'
+                                }}
+                            </p>
+                        </div>
+                        <span
+                            class="flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-cartoon-outline bg-card text-foreground"
+                            aria-hidden="true"
+                        >
+                            <ChevronRight class="size-4" />
+                        </span>
                     </Link>
                 </article>
             </div>
@@ -396,7 +481,7 @@ const quickShortcuts = computed(() => [
 
                 <Link
                     :href="showHasil.url()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-border bg-card px-4 py-1.5 text-xs font-bold text-foreground transition hover:bg-secondary"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-1.5 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
                 >
                     <span>Lihat Hasil</span>
                     <ArrowRight class="size-3.5" aria-hidden="true" />
@@ -409,59 +494,97 @@ const quickShortcuts = computed(() => [
                     :key="step.key"
                     :step="step"
                     :step-number="index + 1"
+                    :image-url="stepImages[step.key].src"
+                    :image-alt="stepImages[step.key].alt"
                 />
             </div>
         </section>
 
-        <!-- Bento Bawah: Catatan Semangat + 4 Pintasan + Peta Topik 5 Modul -->
+        <!-- Bento Bawah: Inspirasi + Bar Akun/Privasi (kiri) & 4 Pintasan + Peta Modul (kanan) -->
         <section
             aria-label="Pintasan dan peta topik"
             class="grid gap-4 lg:grid-cols-12"
             data-test="beranda-bottom-bento"
         >
-            <!-- Kartu Kutipan / Dukungan (kiri) -->
-            <article
-                class="sehati-card flex flex-col justify-between gap-4 bg-status-active-bg/55 p-5 sm:p-6 lg:col-span-6"
-                data-test="beranda-inspiration-card"
-            >
-                <div class="space-y-2.5">
-                    <span
-                        class="inline-flex items-center gap-1.5 rounded-full border border-status-active-border bg-card px-3 py-1 text-xs font-bold text-status-active-text"
+            <!-- Kolom Kiri (pengganti Travel Inspiration + mini bar bawah) -->
+            <div class="flex flex-col gap-4 lg:col-span-6">
+                <article
+                    class="sehati-card relative flex-1 overflow-hidden"
+                    data-test="beranda-inspiration-card"
+                >
+                    <img
+                        src="/images/sehati-belajar.jpg"
+                        alt="Ilustrasi belajar bersama"
+                        class="absolute inset-0 size-full object-cover"
+                    />
+                    <div
+                        class="sehati-light-scrim relative z-10 flex h-full flex-col justify-between gap-3 p-5 sm:p-6"
                     >
-                        <Sparkles class="size-3.5" aria-hidden="true" />
-                        <span>Catatan Semangat SEHATI</span>
-                    </span>
-                    <blockquote
-                        class="text-base leading-relaxed font-bold text-foreground sm:text-lg"
-                    >
-                        "Merawat kesehatan dimulai dari rasa ingin tahu yang
-                        berani dan informasi yang tepat."
-                    </blockquote>
-                    <p class="text-xs leading-relaxed text-text-secondary">
-                        Pelajari materi sesuai ritmemu sendiri. Tidak ada nilai
-                        lulus atau gagal pada pretest, posttest, maupun kuis.
-                    </p>
-                </div>
+                        <div class="space-y-2">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-status-active-bg px-3 py-1 text-xs font-extrabold text-status-active-text"
+                            >
+                                <Sparkles class="size-3.5" aria-hidden="true" />
+                                <span>Catatan Semangat SEHATI</span>
+                            </span>
+                            <blockquote
+                                class="text-lg leading-snug font-extrabold text-foreground sm:text-xl"
+                            >
+                                "Merawat kesehatan dimulai dari rasa ingin tahu
+                                yang berani dan informasi yang tepat."
+                            </blockquote>
+                            <p
+                                class="text-xs leading-relaxed font-semibold text-text-secondary"
+                            >
+                                Belajar santai sesuai ritmemu tanpa nilai lulus
+                                atau gagal.
+                            </p>
+                        </div>
+                    </div>
+                </article>
 
-                <div class="flex flex-wrap gap-2.5 pt-1">
-                    <Link
-                        :href="editProfile.url()"
-                        class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
-                    >
-                        <UserCircle2 class="size-4" aria-hidden="true" />
-                        <span>Kelola Akun</span>
-                    </Link>
-                    <Link
-                        :href="showPrivacy.url()"
-                        class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-bold text-primary shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
-                    >
-                        <ShieldCheck class="size-4" aria-hidden="true" />
-                        <span>Kebijakan Privasi</span>
-                    </Link>
-                </div>
-            </article>
+                <!-- Bar Ringkas Akun & Privasi (pengganti posisi strip mini bawah) -->
+                <div
+                    class="sehati-card flex flex-wrap items-center justify-between gap-3 bg-card p-3.5"
+                >
+                    <div class="flex min-w-0 items-center gap-3">
+                        <img
+                            src="/images/sehati-klinik.jpg"
+                            alt="Avatar SEHATI"
+                            class="size-12 shrink-0 rounded-xl border-2 border-cartoon-outline object-cover"
+                        />
+                        <div class="min-w-0">
+                            <p
+                                class="truncate text-sm font-extrabold text-foreground"
+                            >
+                                Akun &amp; Privasi
+                            </p>
+                            <p class="truncate text-xs text-text-muted">
+                                Data terjaga untuk @{{ user?.username }}
+                            </p>
+                        </div>
+                    </div>
 
-            <!-- Kanan: 4 Pintasan Ikon + Kartu Peta Topik 5 Modul -->
+                    <div class="flex items-center gap-2">
+                        <Link
+                            :href="editProfile.url()"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3.5 py-2 text-xs font-bold text-foreground transition hover:bg-muted"
+                        >
+                            <UserCircle2 class="size-4" aria-hidden="true" />
+                            <span>Profil</span>
+                        </Link>
+                        <Link
+                            :href="showPrivacy.url()"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-info-bg px-3.5 py-2 text-xs font-bold text-info-text transition hover:opacity-90"
+                        >
+                            <ShieldCheck class="size-4" aria-hidden="true" />
+                            <span>Privasi</span>
+                        </Link>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan (pengganti 4 ikon cepat + Explore the Map) -->
             <div class="flex flex-col gap-4 lg:col-span-6">
                 <div
                     class="grid grid-cols-2 gap-3 sm:grid-cols-4"
@@ -493,11 +616,18 @@ const quickShortcuts = computed(() => [
                 </div>
 
                 <article
-                    class="sehati-card flex flex-1 flex-col justify-between gap-3 bg-info-bg/55 p-5"
+                    class="sehati-card relative flex-1 overflow-hidden"
                     data-test="beranda-module-map-card"
                 >
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="space-y-1">
+                    <img
+                        src="/images/sehati-sehat.jpg"
+                        alt="Ilustrasi peta belajar SEHATI"
+                        class="absolute inset-0 size-full object-cover"
+                    />
+                    <div
+                        class="sehati-light-scrim relative z-10 flex h-full flex-col justify-between gap-4 p-5"
+                    >
+                        <div class="space-y-1.5">
                             <h3
                                 class="flex items-center gap-1.5 text-base font-extrabold text-foreground"
                             >
@@ -507,46 +637,51 @@ const quickShortcuts = computed(() => [
                                 />
                                 <span>Peta 5 Modul Belajar</span>
                             </h3>
-                            <p class="text-xs text-text-secondary">
+                            <p class="text-xs font-medium text-text-secondary">
                                 Pantau modul yang sudah selesai dan yang siap
                                 dibuka berikutnya.
                             </p>
                         </div>
 
-                        <Link
-                            :href="belajarIndex.url()"
-                            class="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
-                        >
-                            <span>Buka</span>
-                            <ArrowRight class="size-3.5" aria-hidden="true" />
-                        </Link>
-                    </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span
+                                v-for="mod in journeyStatus.modules"
+                                :key="mod.number"
+                                :class="[
+                                    'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-bold',
+                                    mod.status === 'selesai'
+                                        ? 'border-status-done-border bg-status-done-bg text-status-done-text'
+                                        : mod.status === 'berjalan'
+                                          ? 'border-status-active-border bg-status-active-bg text-status-active-text'
+                                          : 'border-status-locked-border bg-card text-status-locked-text',
+                                ]"
+                            >
+                                <span>Modul {{ mod.number }}</span>
+                                <CheckCircle2
+                                    v-if="mod.status === 'selesai'"
+                                    class="size-3.5"
+                                    aria-hidden="true"
+                                />
+                                <Lock
+                                    v-else-if="mod.status === 'terkunci'"
+                                    class="size-3"
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        <span
-                            v-for="mod in journeyStatus.modules"
-                            :key="mod.number"
-                            :class="[
-                                'inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-bold',
-                                mod.status === 'selesai'
-                                    ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                                    : mod.status === 'berjalan'
-                                      ? 'border-status-active-border bg-status-active-bg text-status-active-text'
-                                      : 'border-status-locked-border bg-card text-status-locked-text',
-                            ]"
-                        >
-                            <span>Modul {{ mod.number }}</span>
-                            <CheckCircle2
-                                v-if="mod.status === 'selesai'"
-                                class="size-3.5"
-                                aria-hidden="true"
-                            />
-                            <Lock
-                                v-else-if="mod.status === 'terkunci'"
-                                class="size-3"
-                                aria-hidden="true"
-                            />
-                        </span>
+                        <div>
+                            <Link
+                                :href="belajarIndex.url()"
+                                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                            >
+                                <span>Buka Peta Modul</span>
+                                <ArrowRight
+                                    class="size-3.5"
+                                    aria-hidden="true"
+                                />
+                            </Link>
+                        </div>
                     </div>
                 </article>
             </div>
