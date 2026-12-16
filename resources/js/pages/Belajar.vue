@@ -5,6 +5,7 @@ import {
     ArrowRight,
     BookOpen,
     CheckCircle2,
+    Clock,
     Lock,
 } from '@lucide/vue';
 import { ref } from 'vue';
@@ -110,7 +111,7 @@ const toggleLockedModule = (moduleNumber: number) => {
                             <span v-else>{{ mod.number }}</span>
                         </div>
 
-                        <div class="min-w-0 space-y-1">
+                        <div class="min-w-0 space-y-1.5">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span
                                     :class="[
@@ -130,17 +131,49 @@ const toggleLockedModule = (moduleNumber: number) => {
                                               : 'Terkunci'
                                     }}
                                 </span>
+
                                 <span
-                                    v-if="mod.bestQuizScore !== null"
-                                    class="text-xs font-medium text-text-secondary"
+                                    class="inline-flex items-center gap-1 text-xs text-text-muted"
+                                    :data-test="`module-duration-${mod.number}`"
                                 >
-                                    Skor kuis terbaik: {{ mod.bestQuizScore }}
+                                    <Clock
+                                        class="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span
+                                        >{{ mod.durasiBacaMenit }} menit
+                                        baca</span
+                                    >
                                 </span>
                             </div>
 
                             <h2 class="text-base font-semibold text-foreground">
                                 Modul {{ mod.number }}: {{ mod.title }}
                             </h2>
+
+                            <div
+                                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary"
+                            >
+                                <span
+                                    v-if="
+                                        mod.status === 'berjalan' &&
+                                        mod.jumlahKartu > 0
+                                    "
+                                    :data-test="`module-position-${mod.number}`"
+                                >
+                                    Kartu {{ mod.posisi }} dari
+                                    {{ mod.jumlahKartu }}
+                                </span>
+
+                                <span
+                                    v-if="mod.skorTerbaik !== null"
+                                    class="font-medium text-status-done-text"
+                                    :data-test="`module-best-score-${mod.number}`"
+                                >
+                                    Skor terbaikmu: {{ mod.skorTerbaik }} dari
+                                    {{ mod.jumlahSoal }}
+                                </span>
+                            </div>
                         </div>
                     </div>
 

@@ -5,6 +5,7 @@ use App\Models\AssessmentAnswer;
 use App\Models\AssessmentItem;
 use App\Models\Consent;
 use App\Models\GameProgress;
+use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
@@ -44,9 +45,18 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'modul:3'])
             ->assertSuccessful();
         $journey = $service->forUser($user->fresh());
+        $mod2Progress = ModuleProgress::where('user_id', $user->id)->where('module_number', 2)->firstOrFail();
+        $mod2Attempt = QuizAttempt::where('user_id', $user->id)->where('module_number', 2)->firstOrFail();
+        $mod2Questions = Module::where('module_number', 2)->firstOrFail()->quizQuestions;
+
         expect($journey->progressPercent)->toBe(40)
             ->and(ModuleProgress::where('user_id', $user->id)->count())->toBe(3)
-            ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(3);
+            ->and($mod2Progress->last_card)->toBe(3)
+            ->and($mod2Progress->furthest_card)->toBe(3)
+            ->and($mod2Progress->completed_at)->not->toBeNull()
+            ->and(QuizAttempt::where('user_id', $user->id)->count())->toBe(3)
+            ->and($mod2Attempt->total_questions)->toBe($mod2Questions->count())
+            ->and($mod2Attempt->score)->toBe($mod2Questions->count());
 
         $this->artisan('sehati:progres', ['username' => 'Nadia048', 'langkah' => 'tts'])
             ->assertSuccessful();

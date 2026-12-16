@@ -17,6 +17,7 @@ class QuizAttemptFactory extends Factory
             'user_id' => User::factory(),
             'module_number' => 1,
             'score' => 2,
+            'total_questions' => 3,
             'answers' => [1 => 0, 2 => 1, 3 => 0],
             'attempted_at' => now(),
         ];

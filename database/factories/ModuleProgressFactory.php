@@ -17,6 +17,7 @@ class ModuleProgressFactory extends Factory
             'user_id' => User::factory(),
             'module_number' => 1,
             'last_card' => 1,
+            'furthest_card' => 1,
             'status' => 'in_progress',
             'completed_at' => null,
         ];

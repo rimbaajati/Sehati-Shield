@@ -6,7 +6,17 @@ use Database\Factories\QuizAttemptFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $module_number
+ * @property int $score
+ * @property int $total_questions
+ * @property array<int|string, int> $answers
+ * @property Carbon $attempted_at
+ */
 class QuizAttempt extends Model
 {
     /** @use HasFactory<QuizAttemptFactory> */
@@ -19,6 +29,7 @@ class QuizAttempt extends Model
         'user_id',
         'module_number',
         'score',
+        'total_questions',
         'answers',
         'attempted_at',
     ];
@@ -32,6 +43,7 @@ class QuizAttempt extends Model
             'user_id' => 'integer',
             'module_number' => 'integer',
             'score' => 'integer',
+            'total_questions' => 'integer',
             'answers' => 'array',
             'attempted_at' => 'datetime',
         ];

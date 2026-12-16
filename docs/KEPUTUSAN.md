@@ -66,3 +66,13 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - **Simpan otomatis tanpa penyimpanan browser:** Komposabel `useAssessmentAutosave` mengirim jawaban per butir memakai klien HTTP resmi Inertia v3 (`http.getClient().request`) dengan antrean dan backoff retry **hanya di memori** (tidak menggunakan `localStorage` atau `sessionStorage` demi keamanan data kesehatan pada perangkat bersama).
 - **Layar penutup netral (`/pretest/selesai`, `/posttest/selesai`):** Tidak memakai middleware `journey` yang mengalihkan `submitted` ke `/hasil`, tetapi memeriksa autentikasi, persetujuan, peran peserta, dan status `submitted` asesmen terkait.
 - **Paket `laravel/passkeys`:** Tidak tercantum di `composer.json` proyek; hanya ada sebagai dependensi internal `laravel/fortify` di `composer.lock` dan seluruh fitur/rute/migrasi passkey tetap dinonaktifkan.
+
+## 10. Modul Belajar: Kartu Materi & Kuis (Prompt 4)
+- **Indeks posisi kartu 1-based:** `module_progress.last_card` dan `module_progress.furthest_card` memakai indeks berbasis 1 (`1` hingga `jumlahKartu`). Nilai `furthest_card` tidak pernah turun; untuk modul berjalan, posisi baru maksimal `furthest_card + 1` (tidak dapat melompati kartu), sedangkan modul yang sudah selesai boleh dibaca ulang bebas mulai dari kartu 1.
+- **Durasi baca dihitung di server:** `ModuleService::estimateReadingMinutes()` menghitung total kata (judul, isi, poin kunci) seluruh kartu modul dengan kecepatan 200 kata per menit, dibulatkan ke atas, minimal 1 menit, dan tidak disimpan di basis data.
+- **Pembukaan & penilaian kuis (`ModuleService`):**
+  - Kuis (`GET /belajar/{no}/kuis` & `POST /belajar/{no}/kuis`) terkunci sampai `furthest_card` mencapai kartu terakhir (atau modul sudah selesai).
+  - `GET /belajar/{no}` dan `GET /belajar/{no}/kuis` tidak pernah mengirim `correct_index` maupun `explanation` ke browser.
+  - Jawaban kuis disimpan di state komponen (tanpa `localStorage`/`sessionStorage`) dan dikirim ke server sebagai peta `question_id => option_index` untuk dinilai di server.
+  - Pengiriman kuis pertama yang sah menandai `module_progress.status = 'completed'` dan mengisi `completed_at` secara idempoten dengan `lockForUpdate()`; percobaan ulang hanya menambah baris baru di `quiz_attempts` (menyimpan `score`, `total_questions`, `answers`, `attempted_at`) tanpa mengubah `status` atau `completed_at`. Kuis tidak memiliki nilai kelulusan.
+- **Simpan posisi di memori:** Komposabel `useModulePositionAutosave` mengirim `PUT /belajar/{no}/posisi` via `http.getClient()` dengan antrean backoff retry di memori (tanpa penyimpanan browser) dan menahan tombol **Mulai Kuis** pada kartu terakhir sampai posisi tersimpan di server.

@@ -6,10 +6,12 @@ use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentItem;
 use App\Models\GameProgress;
+use App\Models\Module;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Services\JourneyService;
+use App\Services\ModuleService;
 use App\Services\SelfEfficacyScorer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -23,8 +25,11 @@ class SetLocalProgressCommand extends Command
 
     protected $description = 'Mengatur data progres uji seorang peserta ke titik perjalanan tertentu (khusus lingkungan local)';
 
-    public function handle(JourneyService $journeyService, SelfEfficacyScorer $scorer): int
-    {
+    public function handle(
+        JourneyService $journeyService,
+        SelfEfficacyScorer $scorer,
+        ModuleService $moduleService,
+    ): int {
         if (! app()->environment('local')) {
             $this->error('Perintah sehati:progres hanya boleh dijalankan pada lingkungan local (APP_ENV=local).');
 
@@ -59,7 +64,7 @@ class SetLocalProgressCommand extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer): void {
+        DB::transaction(function () use ($user, $stepArg, $targetModule, $scorer, $moduleService): void {
             $this->clearUserProgress($user);
 
             if ($stepArg === 'baru') {
@@ -74,21 +79,7 @@ class SetLocalProgressCommand extends Command
 
             $modulesToComplete = $targetModule ?? JourneyService::TOTAL_MODULES;
             for ($moduleNumber = 1; $moduleNumber <= $modulesToComplete; $moduleNumber++) {
-                ModuleProgress::create([
-                    'user_id' => $user->id,
-                    'module_number' => $moduleNumber,
-                    'last_card' => 3,
-                    'status' => 'completed',
-                    'completed_at' => now(),
-                ]);
-
-                QuizAttempt::create([
-                    'user_id' => $user->id,
-                    'module_number' => $moduleNumber,
-                    'score' => 3,
-                    'answers' => [1 => 0, 2 => 0, 3 => 0],
-                    'attempted_at' => now(),
-                ]);
+                $this->seedCompletedModule($user, $moduleNumber, $moduleService);
             }
 
             if ($targetModule !== null) {
@@ -123,6 +114,48 @@ class SetLocalProgressCommand extends Command
         $user->moduleProgress()->delete();
         $user->quizAttempts()->delete();
         $user->gameProgress()->delete();
+    }
+
+    private function seedCompletedModule(User $user, int $moduleNumber, ModuleService $moduleService): void
+    {
+        $module = Module::query()
+            ->where('module_number', $moduleNumber)
+            ->with(['cards:id,module_id', 'quizQuestions'])
+            ->first();
+
+        if ($module !== null && $module->cards->isNotEmpty() && $module->quizQuestions->isNotEmpty()) {
+            $totalCards = $module->cards->count();
+            for ($cardNumber = 1; $cardNumber <= $totalCards; $cardNumber++) {
+                $moduleService->savePosition($user, $moduleNumber, $cardNumber);
+            }
+
+            $answers = [];
+            foreach ($module->quizQuestions as $question) {
+                $answers[$question->id] = (int) $question->correct_index;
+            }
+
+            $moduleService->submitQuiz($user, $moduleNumber, $answers);
+
+            return;
+        }
+
+        ModuleProgress::create([
+            'user_id' => $user->id,
+            'module_number' => $moduleNumber,
+            'last_card' => 3,
+            'furthest_card' => 3,
+            'status' => 'completed',
+            'completed_at' => now(),
+        ]);
+
+        QuizAttempt::create([
+            'user_id' => $user->id,
+            'module_number' => $moduleNumber,
+            'score' => 3,
+            'total_questions' => 3,
+            'answers' => [1 => 0, 2 => 0, 3 => 0],
+            'attempted_at' => now(),
+        ]);
     }
 
     private function seedSubmittedAssessment(User $user, string $type, SelfEfficacyScorer $scorer): void

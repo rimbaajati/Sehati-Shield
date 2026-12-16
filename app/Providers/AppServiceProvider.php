@@ -46,12 +46,14 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for('assessment-autosave', function (Request $request): Limit {
-            $key = $request->user()?->id !== null
-                ? 'user:'.$request->user()->id
-                : 'ip:'.$request->ip();
+        $byUserOrIp = fn (Request $request): string => $request->user()?->id !== null
+            ? 'user:'.$request->user()->id
+            : 'ip:'.$request->ip();
 
-            return Limit::perMinute(120)->by($key);
-        });
+        RateLimiter::for('assessment-autosave', fn (Request $request): Limit => Limit::perMinute(120)->by($byUserOrIp($request)));
+
+        RateLimiter::for('module-position', fn (Request $request): Limit => Limit::perMinute(120)->by($byUserOrIp($request)));
+
+        RateLimiter::for('module-quiz-submit', fn (Request $request): Limit => Limit::perMinute(20)->by($byUserOrIp($request)));
     }
 }

@@ -18,6 +18,12 @@ export type ModuleJourneyItem = {
     bestQuizScore: number | null;
     lockedReason: string | null;
     href: string;
+    durasiBacaMenit: number;
+    posisi: number;
+    jumlahKartu: number;
+    jumlahSoal: number;
+    skorTerbaik: number | null;
+    skorPercobaanPertama: number | null;
 };
 
 export type JourneyStatus = {

@@ -6,7 +6,17 @@ use Database\Factories\ModuleProgressFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int $module_number
+ * @property int $last_card
+ * @property int $furthest_card
+ * @property string $status
+ * @property Carbon|null $completed_at
+ */
 class ModuleProgress extends Model
 {
     /** @use HasFactory<ModuleProgressFactory> */
@@ -21,6 +31,7 @@ class ModuleProgress extends Model
         'user_id',
         'module_number',
         'last_card',
+        'furthest_card',
         'status',
         'completed_at',
     ];
@@ -34,6 +45,7 @@ class ModuleProgress extends Model
             'user_id' => 'integer',
             'module_number' => 'integer',
             'last_card' => 'integer',
+            'furthest_card' => 'integer',
             'completed_at' => 'datetime',
         ];
     }

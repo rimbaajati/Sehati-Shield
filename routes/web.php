@@ -51,9 +51,17 @@ Route::middleware(['auth', 'consent'])->group(function () {
         ->name('pretest.completed');
 
     Route::get('/belajar', [BelajarController::class, 'index'])->name('belajar.index');
-    Route::get('/belajar/{no}', [BelajarController::class, 'show'])
-        ->middleware('journey:modul')
-        ->name('belajar.show');
+    Route::middleware('journey:modul')->group(function () {
+        Route::get('/belajar/{no}', [BelajarController::class, 'show'])->name('belajar.show');
+        Route::put('/belajar/{no}/posisi', [BelajarController::class, 'savePosition'])
+            ->middleware('throttle:module-position')
+            ->name('belajar.position');
+        Route::get('/belajar/{no}/kuis', [BelajarController::class, 'quiz'])->name('belajar.quiz');
+        Route::post('/belajar/{no}/kuis', [BelajarController::class, 'submitQuiz'])
+            ->middleware('throttle:module-quiz-submit')
+            ->name('belajar.quiz.submit');
+        Route::get('/belajar/{no}/kuis/hasil', [BelajarController::class, 'quizResult'])->name('belajar.quiz.result');
+    });
 
     Route::get('/tts', [TtsController::class, 'show'])->name('tts.show');
 

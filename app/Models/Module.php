@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $module_number
+ * @property string $title
+ * @property string|null $description
+ * @property int $estimated_minutes
+ */
 class Module extends Model
 {
     /** @use HasFactory<ModuleFactory> */

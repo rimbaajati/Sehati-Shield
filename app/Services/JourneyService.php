@@ -20,6 +20,10 @@ class JourneyService
 
     public const TOTAL_MODULES = 5;
 
+    public function __construct(
+        private readonly ModuleService $moduleService,
+    ) {}
+
     /**
      * Menurunkan status lengkap perjalanan belajar seorang peserta langsung dari data di basis data.
      *
@@ -48,19 +52,20 @@ class JourneyService
         $crosswordCompleted = (bool) $user->gameProgress
             ->firstWhere('game_type', 'crossword')?->is_completed;
 
-        $moduleTitles = Module::query()
+        $moduleRecords = Module::query()
+            ->with(['cards', 'quizQuestions:id,module_id'])
             ->orderBy('module_number')
-            ->pluck('title', 'module_number');
+            ->get()
+            ->keyBy('module_number');
 
         $progressByModule = $user->moduleProgress->keyBy('module_number');
-        $bestScoreByModule = $user->quizAttempts
-            ->groupBy('module_number')
-            ->map(fn ($attempts) => $attempts->max('score'));
+        $attemptsByModule = $user->quizAttempts->groupBy('module_number');
 
         $modules = [];
         $completedModulesCount = 0;
 
         for ($number = 1; $number <= self::TOTAL_MODULES; $number++) {
+            $moduleRecord = $moduleRecords->get($number);
             $progress = $progressByModule->get($number);
             $isCompleted = $progress?->status === 'completed';
 
@@ -86,15 +91,37 @@ class JourneyService
                 $lockedReason = "Selesaikan Modul {$previousNumber} dulu untuk membuka modul ini.";
             }
 
-            $bestScore = $bestScoreByModule->get($number);
+            $moduleAttempts = $attemptsByModule->get($number);
+            $bestScore = $moduleAttempts !== null && $moduleAttempts->isNotEmpty()
+                ? (int) $moduleAttempts->max('score')
+                : null;
+            $firstScore = $moduleAttempts !== null && $moduleAttempts->isNotEmpty()
+                ? (int) $moduleAttempts->sortBy(fn ($a) => [$a->attempted_at->timestamp, $a->id])->first()->score
+                : null;
+
+            $cards = $moduleRecord->cards ?? collect();
+            $cardsCount = $cards->count();
+            $questionCount = $moduleRecord !== null ? $moduleRecord->quizQuestions->count() : 0;
+            $readingMinutes = $moduleRecord !== null
+                ? $this->moduleService->estimateReadingMinutes($cards)
+                : 1;
+            $position = $cardsCount > 0
+                ? max(1, min($cardsCount, (int) ($progress->last_card ?? 1)))
+                : 1;
 
             $modules[] = new ModuleJourneyItem(
                 number: $number,
-                title: (string) ($moduleTitles->get($number) ?? "Modul {$number}"),
+                title: (string) ($moduleRecord->title ?? "Modul {$number}"),
                 status: $moduleStatus,
-                bestQuizScore: $bestScore !== null ? (int) $bestScore : null,
+                bestQuizScore: $bestScore,
                 lockedReason: $lockedReason,
                 href: "/belajar/{$number}",
+                durasiBacaMenit: $readingMinutes,
+                posisi: $position,
+                jumlahKartu: $cardsCount,
+                jumlahSoal: $questionCount,
+                skorTerbaik: $bestScore,
+                skorPercobaanPertama: $firstScore,
             );
         }
 
@@ -376,6 +403,15 @@ class JourneyService
             /** @var array<int, list<string>> $loadedRelations */
             $loadedRelations = $currentRequest->attributes->get('_sehati_journey_relations', []);
             $userLoaded = $loadedRelations[$user->id] ?? [];
+
+            if (
+                $currentRequest->attributes->get('_sehati_consents_loaded_'.$user->id) === true
+                && $user->relationLoaded('consents')
+                && ! in_array('consents', $userLoaded, true)
+            ) {
+                $userLoaded[] = 'consents';
+            }
+
             $missing = array_values(array_diff($relations, $userLoaded));
 
             if ($missing !== []) {

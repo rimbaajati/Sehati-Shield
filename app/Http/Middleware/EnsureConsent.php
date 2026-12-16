@@ -22,6 +22,7 @@ class EnsureConsent
         }
 
         $user->loadMissing('consents');
+        $request->attributes->set('_sehati_consents_loaded_'.$user->id, true);
 
         if ($user->hasRecordedConsent()) {
             return $next($request);

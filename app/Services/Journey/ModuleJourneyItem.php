@@ -11,6 +11,12 @@ readonly class ModuleJourneyItem
         public ?int $bestQuizScore,
         public ?string $lockedReason,
         public string $href,
+        public int $durasiBacaMenit = 1,
+        public int $posisi = 1,
+        public int $jumlahKartu = 0,
+        public int $jumlahSoal = 0,
+        public ?int $skorTerbaik = null,
+        public ?int $skorPercobaanPertama = null,
     ) {}
 
     /**
@@ -20,7 +26,13 @@ readonly class ModuleJourneyItem
      *     status: string,
      *     bestQuizScore: int|null,
      *     lockedReason: string|null,
-     *     href: string
+     *     href: string,
+     *     durasiBacaMenit: int,
+     *     posisi: int,
+     *     jumlahKartu: int,
+     *     jumlahSoal: int,
+     *     skorTerbaik: int|null,
+     *     skorPercobaanPertama: int|null
      * }
      */
     public function toArray(): array
@@ -32,6 +44,12 @@ readonly class ModuleJourneyItem
             'bestQuizScore' => $this->bestQuizScore,
             'lockedReason' => $this->lockedReason,
             'href' => $this->href,
+            'durasiBacaMenit' => $this->durasiBacaMenit,
+            'posisi' => $this->posisi,
+            'jumlahKartu' => $this->jumlahKartu,
+            'jumlahSoal' => $this->jumlahSoal,
+            'skorTerbaik' => $this->skorTerbaik,
+            'skorPercobaanPertama' => $this->skorPercobaanPertama,
         ];
     }
 }

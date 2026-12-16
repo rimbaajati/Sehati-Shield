@@ -7,6 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $module_id
+ * @property int $card_number
+ * @property string $title
+ * @property string $body
+ * @property list<string>|null $key_points
+ */
 class ModuleCard extends Model
 {
     /** @use HasFactory<ModuleCardFactory> */
