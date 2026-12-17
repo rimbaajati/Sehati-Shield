@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AssessmentItem;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -127,7 +128,10 @@ class AssessmentService
                         'type' => $type,
                     ],
                     [
-                        'instrument_version' => (string) config('sehati.instrument_version', 'placeholder-0'),
+                        'instrument_version' => Setting::str(
+                            Setting::KEY_INSTRUMENT_VERSION,
+                            (string) config('sehati.instrument_version', 'lismidiati-2022-v1'),
+                        ),
                         'status' => 'draft',
                     ],
                 );

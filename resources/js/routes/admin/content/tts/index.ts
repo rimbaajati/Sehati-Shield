@@ -1,7 +1,9 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import words from './words'
+import facts from './facts'
 /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +18,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +27,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +56,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +65,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::index
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,6 +81,8 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 const tts = {
     index: Object.assign(index, index),
+words: Object.assign(words, words),
+facts: Object.assign(facts, facts),
 }
 
 export default tts

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\ConsentController as AdminConsentController;
 use App\Http\Controllers\Admin\ContentController as AdminContentController;
+use App\Http\Controllers\Admin\ContentCrudController as AdminContentCrudController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
 use App\Http\Controllers\Admin\ParticipantController as AdminParticipantController;
@@ -202,9 +203,32 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::prefix('konten')->name('content.')->group(function () {
         Route::get('/modul', [AdminContentController::class, 'modules'])->name('modules.index');
+        Route::post('/modul', [AdminContentCrudController::class, 'storeModule'])->name('modules.store');
         Route::get('/modul/{module}', [AdminContentController::class, 'module'])->name('modules.show');
+        Route::patch('/modul/{module}', [AdminContentCrudController::class, 'updateModule'])->name('modules.update');
+        Route::delete('/modul/{module}', [AdminContentCrudController::class, 'destroyModule'])->name('modules.destroy');
+
+        Route::post('/modul/{module}/kartu', [AdminContentCrudController::class, 'storeCard'])->name('cards.store');
+        Route::patch('/kartu/{card}', [AdminContentCrudController::class, 'updateCard'])->name('cards.update');
+        Route::delete('/kartu/{card}', [AdminContentCrudController::class, 'destroyCard'])->name('cards.destroy');
+
         Route::get('/kuis', [AdminContentController::class, 'quiz'])->name('quiz.index');
+        Route::post('/modul/{module}/kuis', [AdminContentCrudController::class, 'storeQuizQuestion'])->name('quiz.store');
+        Route::patch('/kuis/{question}', [AdminContentCrudController::class, 'updateQuizQuestion'])->name('quiz.update');
+        Route::delete('/kuis/{question}', [AdminContentCrudController::class, 'destroyQuizQuestion'])->name('quiz.destroy');
+
         Route::get('/instrumen', [AdminContentController::class, 'instruments'])->name('instruments.index');
+        Route::post('/instrumen', [AdminContentCrudController::class, 'storeAssessmentItem'])->name('instruments.store');
+        Route::patch('/instrumen/versi', [AdminContentCrudController::class, 'updateInstrumentVersion'])->name('instruments.version');
+        Route::patch('/instrumen/{item}', [AdminContentCrudController::class, 'updateAssessmentItem'])->whereNumber('item')->name('instruments.update');
+        Route::delete('/instrumen/{item}', [AdminContentCrudController::class, 'destroyAssessmentItem'])->whereNumber('item')->name('instruments.destroy');
+
         Route::get('/tts', [AdminContentController::class, 'tts'])->name('tts.index');
+        Route::post('/tts/kata', [AdminContentCrudController::class, 'storeCrosswordWord'])->name('tts.words.store');
+        Route::patch('/tts/kata/{word}', [AdminContentCrudController::class, 'updateCrosswordWord'])->name('tts.words.update');
+        Route::delete('/tts/kata/{word}', [AdminContentCrudController::class, 'destroyCrosswordWord'])->name('tts.words.destroy');
+        Route::post('/tts/fakta', [AdminContentCrudController::class, 'storeCrosswordFact'])->name('tts.facts.store');
+        Route::patch('/tts/fakta/{fact}', [AdminContentCrudController::class, 'updateCrosswordFact'])->name('tts.facts.update');
+        Route::delete('/tts/fakta/{fact}', [AdminContentCrudController::class, 'destroyCrosswordFact'])->name('tts.facts.destroy');
     });
 });

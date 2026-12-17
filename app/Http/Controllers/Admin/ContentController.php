@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Assessment;
 use App\Models\AssessmentItem;
 use App\Models\CrosswordFact;
 use App\Models\CrosswordWord;
 use App\Models\Module;
+use App\Models\Setting;
 use App\Services\CrosswordLayout;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -29,6 +31,7 @@ class ContentController extends Controller
                 'module_number' => $module->module_number,
                 'title' => $module->title,
                 'description' => $module->description,
+                'estimated_minutes' => $module->estimated_minutes,
                 'jumlah_kartu' => $module->cards_count,
                 'jumlah_soal' => $module->quiz_questions_count,
                 'placeholder' => $this->isPlaceholder($module->title).$this->isPlaceholder($module->description) > 0,
@@ -49,6 +52,7 @@ class ContentController extends Controller
                 'module_number' => $module->module_number,
                 'title' => $module->title,
                 'description' => $module->description,
+                'estimated_minutes' => $module->estimated_minutes,
             ],
             'cards' => $module->cards->map(fn ($card) => [
                 'id' => $card->id,
@@ -77,6 +81,7 @@ class ContentController extends Controller
             ->orderBy('module_number')
             ->get()
             ->map(fn (Module $module) => [
+                'id' => $module->id,
                 'module_number' => $module->module_number,
                 'title' => $module->title,
                 'questions' => $module->quizQuestions->map(fn ($question) => [
@@ -113,14 +118,18 @@ class ContentController extends Controller
                     'labels' => $items->first()->scale_labels,
                 ]
                 : AssessmentItem::defaultScale(),
-            'instrumentVersion' => (string) config('sehati.instrument_version'),
+            'instrumentVersion' => Setting::str(
+                Setting::KEY_INSTRUMENT_VERSION,
+                (string) config('sehati.instrument_version', 'lismidiati-2022-v1'),
+            ),
+            'hasResponses' => Assessment::query()->exists(),
             'threshold' => 72.9,
         ]);
     }
 
     public function tts(): Response
     {
-        $words = CrosswordWord::query()->orderBy('number')->get();
+        $words = CrosswordWord::query()->orderBy('module_number')->orderBy('number')->get();
         $facts = CrosswordFact::query()->orderBy('urutan')->get();
 
         $positions = $words->map(fn (CrosswordWord $word): array => [
@@ -134,6 +143,7 @@ class ContentController extends Controller
         return Inertia::render('Admin/Content/Tts/Index', [
             'words' => $words->map(fn (CrosswordWord $word) => [
                 'id' => $word->id,
+                'module_number' => $word->module_number,
                 'number' => $word->number,
                 'direction' => $word->direction,
                 'answer' => $word->answer,

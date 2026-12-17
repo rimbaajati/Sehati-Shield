@@ -8,6 +8,7 @@ import AuditLogController from './AuditLogController'
 import ProfileController from './ProfileController'
 import SettingController from './SettingController'
 import ContentController from './ContentController'
+import ContentCrudController from './ContentCrudController'
 const Admin = {
     DashboardController: Object.assign(DashboardController, DashboardController),
 ParticipantController: Object.assign(ParticipantController, ParticipantController),
@@ -19,6 +20,7 @@ AuditLogController: Object.assign(AuditLogController, AuditLogController),
 ProfileController: Object.assign(ProfileController, ProfileController),
 SettingController: Object.assign(SettingController, SettingController),
 ContentController: Object.assign(ContentController, ContentController),
+ContentCrudController: Object.assign(ContentCrudController, ContentCrudController),
 }
 
 export default Admin

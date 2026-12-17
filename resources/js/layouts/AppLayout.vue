@@ -88,7 +88,7 @@ const handleLogout = () => {
 
         <footer
             :class="[
-                'border-t border-border bg-card/60',
+                'relative z-10 border-t border-border bg-card/85 backdrop-blur-xs',
                 showMainNav ? 'hidden md:block' : '',
             ]"
         >

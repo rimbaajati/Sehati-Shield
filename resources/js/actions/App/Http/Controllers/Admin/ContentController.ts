@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
 export const modules = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ modules.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
 modules.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ modules.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
 modules.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ modules.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
 modules.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ modules.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
     const modulesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ modules.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
         modulesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ modules.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::modules
- * @see app/Http/Controllers/Admin/ContentController.php:21
+ * @see app/Http/Controllers/Admin/ContentController.php:23
  * @route '/admin/konten/modul'
  */
         modulesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ modules.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     modules.form = modulesForm
 /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
 export const module = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ module.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
 module.url = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ module.url = (args: { module: number | { id: number } } | [module: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
 module.get = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ module.get = (args: { module: number | { id: number } } | [module: number | { id
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
 module.head = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ module.head = (args: { module: number | { id: number } } | [module: number | { i
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
     const moduleForm = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ module.head = (args: { module: number | { id: number } } | [module: number | { i
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
         moduleForm.get = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ module.head = (args: { module: number | { id: number } } | [module: number | { i
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::module
- * @see app/Http/Controllers/Admin/ContentController.php:42
+ * @see app/Http/Controllers/Admin/ContentController.php:45
  * @route '/admin/konten/modul/{module}'
  */
         moduleForm.head = (args: { module: number | { id: number } } | [module: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ module.head = (args: { module: number | { id: number } } | [module: number | { i
     module.form = moduleForm
 /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
 export const quiz = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -196,7 +196,7 @@ quiz.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
 quiz.url = (options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ quiz.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
 quiz.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -214,7 +214,7 @@ quiz.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
 quiz.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -224,7 +224,7 @@ quiz.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
     const quizForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -234,7 +234,7 @@ quiz.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
         quizForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -243,7 +243,7 @@ quiz.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::quiz
- * @see app/Http/Controllers/Admin/ContentController.php:73
+ * @see app/Http/Controllers/Admin/ContentController.php:77
  * @route '/admin/konten/kuis'
  */
         quizForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -259,7 +259,7 @@ quiz.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     quiz.form = quizForm
 /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
 export const instruments = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -274,7 +274,7 @@ instruments.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
 instruments.url = (options?: RouteQueryOptions) => {
@@ -283,7 +283,7 @@ instruments.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
 instruments.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -292,7 +292,7 @@ instruments.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
 instruments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -302,7 +302,7 @@ instruments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
     const instrumentsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -312,7 +312,7 @@ instruments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
         instrumentsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -321,7 +321,7 @@ instruments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::instruments
- * @see app/Http/Controllers/Admin/ContentController.php:95
+ * @see app/Http/Controllers/Admin/ContentController.php:100
  * @route '/admin/konten/instrumen'
  */
         instrumentsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -337,7 +337,7 @@ instruments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     instruments.form = instrumentsForm
 /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 export const tts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -352,7 +352,7 @@ tts.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 tts.url = (options?: RouteQueryOptions) => {
@@ -361,7 +361,7 @@ tts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 tts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -370,7 +370,7 @@ tts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
 tts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -380,7 +380,7 @@ tts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
     const ttsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -390,7 +390,7 @@ tts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
         ttsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -399,7 +399,7 @@ tts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ContentController::tts
- * @see app/Http/Controllers/Admin/ContentController.php:121
+ * @see app/Http/Controllers/Admin/ContentController.php:130
  * @route '/admin/konten/tts'
  */
         ttsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

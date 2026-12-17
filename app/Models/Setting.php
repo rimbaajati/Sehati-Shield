@@ -28,6 +28,8 @@ class Setting extends Model
 
     public const KEY_POSTTEST_OPEN_AT = 'posttest_open_at';
 
+    public const KEY_INSTRUMENT_VERSION = 'instrument_version';
+
     protected $primaryKey = 'key';
 
     public $incrementing = false;
@@ -47,6 +49,7 @@ class Setting extends Model
             self::KEY_TTS_PASSING_PERCENT => ['value' => '80', 'type' => 'int'],
             self::KEY_POSTTEST_MIN_DAYS => ['value' => '0', 'type' => 'int'],
             self::KEY_POSTTEST_OPEN_AT => ['value' => '', 'type' => 'string'],
+            self::KEY_INSTRUMENT_VERSION => ['value' => (string) config('sehati.instrument_version', 'lismidiati-2022-v1'), 'type' => 'string'],
         ];
     }
 

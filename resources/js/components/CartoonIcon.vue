@@ -11,7 +11,10 @@ export type CartoonIconName =
     | 'sparkles'
     | 'user'
     | 'shield'
-    | 'compass';
+    | 'compass'
+    | 'pencil'
+    | 'trash'
+    | 'close';
 
 withDefaults(
     defineProps<{
@@ -384,6 +387,85 @@ withDefaults(
                 stroke-width="2.6"
                 stroke-linecap="round"
                 stroke-linejoin="round"
+            />
+        </template>
+
+        <!-- Pensil / Edit -->
+        <template v-else-if="name === 'pencil'">
+            <path
+                d="M21.8 5.2L26.8 10.2C27.5 10.9 27.5 12 26.8 12.7L12.6 26.9L6 27.5L6.6 20.9L20.8 6.7C21.1 6.4 21.5 4.9 21.8 5.2Z"
+                fill="var(--color-icon-gold)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M18.6 8.4L23.6 13.4"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+            <path
+                d="M21.8 5.2L26.8 10.2L24.5 12.5L19.5 7.5L21.8 5.2Z"
+                fill="var(--color-icon-pink)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M6.6 20.9L12.6 26.9L6 27.5L6.6 20.9Z"
+                fill="var(--color-icon-cream)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2"
+                stroke-linejoin="round"
+            />
+        </template>
+
+        <!-- Tong Sampah / Hapus -->
+        <template v-else-if="name === 'trash'">
+            <path
+                d="M12.5 5.5H19.5L20.5 8H11.5L12.5 5.5Z"
+                fill="var(--color-icon-cream)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.1"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M6.5 8.5H25.5"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+            />
+            <path
+                d="M8.5 9H23.5L22 26C21.9 26.9 21.2 27.5 20.3 27.5H11.7C10.8 27.5 10.1 26.9 10 26L8.5 9Z"
+                fill="var(--color-icon-pink)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M13 13.5V23M16 13.5V23M19 13.5V23"
+                stroke="var(--color-icon-cream)"
+                stroke-width="2"
+                stroke-linecap="round"
+            />
+        </template>
+
+        <!-- Silang / Batal -->
+        <template v-else-if="name === 'close'">
+            <circle
+                cx="16"
+                cy="16"
+                r="11.5"
+                fill="var(--color-icon-cream)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+            />
+            <path
+                d="M12 12L20 20M20 12L12 20"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.6"
+                stroke-linecap="round"
             />
         </template>
 
