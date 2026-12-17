@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import { Input } from '@/components/ui/input';
 import type { AdminPage } from '@/types/admin';
@@ -79,13 +80,11 @@ const formatContext = (context: Record<string, unknown> | null): string =>
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Pengaturan</h1>
-            <p class="text-sm text-muted-foreground">
-                Pengaturan pembelajaran dan jejak audit panel admin ada di satu
-                tempat.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Pengaturan"
+            icon="shield"
+            description="Pengaturan pembelajaran dan jejak audit panel admin ada di satu tempat."
+        />
 
         <div
             class="flex flex-wrap gap-2"

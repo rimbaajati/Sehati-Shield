@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { Form, Link, usePage } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import InputError from '@/components/InputError.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import { Button } from '@/components/ui/button';
@@ -43,16 +44,12 @@ const flashStatus = (page.props.flash as { status?: string | null } | undefined)
 </script>
 
 <template>
-    <Head title="Profil Admin" />
-
     <div class="space-y-5">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Profil Admin</h1>
-            <p class="text-sm text-muted-foreground">
-                Kelola nama tampilan akun admin. Username dan peran tidak dapat
-                diubah dari panel.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Profil Admin"
+            icon="user"
+            description="Kelola nama tampilan akun admin. Username dan peran tidak dapat diubah dari panel."
+        />
 
         <div
             v-if="flashStatus"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import ContentTabsNav from '@/components/admin/ContentTabsNav.vue';
 import CrudActionButtons from '@/components/admin/CrudActionButtons.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -162,25 +163,22 @@ const submitDeleteFact = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <header class="flex flex-wrap items-start justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-bold text-foreground">
-                    Konten — Teka-Teki Silang
-                </h1>
-                <p class="text-sm text-muted-foreground">
-                    Setiap perubahan kata otomatis divalidasi oleh
-                    <span class="font-mono">CrosswordLayout</span> agar
-                    persilangan huruf tetap cocok.
-                </p>
-            </div>
-            <button
-                type="button"
-                class="sehati-btn-primary rounded-xl px-4 text-xs"
-                @click="showCreateWord = !showCreateWord"
-            >
-                {{ showCreateWord ? 'Tutup Form' : '+ Tambah Kata TTS' }}
-            </button>
-        </header>
+        <AdminPageHeader title="Konten — Teka-Teki Silang" icon="puzzle">
+            <template #description>
+                Setiap perubahan kata otomatis divalidasi oleh
+                <span class="font-mono">CrosswordLayout</span> agar persilangan
+                huruf tetap cocok.
+            </template>
+            <template #actions>
+                <button
+                    type="button"
+                    class="sehati-btn-primary rounded-xl px-4 text-xs"
+                    @click="showCreateWord = !showCreateWord"
+                >
+                    {{ showCreateWord ? 'Tutup Form' : '+ Tambah Kata TTS' }}
+                </button>
+            </template>
+        </AdminPageHeader>
 
         <ContentTabsNav active="tts" />
 

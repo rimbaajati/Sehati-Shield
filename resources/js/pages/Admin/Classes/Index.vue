@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import EmptyState from '@/components/admin/EmptyState.vue';
 import { Input } from '@/components/ui/input';
 
@@ -71,13 +72,11 @@ const destroy = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Kelas</h1>
-            <p class="text-sm text-muted-foreground">
-                Menghapus kelas tidak menghapus akun peserta — kelas peserta
-                menjadi kosong.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Kelas"
+            icon="home"
+            description="Menghapus kelas tidak menghapus akun peserta — kelas peserta menjadi kosong."
+        />
 
         <EmptyState
             v-if="classes.length === 0"

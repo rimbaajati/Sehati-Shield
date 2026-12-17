@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import Pagination from '@/components/admin/Pagination.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -58,13 +59,11 @@ const headers = [
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Peserta</h1>
-            <p class="text-sm text-muted-foreground">
-                Gunakan username untuk membantu reset kata sandi. Kode anonim
-                dipakai di seluruh berkas ekspor.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Peserta"
+            icon="user"
+            description="Gunakan username untuk membantu reset kata sandi. Kode anonim dipakai di seluruh berkas ekspor."
+        />
 
         <form
             class="sehati-card flex flex-wrap items-end gap-3 p-4"

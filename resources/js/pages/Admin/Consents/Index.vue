@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import DataTable from '@/components/admin/DataTable.vue';
 import Pagination from '@/components/admin/Pagination.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -55,13 +56,11 @@ const headers = [
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Persetujuan</h1>
-            <p class="text-sm text-muted-foreground">
-                Bukti persetujuan bersifat tetap. Admin tidak dapat menandai
-                persetujuan atas nama peserta.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Persetujuan"
+            icon="shield"
+            description="Bukti persetujuan bersifat tetap. Admin tidak dapat menandai persetujuan atas nama peserta."
+        />
 
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div class="sehati-card p-4">

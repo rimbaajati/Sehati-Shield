@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 
 defineProps<{
     types: {
@@ -30,16 +31,15 @@ const downloadUrl = (key: string): string => {
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Ekspor Data</h1>
-            <p class="text-sm text-muted-foreground">
+        <AdminPageHeader title="Ekspor Data" icon="award">
+            <template #description>
                 Semua berkas memakai kode peserta anonim (<span
                     class="font-mono"
                     >P-0001</span
                 >). Username, nama panggilan, nama kelas, dan kode kelas tidak
                 pernah disertakan. Setiap unduhan tercatat di Log Aktivitas.
-            </p>
-        </header>
+            </template>
+        </AdminPageHeader>
 
         <form
             class="sehati-card flex flex-wrap items-end gap-3 p-4"

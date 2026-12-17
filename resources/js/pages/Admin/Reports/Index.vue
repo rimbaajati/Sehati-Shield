@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatCard from '@/components/admin/StatCard.vue';
 import type {
     AdminClassReport,
@@ -56,15 +57,11 @@ const formatDecimal = (value: number | null): string =>
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">
-                Rekap &amp; Statistik
-            </h1>
-            <p class="text-sm text-muted-foreground">
-                Seluruh angka agregat. Unduh CSV dari halaman Ekspor untuk
-                analisis lanjutan.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Rekap & Statistik"
+            icon="book"
+            description="Seluruh angka agregat. Unduh CSV dari halaman Ekspor untuk analisis lanjutan."
+        />
 
         <form
             class="sehati-card flex flex-wrap items-end gap-3 p-4"

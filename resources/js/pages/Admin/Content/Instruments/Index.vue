@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import ContentTabsNav from '@/components/admin/ContentTabsNav.vue';
 import CrudActionButtons from '@/components/admin/CrudActionButtons.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -104,25 +105,22 @@ const submitDelete = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <header class="flex flex-wrap items-start justify-between gap-3">
-            <div class="space-y-1">
-                <h1 class="text-xl font-bold text-foreground">
-                    Konten — Kuesioner Self-Efficacy HPV
-                </h1>
-                <p class="text-sm text-muted-foreground">
-                    Butir dipakai bersama oleh pretest dan posttest agar skor
-                    dapat dibandingkan secara konsisten.
-                </p>
-            </div>
-            <button
-                type="button"
-                class="sehati-btn-primary rounded-xl px-4 text-xs"
-                @click="openCreate"
-                data-test="toggle-create-item"
-            >
-                {{ showCreate ? 'Tutup Form' : '+ Tambah Butir' }}
-            </button>
-        </header>
+        <AdminPageHeader
+            title="Konten — Kuesioner Self-Efficacy HPV"
+            icon="book"
+            description="Butir dipakai bersama oleh pretest dan posttest agar skor dapat dibandingkan secara konsisten."
+        >
+            <template #actions>
+                <button
+                    type="button"
+                    class="sehati-btn-primary rounded-xl px-4 text-xs"
+                    @click="openCreate"
+                    data-test="toggle-create-item"
+                >
+                    {{ showCreate ? 'Tutup Form' : '+ Tambah Butir' }}
+                </button>
+            </template>
+        </AdminPageHeader>
 
         <ContentTabsNav active="instrumen" />
 

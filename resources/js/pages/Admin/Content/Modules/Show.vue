@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import CrudActionButtons from '@/components/admin/CrudActionButtons.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
 import { Input } from '@/components/ui/input';
 
 const props = defineProps<{
@@ -203,32 +204,43 @@ const submitDeleteQuestion = (id: number) => {
 </script>
 
 <template>
+    <Head :title="`Modul ${module.module_number} · ${module.title}`" />
+
     <div class="space-y-6">
-        <div class="space-y-2">
+        <div class="space-y-3">
             <Link
                 href="/admin/konten/modul"
-                class="text-xs font-semibold text-primary transition hover:opacity-80"
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-sm font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
             >
                 ← Kembali ke daftar modul
             </Link>
 
-            <div class="sehati-card p-5">
+            <header
+                class="sehati-card p-5 sm:p-6"
+                data-test="admin-page-header"
+            >
                 <div
                     v-if="!editingModule"
                     class="flex flex-wrap items-start justify-between gap-3"
                 >
-                    <div class="space-y-1">
-                        <h1 class="text-xl font-bold text-foreground">
-                            Modul {{ module.module_number }} ·
-                            {{ module.title }}
-                        </h1>
-                        <p class="text-sm text-muted-foreground">
+                    <div class="min-w-0 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <CartoonIcon
+                                name="book"
+                                size-class="size-6 shrink-0"
+                            />
+                            <h1 class="text-xl font-bold text-foreground">
+                                Modul {{ module.module_number }} ·
+                                {{ module.title }}
+                            </h1>
+                        </div>
+                        <p class="text-sm leading-relaxed text-text-secondary">
                             {{ module.description }}
                         </p>
                     </div>
                     <button
                         type="button"
-                        class="min-h-[40px] rounded-xl border border-border px-3 text-xs font-semibold hover:bg-secondary"
+                        class="min-h-[44px] rounded-xl border border-border px-3.5 text-xs font-semibold hover:bg-secondary"
                         @click="editingModule = true"
                     >
                         Edit Info Modul
@@ -289,7 +301,7 @@ const submitDeleteQuestion = (id: number) => {
                         </button>
                     </div>
                 </form>
-            </div>
+            </header>
         </div>
 
         <!-- KARTU MATERI -->

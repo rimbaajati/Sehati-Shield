@@ -2,6 +2,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it, vi } from 'vitest';
 import AdminLayout from '@/layouts/AdminLayout.vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 
 const nav = [
     { key: 'dashboard', label: 'Dasbor', href: '/admin', icon: 'chart' },
@@ -136,5 +137,29 @@ describe('AdminLayout navigation', () => {
                 .find('[data-test="admin-profile-trigger"]')
                 .exists(),
         ).toBe(false);
+    });
+});
+
+describe('AdminPageHeader', () => {
+    it('renders card header with cartoon icon, title, description, and optional actions', () => {
+        const wrapper = mount(AdminPageHeader, {
+            props: {
+                title: 'Peserta',
+                description: 'Daftar peserta terenkripsi kode anonim.',
+                icon: 'user',
+            },
+            slots: {
+                actions: '<button type="button">Aksi</button>',
+            },
+        });
+
+        const header = wrapper.get('[data-test="admin-page-header"]');
+        expect(header.classes()).toContain('sehati-card');
+        expect(header.get('h1').text()).toBe('Peserta');
+        expect(header.find('[data-cartoon-icon="user"]').exists()).toBe(true);
+        expect(header.text()).toContain(
+            'Daftar peserta terenkripsi kode anonim.',
+        );
+        expect(header.find('button').text()).toBe('Aksi');
     });
 });

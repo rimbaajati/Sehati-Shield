@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import ContentTabsNav from '@/components/admin/ContentTabsNav.vue';
 import CrudActionButtons from '@/components/admin/CrudActionButtons.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
@@ -107,15 +108,14 @@ const submitDelete = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <header class="space-y-1">
-            <h1 class="text-xl font-bold text-foreground">Konten — Kuis</h1>
-            <p class="text-sm text-muted-foreground">
+        <AdminPageHeader title="Konten — Kuis" icon="sparkles">
+            <template #description>
                 Tambah, ubah, atau hapus soal kuis tiap modul. Peserta tidak
                 pernah menerima
                 <span class="font-mono">correct_index</span> maupun penjelasan
                 sebelum menjawab.
-            </p>
-        </header>
+            </template>
+        </AdminPageHeader>
 
         <ContentTabsNav active="kuis" />
 

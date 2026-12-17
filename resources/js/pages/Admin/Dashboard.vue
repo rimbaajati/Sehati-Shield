@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatCard from '@/components/admin/StatCard.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
-import CartoonIcon from '@/components/CartoonIcon.vue';
 import type {
     AdminFunnelItem,
     AdminModuleReport,
@@ -41,16 +41,11 @@ const formatDecimal = (value: number | null): string =>
 
 <template>
     <div class="space-y-5">
-        <header class="sehati-card space-y-2 p-5">
-            <div class="flex items-center gap-2.5">
-                <CartoonIcon name="chart" size-class="size-6" />
-                <h1 class="text-xl font-bold text-foreground">Dasbor Admin</h1>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                Ringkasan agregat seluruh peserta. Data pribadi tidak
-                ditampilkan di sini — ekspor memakai kode anonim.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Dasbor Admin"
+            icon="chart"
+            description="Ringkasan agregat seluruh peserta. Data pribadi tidak ditampilkan di sini — ekspor memakai kode anonim."
+        />
 
         <section
             class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"

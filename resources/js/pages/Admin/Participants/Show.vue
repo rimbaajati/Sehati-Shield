@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import { Input } from '@/components/ui/input';
@@ -84,29 +85,38 @@ const formatNumber = (value: number | null): string =>
 </script>
 
 <template>
-    <div class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-                <Link
-                    href="/admin/peserta"
-                    class="text-xs font-semibold text-primary transition hover:opacity-80"
-                >
-                    ← Kembali ke daftar peserta
-                </Link>
-                <h1 class="text-xl font-bold text-foreground">
-                    {{ participant.username }}
-                    <span class="font-mono text-sm text-muted-foreground"
-                        >({{ participant.kode }})</span
-                    >
-                </h1>
-            </div>
-            <StatusBadge
-                :tone="participant.consent ? 'done' : 'warning'"
-                :label="
-                    participant.consent ? 'Consent tercatat' : 'Belum consent'
-                "
-            />
+    <div class="space-y-5">
+        <div>
+            <Link
+                href="/admin/peserta"
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-sm font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+            >
+                ← Kembali ke daftar peserta
+            </Link>
         </div>
+
+        <AdminPageHeader
+            :title="participant.username"
+            :head-title="`Detail Peserta · ${participant.username}`"
+            icon="user"
+            description="Ringkasan perjalanan belajar, skor asesmen, dan pengelolaan akun peserta."
+        >
+            <template #titleSuffix>
+                <span class="font-mono text-sm text-muted-foreground">
+                    ({{ participant.kode }})
+                </span>
+            </template>
+            <template #actions>
+                <StatusBadge
+                    :tone="participant.consent ? 'done' : 'warning'"
+                    :label="
+                        participant.consent
+                            ? 'Consent tercatat'
+                            : 'Belum consent'
+                    "
+                />
+            </template>
+        </AdminPageHeader>
 
         <section
             class="sehati-card grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-5"
