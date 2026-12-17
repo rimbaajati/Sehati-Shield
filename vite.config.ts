@@ -1,9 +1,37 @@
+import { execSync } from 'node:child_process';
 import inertia from '@inertiajs/vite';
 import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+
+/**
+ * Plugin Wayfinder memanggil `php artisan wayfinder:generate`, sedangkan
+ * image build Cloudflare Pages hanya berisi Node (tanpa PHP). Karena itu
+ * plugin dilewati saat PHP tidak tersedia; berkas hasil generate
+ * (resources/js/{actions,routes,wayfinder}) ikut di-commit ke repositori.
+ *
+ * Set SKIP_WAYFINDER=1 untuk memaksa melewati, atau WAYFINDER_FORCE=1 untuk
+ * memaksa menjalankan walau deteksi gagal.
+ */
+const phpAvailable = ((): boolean => {
+    if (process.env.SKIP_WAYFINDER === '1') {
+        return false;
+    }
+
+    if (process.env.WAYFINDER_FORCE === '1') {
+        return true;
+    }
+
+    try {
+        execSync('php -v', { stdio: 'ignore' });
+
+        return true;
+    } catch {
+        return false;
+    }
+})();
 
 export default defineConfig({
     plugins: lazyPlugins(() => [
@@ -21,9 +49,13 @@ export default defineConfig({
                 },
             },
         }),
-        wayfinder({
-            formVariants: true,
-        }),
+        ...(phpAvailable
+            ? [
+                  wayfinder({
+                      formVariants: true,
+                  }),
+              ]
+            : []),
     ]),
     server: {
         watch: {
