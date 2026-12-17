@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResetParticipantPasswordRequest;
 use App\Models\Assessment;
+use App\Models\AssessmentItem;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
@@ -14,6 +15,7 @@ use App\Services\Admin\ExportService;
 use App\Services\JourneyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -123,8 +125,13 @@ class ParticipantController extends Controller
 
         $assessments = Assessment::query()
             ->where('user_id', $user->id)
+            ->with('answers')
             ->get()
             ->keyBy('type');
+
+        $items = AssessmentItem::query()
+            ->orderBy('item_number')
+            ->get();
 
         $attempts = QuizAttempt::query()
             ->where('user_id', $user->id)
@@ -171,6 +178,11 @@ class ParticipantController extends Controller
                 'pre' => $this->assessmentPayload($assessments->get('pre')),
                 'post' => $this->assessmentPayload($assessments->get('post')),
             ],
+            'questionnaireAnswers' => $this->questionnaireAnswerRows(
+                $items,
+                $assessments->get('pre'),
+                $assessments->get('post'),
+            ),
             'quizRows' => $quizRows,
             'crossword' => [
                 'selesai' => (bool) $game?->is_completed,
@@ -232,5 +244,98 @@ class ParticipantController extends Controller
             'waktu' => $assessment->submitted_at?->toDateTimeString(),
             'versi_instrumen' => $assessment->instrument_version,
         ];
+    }
+
+    /**
+     * @param  Collection<int, AssessmentItem>  $items
+     * @return list<array{
+     *     item_number: int,
+     *     statement: string,
+     *     is_reverse: bool,
+     *     pre_value: int|null,
+     *     pre_label: string|null,
+     *     pre_score: int|null,
+     *     post_value: int|null,
+     *     post_label: string|null,
+     *     post_score: int|null
+     * }>
+     */
+    private function questionnaireAnswerRows(Collection $items, ?Assessment $pre, ?Assessment $post): array
+    {
+        $preAnswers = $pre?->answers->keyBy('item_number') ?? collect();
+        $postAnswers = $post?->answers->keyBy('item_number') ?? collect();
+        $defaultScale = AssessmentItem::defaultScale();
+
+        $rows = [];
+        $seenNumbers = [];
+
+        foreach ($items as $item) {
+            $number = (int) $item->item_number;
+            $seenNumbers[$number] = true;
+            $preRaw = $preAnswers->get($number)?->value;
+            $postRaw = $postAnswers->get($number)?->value;
+
+            $rows[] = [
+                'item_number' => $number,
+                'statement' => $item->statement,
+                'is_reverse' => (bool) $item->is_reverse,
+                'pre_value' => $preRaw !== null ? (int) $preRaw : null,
+                'pre_label' => $this->scaleLabel($preRaw, $item->scale_min, $item->scale_labels),
+                'pre_score' => $this->scoredValue($preRaw, $item->scale_min, $item->scale_max, (bool) $item->is_reverse),
+                'post_value' => $postRaw !== null ? (int) $postRaw : null,
+                'post_label' => $this->scaleLabel($postRaw, $item->scale_min, $item->scale_labels),
+                'post_score' => $this->scoredValue($postRaw, $item->scale_min, $item->scale_max, (bool) $item->is_reverse),
+            ];
+        }
+
+        $extraNumbers = $preAnswers->keys()
+            ->merge($postAnswers->keys())
+            ->map(fn ($no) => (int) $no)
+            ->unique()
+            ->sort();
+
+        foreach ($extraNumbers as $number) {
+            if (isset($seenNumbers[$number])) {
+                continue;
+            }
+
+            $preRaw = $preAnswers->get($number)?->value;
+            $postRaw = $postAnswers->get($number)?->value;
+
+            $rows[] = [
+                'item_number' => $number,
+                'statement' => "Butir #{$number} (tidak ada di daftar instrumen aktif)",
+                'is_reverse' => false,
+                'pre_value' => $preRaw !== null ? (int) $preRaw : null,
+                'pre_label' => $this->scaleLabel($preRaw, $defaultScale['min'], $defaultScale['labels']),
+                'pre_score' => $preRaw !== null ? (int) $preRaw : null,
+                'post_value' => $postRaw !== null ? (int) $postRaw : null,
+                'post_label' => $this->scaleLabel($postRaw, $defaultScale['min'], $defaultScale['labels']),
+                'post_score' => $postRaw !== null ? (int) $postRaw : null,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<string>  $labels
+     */
+    private function scaleLabel(?int $value, int $min, array $labels): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $labels[$value - $min] ?? null;
+    }
+
+    private function scoredValue(?int $value, int $min, int $max, bool $isReverse): ?int
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return $isReverse ? ($min + $max) - $value : $value;
     }
 }
