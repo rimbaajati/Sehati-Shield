@@ -2,9 +2,8 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import ChoiceQuestion from '@/components/ChoiceQuestion.vue';
 import Show from '@/pages/Belajar/Show.vue';
-import type { ModuleReaderData, QuizQuestionPublic } from '@/types/module';
+import type { ModuleReaderData } from '@/types/module';
 
 vi.mock('@inertiajs/vue3', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@inertiajs/vue3')>();
@@ -176,46 +175,5 @@ describe('Belajar/Show card reader', () => {
         expect(
             wrapper.get('[data-test="repeat-quiz-shortcut"]').text(),
         ).toContain('Ulangi kuis');
-    });
-});
-
-describe('ChoiceQuestion', () => {
-    it('renders radiogroup with legend, emits selected option via click and keyboard', async () => {
-        const question: QuizQuestionPublic = {
-            id: 10,
-            question_number: 1,
-            question: '[PLACEHOLDER] Soal kuis?',
-            options: ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D'],
-        };
-
-        const wrapper = mount(ChoiceQuestion, {
-            props: {
-                question,
-                modelValue: undefined,
-            },
-        });
-
-        const group = wrapper.get('[role="radiogroup"]');
-        const legend = wrapper.get('legend');
-        expect(legend.text()).toContain('[PLACEHOLDER] Soal kuis?');
-        expect(group.attributes('aria-labelledby')).toBe(
-            legend.attributes('id'),
-        );
-
-        const radios = wrapper.findAll('input[type="radio"]');
-        expect(radios).toHaveLength(4);
-        expect(new Set(radios.map((r) => r.attributes('name'))).size).toBe(1);
-
-        await radios[1].setValue();
-        expect(wrapper.emitted('update:modelValue')).toEqual([[1]]);
-
-        await radios[2].trigger('keydown', { key: 'ArrowDown' });
-        await radios[2].setValue();
-        expect(wrapper.emitted('update:modelValue')).toEqual([[1], [2]]);
-
-        await wrapper.setProps({ modelValue: 2 });
-        expect(
-            wrapper.get('[data-test="choice-selected-badge"]').text(),
-        ).toContain('Dipilih');
     });
 });

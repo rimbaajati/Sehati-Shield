@@ -49,6 +49,16 @@ class Module extends Model
     }
 
     /**
+     * Kata TTS (kuis) milik modul ini.
+     *
+     * @return HasMany<CrosswordWord, $this>
+     */
+    public function crosswordWords(): HasMany
+    {
+        return $this->hasMany(CrosswordWord::class, 'module_number', 'module_number');
+    }
+
+    /**
      * @return HasMany<QuizQuestion, $this>
      */
     public function quizQuestions(): HasMany

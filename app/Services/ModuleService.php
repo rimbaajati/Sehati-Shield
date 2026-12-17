@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CrosswordWord;
 use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\ModuleProgress;
@@ -90,7 +91,8 @@ class ModuleService
             'lastCard' => $lastCard,
             'furthestCard' => $furthestCard,
             'totalCards' => $module->cards->count(),
-            'questionCount' => $module->quizQuestions->count(),
+            // Kuis modul berupa TTS: jumlah soal = jumlah kata pada papan modul ini.
+            'questionCount' => CrosswordWord::query()->where('module_number', $moduleNumber)->count(),
             'bestQuizScore' => $bestQuizScore,
             'firstQuizScore' => $firstQuizScore !== null ? (int) $firstQuizScore : null,
             'attemptCount' => $attempts->count(),

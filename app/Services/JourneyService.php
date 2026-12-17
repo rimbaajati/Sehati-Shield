@@ -53,8 +53,11 @@ class JourneyService
         $crosswordCompleted = (bool) $user->gameProgress
             ->firstWhere('game_type', 'crossword')?->is_completed;
 
+        // Kuis modul kini berupa TTS: jumlah soal = jumlah kata, dihitung lewat withCount
+        // agar tidak menambah query terpisah.
         $moduleRecords = Module::query()
             ->with(['cards', 'quizQuestions:id,module_id'])
+            ->withCount('crosswordWords')
             ->orderBy('module_number')
             ->get()
             ->keyBy('module_number');
@@ -106,7 +109,7 @@ class JourneyService
 
             $cards = $moduleRecord->cards ?? collect();
             $cardsCount = $cards->count();
-            $questionCount = $moduleRecord !== null ? $moduleRecord->quizQuestions->count() : 0;
+            $questionCount = (int) ($moduleRecord->crossword_words_count ?? 0);
             $readingMinutes = $moduleRecord !== null
                 ? $this->moduleService->estimateReadingMinutes($cards)
                 : 1;

@@ -22,34 +22,3 @@ export type ModuleReaderData = {
     canStartQuiz: boolean;
     cards: ModuleCardData[];
 };
-
-export type QuizQuestionPublic = {
-    id: number;
-    question_number: number;
-    question: string;
-    options: string[];
-};
-
-export type QuizResultItem = {
-    id: number;
-    question_number: number;
-    question: string;
-    options: string[];
-    user_answer_index: number | null;
-    correct_index: number;
-    is_correct: boolean;
-    explanation: string;
-};
-
-export type QuizResultData = {
-    moduleNumber: number;
-    moduleTitle: string;
-    score: number;
-    totalQuestions: number;
-    bestScore: number;
-    firstScore: number;
-    attemptCount: number;
-    questions: QuizResultItem[];
-    nextModuleNumber: number | null;
-    ttsUnlocked: boolean;
-};
