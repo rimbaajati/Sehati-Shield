@@ -6,8 +6,12 @@ use App\Models\CrosswordWord;
 use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\QuizQuestion;
+use App\Models\SchoolClass;
+use App\Models\User;
 use App\Services\CrosswordLayout;
 use Database\Seeders\ContentSeeder;
+use Database\Seeders\ServerUserSeeder;
+use Illuminate\Support\Facades\Hash;
 
 test('content seeder creates 5 modules, 23 self-efficacy assessment items, validated crossword words, and 3 facts without placeholders', function () {
     $this->seed(ContentSeeder::class);
@@ -78,4 +82,37 @@ test('content seeder creates 5 modules, 23 self-efficacy assessment items, valid
         expect($fact->teks)->not->toBeEmpty()
             ->and($fact->teks)->not->toContain('[PLACEHOLDER]');
     }
+});
+
+test('server user seeder creates admin, guru, and peserta accounts with default server password even in production', function () {
+    app()->detectEnvironment(fn (): string => 'production');
+
+    try {
+        $this->artisan('db:seed', [
+            '--class' => ServerUserSeeder::class,
+            '--force' => true,
+        ])->assertSuccessful();
+
+        $this->artisan('db:seed', [
+            '--class' => ServerUserSeeder::class,
+            '--force' => true,
+        ])->assertSuccessful();
+    } finally {
+        app()->detectEnvironment(fn (): string => 'testing');
+    }
+
+    $admin = User::query()->where('username', 'admin')->firstOrFail();
+    $guru = User::query()->where('username', 'guru')->firstOrFail();
+    $peserta = User::query()->where('username', 'peserta')->firstOrFail();
+    $schoolClass = SchoolClass::query()->where('class_code', 'SEHATI01')->firstOrFail();
+
+    expect($admin->role)->toBe(User::ROLE_ADMIN)
+        ->and(Hash::check('sehatisejiwa', $admin->password))->toBeTrue()
+        ->and($guru->role)->toBe(User::ROLE_GURU)
+        ->and(Hash::check('sehatisejiwa', $guru->password))->toBeTrue()
+        ->and($peserta->role)->toBe(User::ROLE_PESERTA)
+        ->and($peserta->class_id)->toBe($schoolClass->id)
+        ->and($peserta->hasRecordedConsent())->toBeTrue()
+        ->and(Hash::check('sehatisejiwa', $peserta->password))->toBeTrue()
+        ->and($schoolClass->teacher_id)->toBe($guru->id);
 });

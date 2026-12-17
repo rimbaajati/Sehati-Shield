@@ -39,3 +39,13 @@ Build yang sukses hanya menghasilkan aset di `public/build`.
 | **Pages hanya frontend statis** | Tidak bisa dipakai apa adanya karena Inertia membutuhkan server Laravel. |
 
 Skema `sehati` memakai MySQL; konfigurasi itu tidak tersedia di lingkungan Pages.
+
+## Akun Awal di Server (`ServerUserSeeder`)
+
+Untuk menyiapkan akun `admin`, `guru`, dan `peserta` di server (`APP_ENV=production`), jalankan:
+
+```bash
+php artisan db:seed --class=ServerUserSeeder --force
+```
+
+Seeder ini membuat/memperbarui akun `admin`, `guru` (beserta kelas `SEHATI01`), dan `peserta` (dengan consent tercatat) memakai kata sandi `SERVER_SEED_PASSWORD` (default `sehatisejiwa`). Disarankan segera mengganti kata sandi admin/guru setelah masuk pertama kali.
