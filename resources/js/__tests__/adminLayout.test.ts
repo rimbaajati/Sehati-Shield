@@ -106,9 +106,12 @@ describe('AdminLayout navigation', () => {
         });
 
         // Keluar kini berada di dalam dropdown (hanya dirender saat menu dibuka),
-        // jadi header hanya diuji pada trigger dan identitasnya.
+        // jadi header hanya diuji pada identitas SEHATI, badge, dan trigger profilnya.
+        expect(wrapper.text()).toContain('SEHATI');
         expect(wrapper.text()).toContain('Panel Admin');
-        expect(wrapper.text()).toContain('admin');
+        expect(wrapper.find('[data-test="header-username"]').exists()).toBe(
+            false,
+        );
         expect(
             wrapper.find('[data-test="admin-profile-trigger"]').exists(),
         ).toBe(true);
@@ -122,9 +125,9 @@ describe('AdminLayout navigation', () => {
         const header = wrapper.get('header');
         const trigger = header.get('[data-test="admin-profile-trigger"]');
 
-        // Trigger menampilkan inisial admin dan membuka menu (bukan tautan langsung).
+        // Trigger menyamai tombol Profil peserta dan membuka menu dropdown.
         expect(trigger.attributes('aria-label')).toBe('Menu profil admin');
-        expect(trigger.text()).toContain('A');
+        expect(trigger.text()).toContain('Profil');
 
         // Menu tidak boleh ikut ke nav utama di bawah header.
         expect(

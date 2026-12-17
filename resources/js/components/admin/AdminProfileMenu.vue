@@ -28,16 +28,6 @@ const user = computed<User | null>(() => page.props.auth.user ?? null);
 
 const currentPath = computed(() => page.url.split('?')[0] ?? '/admin');
 
-const initials = computed(() => {
-    const source = user.value?.name || user.value?.username || 'A';
-
-    return source
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join('');
-});
-
 const handleLogout = (): void => {
     router.flushAll();
 };
@@ -59,24 +49,17 @@ const isActive = computed(
             <button
                 type="button"
                 :class="[
-                    'inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-2.5 text-sm font-medium text-brand-on-gradient transition',
+                    'inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline px-3 text-sm font-extrabold shadow-[0_3px_0_var(--color-cartoon-outline)] transition [text-shadow:none] hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-[0_1px_0_var(--color-cartoon-outline)]',
                     isActive
-                        ? 'border-brand-on-gradient bg-brand-on-gradient/30 font-bold'
-                        : 'border-brand-on-gradient/30 bg-brand-on-gradient/15 hover:bg-brand-on-gradient/25',
+                        ? 'bg-[#ffe4f1] text-[#831843]'
+                        : 'bg-[#fff9ec] text-[#2d1409] hover:bg-white',
                 ]"
                 :aria-current="isActive ? 'page' : undefined"
                 aria-label="Menu profil admin"
                 data-test="admin-profile-trigger"
             >
-                <span
-                    class="flex size-7 items-center justify-center rounded-full border-2 border-brand-on-gradient/60 bg-brand-on-gradient/25 text-[11px] font-bold text-brand-on-gradient"
-                    aria-hidden="true"
-                >
-                    {{ initials }}
-                </span>
-                <span class="hidden max-w-[10rem] truncate sm:inline">
-                    {{ user?.name ?? user?.username }}
-                </span>
+                <CartoonIcon name="user" size-class="size-5" />
+                <span class="[text-shadow:none]">Profil</span>
                 <ChevronDown class="size-4 opacity-80" aria-hidden="true" />
             </button>
         </DropdownMenuTrigger>
@@ -98,7 +81,7 @@ const isActive = computed(
                 </span>
             </DropdownMenuLabel>
 
-            <DropdownMenuSeparator class="bg-border" />
+            <DropdownMenuSeparator class="bg-border/30" />
 
             <DropdownMenuItem as-child :class="itemClass">
                 <Link
@@ -120,7 +103,7 @@ const isActive = computed(
                 </Link>
             </DropdownMenuItem>
 
-            <DropdownMenuSeparator class="bg-border" />
+            <DropdownMenuSeparator class="bg-border/30" />
 
             <DropdownMenuItem as-child variant="destructive" :class="itemClass">
                 <Link

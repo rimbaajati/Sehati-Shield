@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import AppLogo from '@/components/AppLogo.vue';
+import AppHeader from '@/components/AppHeader.vue';
 import AdminProfileMenu from '@/components/admin/AdminProfileMenu.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
-import type { User } from '@/types/auth';
 
 const page = usePage();
-
-const user = computed<User | null>(() => page.props.auth.user ?? null);
 
 type GuruNavItem = {
     key: string;
@@ -44,66 +41,44 @@ const flashStatus = computed<string | null>(
 
 <template>
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
-        <header class="sehati-header-gradient">
-            <div
-                class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6"
+        <div class="sticky top-0 z-30">
+            <AppHeader
+                brand-href="/guru"
+                badge-text="Area Guru"
+                badge-icon="shield"
             >
-                <Link
-                    href="/guru"
-                    class="inline-flex min-h-[44px] items-center gap-2.5 font-semibold text-brand-on-gradient"
+                <template #actions>
+                    <AdminProfileMenu />
+                </template>
+            </AppHeader>
+
+            <nav
+                aria-label="Navigasi area guru"
+                class="border-b-2 border-cartoon-outline bg-card/95 backdrop-blur-sm"
+                data-test="guru-nav-bar"
+            >
+                <div
+                    class="mx-auto flex w-full max-w-5xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6"
                 >
-                    <span
-                        class="flex size-10 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card p-1 shadow-[0_2px_0_var(--color-card-lip)]"
-                        aria-hidden="true"
+                    <Link
+                        v-for="item in nav"
+                        :key="item.key"
+                        :href="item.href"
+                        :aria-current="isActive(item.href) ? 'page' : undefined"
+                        :class="[
+                            'inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2 text-sm transition',
+                            isActive(item.href)
+                                ? 'border-cartoon-outline bg-status-active-bg font-bold text-status-active-text shadow-[0_3px_0_var(--color-card-lip)]'
+                                : 'border-transparent font-semibold text-text-muted hover:bg-secondary hover:text-foreground',
+                        ]"
+                        :data-test="`guru-nav-${item.key}`"
                     >
-                        <AppLogo
-                            variant="mark"
-                            class="size-full object-contain"
-                            alt=""
-                        />
-                    </span>
-                    <span class="leading-tight">
-                        <span
-                            class="block font-display text-base font-bold tracking-tight"
-                        >
-                            SEHATI
-                        </span>
-                        <span class="block text-xs text-brand-on-gradient/90">
-                            @{{ user?.username }} · Area Guru
-                        </span>
-                    </span>
-                </Link>
-
-                <AdminProfileMenu />
-            </div>
-        </header>
-
-        <nav
-            aria-label="Navigasi area guru"
-            class="border-b-2 border-cartoon-outline bg-card/95 backdrop-blur-sm"
-            data-test="guru-nav-bar"
-        >
-            <div
-                class="mx-auto flex w-full max-w-5xl items-center gap-1.5 overflow-x-auto px-4 py-2 sm:px-6"
-            >
-                <Link
-                    v-for="item in nav"
-                    :key="item.key"
-                    :href="item.href"
-                    :aria-current="isActive(item.href) ? 'page' : undefined"
-                    :class="[
-                        'inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 px-3 py-2 text-sm transition',
-                        isActive(item.href)
-                            ? 'border-cartoon-outline bg-status-active-bg font-bold text-status-active-text shadow-[0_3px_0_var(--color-card-lip)]'
-                            : 'border-transparent font-semibold text-text-muted hover:bg-secondary hover:text-foreground',
-                    ]"
-                    :data-test="`guru-nav-${item.key}`"
-                >
-                    <CartoonIcon :name="item.icon" size-class="size-5" />
-                    <span class="whitespace-nowrap">{{ item.label }}</span>
-                </Link>
-            </div>
-        </nav>
+                        <CartoonIcon :name="item.icon" size-class="size-5" />
+                        <span class="whitespace-nowrap">{{ item.label }}</span>
+                    </Link>
+                </div>
+            </nav>
+        </div>
 
         <main
             class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-5 sm:px-6"
