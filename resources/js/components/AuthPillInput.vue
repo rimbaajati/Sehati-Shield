@@ -52,7 +52,7 @@ const inputType = computed(() => {
                 :aria-describedby="helpId"
                 v-bind="$attrs"
                 :class="[
-                    'sehati-auth-pill-input h-11 w-full rounded-full border-2 border-[#111111] pl-11 text-sm font-semibold text-white shadow-[0_3px_0_rgba(17,17,17,0.28)] transition placeholder:text-white/85 focus-visible:ring-2 focus-visible:ring-[#a855f7] focus-visible:ring-offset-2 focus-visible:outline-none',
+                    'sehati-auth-pill-input h-11 w-full rounded-full border-2 border-[#111111] pl-11 text-sm font-semibold text-white shadow-[0_3px_0_rgba(17,17,17,0.28)] transition placeholder:text-white/90 focus-visible:ring-2 focus-visible:ring-[#f97316] focus-visible:ring-offset-2 focus-visible:outline-none',
                     passwordToggle ? 'pr-11' : 'pr-4',
                 ]"
             />

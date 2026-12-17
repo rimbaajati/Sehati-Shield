@@ -118,7 +118,7 @@ defineOptions({
             <TextLink
                 :href="login()"
                 :tabindex="6"
-                class="font-bold text-[#581c87] hover:text-[#7e22ce]"
+                class="font-bold text-[#c2410c] hover:text-[#ea580c]"
             >
                 Masuk di sini
             </TextLink>

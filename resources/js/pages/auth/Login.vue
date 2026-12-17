@@ -90,7 +90,7 @@ defineProps<{
             <TextLink
                 :href="register()"
                 :tabindex="5"
-                class="font-bold text-[#581c87] hover:text-[#7e22ce]"
+                class="font-bold text-[#c2410c] hover:text-[#ea580c]"
             >
                 Buat Akun
             </TextLink>

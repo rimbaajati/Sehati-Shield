@@ -305,21 +305,23 @@
 }
 
 .sehati-auth-pill-input {
-    background: linear-gradient(90deg, #3b1254 0%, #6b1d7c 55%, #86198f 100%);
+    background: var(--gradient-header);
+    text-shadow: 0 1px 0 rgba(63, 29, 13, 0.35);
 }
 
 .sehati-auth-pill-input:-webkit-autofill,
 .sehati-auth-pill-input:-webkit-autofill:hover,
 .sehati-auth-pill-input:-webkit-autofill:focus {
     -webkit-text-fill-color: #ffffff;
-    -webkit-box-shadow: 0 0 0 1000px #4c1664 inset;
+    -webkit-box-shadow: 0 0 0 1000px #ea580c inset;
     transition: background-color 5000s ease-in-out 0s;
 }
 
 .sehati-auth-pill-btn {
-    background: linear-gradient(90deg, #3b1254 0%, #6b1d7c 55%, #86198f 100%);
+    background: var(--gradient-header);
+    text-shadow: 0 1.5px 0 rgba(63, 29, 13, 0.45);
 }
 
 .sehati-auth-pill-btn:hover:not(:disabled) {
-    background: linear-gradient(90deg, #4c166b 0%, #7e22ce 55%, #a21caf 100%);
+    background: linear-gradient(180deg, #ffa940 0%, #fb8224 55%, #f26314 100%);
 }

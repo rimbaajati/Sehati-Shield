@@ -15,20 +15,20 @@ defineProps<{
         class="sehati-auth-shell relative isolate flex min-h-dvh items-center justify-center overflow-hidden px-4 py-8 sm:px-6"
     >
         <!-- Gambar ilustrasi lokal dari folder storage menjadi latar belakang penuh halaman. -->
-        <div class="absolute inset-0 z-0 bg-[#2e1042]" aria-hidden="true" />
+        <div class="absolute inset-0 z-0 bg-[#7c2d12]" aria-hidden="true" />
         <div
             class="absolute inset-0 z-0 bg-cover bg-center"
             style="background-image: url('/storage/images/sehati-klinik.jpg')"
             aria-hidden="true"
         />
         <div
-            class="absolute inset-0 z-0 bg-[linear-gradient(135deg,rgba(46,16,66,0.56),rgba(88,28,135,0.42))]"
+            class="absolute inset-0 z-0 bg-[linear-gradient(135deg,rgba(124,45,18,0.48),rgba(234,88,12,0.34))]"
             aria-hidden="true"
         />
 
         <div class="relative z-10 w-full max-w-[400px]">
             <main
-                class="sehati-auth-card rounded-2xl border-[3px] border-[#111111] bg-white px-6 py-7 shadow-[0_8px_0_rgba(17,17,17,0.35),0_22px_48px_rgba(24,8,40,0.48)] sm:px-8 sm:py-8"
+                class="sehati-auth-card rounded-2xl border-[3px] border-[#111111] bg-white px-6 py-7 shadow-[0_8px_0_rgba(17,17,17,0.35),0_22px_48px_rgba(63,29,13,0.45)] sm:px-8 sm:py-8"
                 data-test="auth-card"
             >
                 <header class="text-center">
@@ -47,7 +47,7 @@ defineProps<{
                     <div class="my-5 flex justify-center">
                         <Link
                             :href="home()"
-                            class="group flex size-32 items-center justify-center rounded-full border-[4px] border-[#111111] bg-[radial-gradient(circle_at_50%_40%,#faf5ff_0%,#c084fc_50%,#581c87_100%)] p-3.5 shadow-[0_5px_0_#111111,0_10px_22px_rgba(59,18,84,0.3)] transition-transform duration-150 hover:-translate-y-0.5 sm:size-36"
+                            class="group flex size-32 items-center justify-center rounded-full border-[4px] border-[#111111] bg-[radial-gradient(circle_at_50%_38%,#fff7ed_0%,#ffb347_45%,#f97316_75%,#ea580c_100%)] p-3.5 shadow-[0_5px_0_#111111,0_10px_22px_rgba(124,45,18,0.32)] transition-transform duration-150 hover:-translate-y-0.5 sm:size-36"
                             data-test="auth-logo-link"
                             aria-label="Kembali ke beranda SEHATI"
                         >
