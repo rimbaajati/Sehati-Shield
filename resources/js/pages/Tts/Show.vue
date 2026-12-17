@@ -13,6 +13,7 @@ import Board from '@/components/Board.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
+import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
 import Toolbar from '@/components/Toolbar.vue';
 import type { ArrowDirectionKey } from '@/composables/useCrossword';
 import { useCrossword } from '@/composables/useCrossword';
@@ -91,6 +92,7 @@ const boardData = props.board;
 const started = ref<boolean>(props.board.completed);
 const isCompleted = ref<boolean>(props.board.completed);
 const boardSolvedNow = ref<boolean>(props.board.completed);
+const victoryDialogOpen = ref<boolean>(false);
 const isReplaying = ref<boolean>(false);
 const facts = ref<CrosswordFactItem[]>(boardData?.facts ?? []);
 const hintsRemaining = ref<number>(boardData?.hintsRemaining ?? 0);
@@ -134,6 +136,7 @@ const handleCompletionPayload = (payload: {
     if (payload.selesai) {
         boardSolvedNow.value = true;
         isReplaying.value = false;
+        victoryDialogOpen.value = true;
         if (payload.facts && payload.facts.length > 0) {
             facts.value = payload.facts;
         }
@@ -473,6 +476,7 @@ const handleReset = async (asPlayAgain = false) => {
         hintsRemaining.value = data?.hintsRemaining ?? hintLimit.value;
         hintLimit.value = data?.hintLimit ?? hintLimit.value;
         boardSolvedNow.value = false;
+        victoryDialogOpen.value = false;
 
         if (asPlayAgain && isCompleted.value) {
             isReplaying.value = true;
@@ -508,6 +512,45 @@ const handleReset = async (asPlayAgain = false) => {
     />
 
     <div class="space-y-5">
+        <GameVictoryDialog
+            v-if="boardData"
+            v-model:open="victoryDialogOpen"
+            :title="
+                isFullMode
+                    ? 'Crossword 20 Soal Selesai!'
+                    : `Kuis TTS Modul ${moduleNumber} Selesai!`
+            "
+            :subtitle="
+                isFullMode
+                    ? 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.'
+                    : `Modul ${moduleNumber} selesai dan modul berikutnya kini terbuka.`
+            "
+            :stars="
+                hintsRemaining === hintLimit ? 3 : hintsRemaining > 0 ? 2 : 1
+            "
+            :metrics="[
+                {
+                    label: 'Kata Benar',
+                    value: `${boardData.words.length}/${boardData.words.length}`,
+                },
+                {
+                    label: 'Poin',
+                    value: `${boardData.words.length}`,
+                },
+                {
+                    label: isFullMode ? 'Sisa Waktu' : 'Sisa Hint',
+                    value: isFullMode
+                        ? formattedTimer
+                        : `${hintsRemaining}/${hintLimit}`,
+                },
+            ]"
+            :primary-label="
+                isFullMode ? 'Kembali ke Pusat Game' : 'Kembali ke Beranda'
+            "
+            :primary-href="isFullMode ? gameIndex() : beranda()"
+            @play-again="handleReset(true)"
+        />
+
         <header class="sehati-card space-y-2 p-5 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5">
