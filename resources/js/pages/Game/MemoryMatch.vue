@@ -17,6 +17,7 @@ import {
 } from '@lucide/vue';
 import { computed, onUnmounted, ref } from 'vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
+import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
 import { useMiniGameStats } from '@/composables/useMiniGameStats';
 import { index as gameIndex } from '@/routes/game';
 import type { MemoryMatchPair, MiniGameStats } from '@/types/game';
@@ -82,9 +83,11 @@ const feedbackBanner = ref<{
 });
 const isChecking = ref(false);
 const achievedNewRecord = ref(false);
+const victoryDialogOpen = ref(false);
 
 let flipBackTimer: ReturnType<typeof setTimeout> | null = null;
 let hintTimer: ReturnType<typeof setTimeout> | null = null;
+let victoryPopupTimer: ReturnType<typeof setTimeout> | null = null;
 let stopwatchTimer: ReturnType<typeof setInterval> | null = null;
 let audioCtx: AudioContext | null = null;
 
@@ -270,6 +273,13 @@ async function flipCard(card: MemoryCard): Promise<void> {
                 message: 'Luar biasa! Semua pasangan berhasil ditemukan!',
             };
 
+            if (victoryPopupTimer) {
+                clearTimeout(victoryPopupTimer);
+            }
+            victoryPopupTimer = setTimeout(() => {
+                victoryDialogOpen.value = true;
+            }, 350);
+
             await recordCompletion({
                 score: totalPairs.value,
                 total: totalPairs.value,
@@ -344,6 +354,10 @@ function restart(): void {
         clearTimeout(hintTimer);
         hintTimer = null;
     }
+    if (victoryPopupTimer) {
+        clearTimeout(victoryPopupTimer);
+        victoryPopupTimer = null;
+    }
     stopStopwatch();
 
     deck.value = buildShuffledDeck(props.pairs);
@@ -358,6 +372,7 @@ function restart(): void {
     elapsedSeconds.value = 0;
     hasStarted.value = false;
     achievedNewRecord.value = false;
+    victoryDialogOpen.value = false;
     isChecking.value = false;
     feedbackBanner.value = {
         tone: 'neutral',
@@ -368,6 +383,7 @@ function restart(): void {
 onUnmounted(() => {
     if (flipBackTimer) clearTimeout(flipBackTimer);
     if (hintTimer) clearTimeout(hintTimer);
+    if (victoryPopupTimer) clearTimeout(victoryPopupTimer);
     stopStopwatch();
     if (audioCtx) {
         void audioCtx.close();
@@ -392,6 +408,24 @@ onUnmounted(() => {
     </div>
 
     <div class="relative z-10 space-y-3.5">
+        <GameVictoryDialog
+            v-model:open="victoryDialogOpen"
+            title="Cocokkan Kartu Selesai!"
+            subtitle="Semua pasangan istilah dan artinya berhasil kamu jodohkan."
+            :stars="currentStars"
+            :is-new-record="achievedNewRecord"
+            :metrics="[
+                { label: 'Langkah', value: `${moves}` },
+                { label: 'Waktu', value: formattedTime },
+                { label: 'Combo Max', value: `×${maxCombo}` },
+            ]"
+            primary-label="Kembali ke Pusat Game"
+            :primary-href="gameIndex()"
+            review-label="Lihat Istilah"
+            :saving="saving"
+            @play-again="restart"
+        />
+
         <!-- Bar Navigasi Ringkas -->
         <div class="flex flex-wrap items-center justify-between gap-2">
             <Link

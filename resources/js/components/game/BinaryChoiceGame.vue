@@ -16,6 +16,7 @@ import { computed, ref } from 'vue';
 import CartoonIcon, {
     type CartoonIconName,
 } from '@/components/CartoonIcon.vue';
+import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import { useMiniGameStats } from '@/composables/useMiniGameStats';
 import { index as gameIndex } from '@/routes/game';
@@ -54,10 +55,26 @@ const hintedCards = ref<Record<number, boolean>>({});
 const streak = ref(0);
 const bestStreak = ref(0);
 const finished = ref(false);
+const victoryDialogOpen = ref(false);
+const achievedNewRecord = ref(false);
 
 const { stats, saving, recordCompletion } = useMiniGameStats(
     props.gameType,
     props.initialStats,
+);
+
+const victoryStars = computed(() => {
+    if (totalCards.value === 0) return 1;
+    const pct = (score.value / totalCards.value) * 100;
+    if (pct >= 90) return 3;
+    if (pct >= 60) return 2;
+    return 1;
+});
+
+const accuracyPercent = computed(() =>
+    totalCards.value > 0
+        ? Math.round((score.value / totalCards.value) * 100)
+        : 0,
 );
 
 const totalCards = computed(() => props.cards.length);
@@ -151,6 +168,8 @@ async function chooseSide(side: 'left' | 'right'): Promise<void> {
     }
 
     if (Object.keys(answers.value).length === totalCards.value) {
+        const prevBest = stats.value.bestScore;
+        achievedNewRecord.value = prevBest === null || score.value > prevBest;
         await recordCompletion({
             score: score.value,
             total: totalCards.value,
@@ -178,6 +197,7 @@ function useHint(): void {
 async function nextOrFinish(): Promise<void> {
     if (allAnswered.value) {
         finished.value = true;
+        victoryDialogOpen.value = true;
         return;
     }
 
@@ -203,6 +223,8 @@ function restart(): void {
     streak.value = 0;
     bestStreak.value = 0;
     finished.value = false;
+    victoryDialogOpen.value = false;
+    achievedNewRecord.value = false;
 }
 </script>
 
@@ -210,6 +232,23 @@ function restart(): void {
     <Head :title="pageTitle" />
 
     <div class="space-y-4">
+        <GameVictoryDialog
+            v-model:open="victoryDialogOpen"
+            :title="`${pageTitle} Selesai!`"
+            subtitle="Kamu menuntaskan seluruh kartu tantangan di arena ini."
+            :stars="victoryStars"
+            :is-new-record="achievedNewRecord"
+            :metrics="[
+                { label: 'Skor Benar', value: `${score}/${totalCards}` },
+                { label: 'Akurasi', value: `${accuracyPercent}%` },
+                { label: 'Streak Max', value: `${bestStreak}×` },
+            ]"
+            primary-label="Kembali ke Pusat Game"
+            :primary-href="gameIndex()"
+            :saving="saving"
+            @play-again="restart"
+        />
+
         <div>
             <Link
                 :href="gameIndex()"
