@@ -40,6 +40,8 @@ class SettingController extends Controller
                 Setting::KEY_MODULES_SEQUENTIAL => Setting::bool(Setting::KEY_MODULES_SEQUENTIAL, true),
                 Setting::KEY_TTS_HINT_LIMIT => Setting::int(Setting::KEY_TTS_HINT_LIMIT, (int) config('sehati.tts_hint_limit', 3)),
                 Setting::KEY_TTS_PASSING_PERCENT => Setting::int(Setting::KEY_TTS_PASSING_PERCENT, 80),
+                Setting::KEY_POSTTEST_MIN_DAYS => Setting::int(Setting::KEY_POSTTEST_MIN_DAYS, 0),
+                Setting::KEY_POSTTEST_OPEN_AT => Setting::str(Setting::KEY_POSTTEST_OPEN_AT, ''),
             ],
             'instrumentVersion' => (string) config('sehati.instrument_version'),
             'logs' => [
@@ -92,11 +94,34 @@ class SettingController extends Controller
             $request->user()->id,
         );
 
-        $this->auditLogger->record('setting.update', null, [
+        $auditContext = [
             'modules_sequential' => (bool) $data[Setting::KEY_MODULES_SEQUENTIAL],
             'tts_hint_limit' => (int) $data[Setting::KEY_TTS_HINT_LIMIT],
             'tts_passing_percent' => (int) $data[Setting::KEY_TTS_PASSING_PERCENT],
-        ]);
+        ];
+
+        if (array_key_exists(Setting::KEY_POSTTEST_MIN_DAYS, $data) && $data[Setting::KEY_POSTTEST_MIN_DAYS] !== null) {
+            Setting::put(
+                Setting::KEY_POSTTEST_MIN_DAYS,
+                (string) $data[Setting::KEY_POSTTEST_MIN_DAYS],
+                'int',
+                $request->user()->id,
+            );
+            $auditContext[Setting::KEY_POSTTEST_MIN_DAYS] = (int) $data[Setting::KEY_POSTTEST_MIN_DAYS];
+        }
+
+        if (array_key_exists(Setting::KEY_POSTTEST_OPEN_AT, $data)) {
+            $openAt = trim((string) ($data[Setting::KEY_POSTTEST_OPEN_AT] ?? ''));
+            Setting::put(
+                Setting::KEY_POSTTEST_OPEN_AT,
+                $openAt,
+                'string',
+                $request->user()->id,
+            );
+            $auditContext[Setting::KEY_POSTTEST_OPEN_AT] = $openAt !== '' ? $openAt : null;
+        }
+
+        $this->auditLogger->record('setting.update', null, $auditContext);
 
         return back()->with('status', 'Pengaturan pembelajaran tersimpan.');
     }

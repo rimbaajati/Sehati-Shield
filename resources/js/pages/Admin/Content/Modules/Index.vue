@@ -87,7 +87,7 @@ defineProps<{
                 </div>
                 <Link
                     :href="`/admin/konten/modul/${module.id}`"
-                    class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary underline underline-offset-4"
+                    class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary transition hover:opacity-80"
                 >
                     Lihat isi modul
                 </Link>

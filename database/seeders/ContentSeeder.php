@@ -196,9 +196,9 @@ class ContentSeeder extends Seeder
     private function seedCrosswordFacts(): void
     {
         $facts = [
-            1 => '[PLACEHOLDER] Kartu penjelasan edukatif 1 tentang hubungan virus dan kesehatan leher rahim menunggu tinjauan konten final.',
-            2 => '[PLACEHOLDER] Kartu penjelasan edukatif 2 tentang pencegahan melalui vaksinasi dan kebiasaan higienis menunggu tinjauan konten final.',
-            3 => '[PLACEHOLDER] Kartu penjelasan edukatif 3 tentang pentingnya skrining dini dan nutrisi seimbang menunggu tinjauan konten final.',
+            1 => 'Kanker serviks tumbuh di leher rahim dan sebagian besar dipicu oleh infeksi virus HPV yang menetap, sehingga pencegahan sejak usia remaja sangat penting.',
+            2 => 'Vaksinasi HPV, dukungan orangtua, informasi tepercaya dari guru atau dokter, serta keyakinan diri membantu remaja terlindung sejak dini.',
+            3 => 'Biasakan pola hidup sehat, jauhi rokok, pilih pergaulan teman yang baik, dan lakukan skrining dini saat dewasa agar risiko kanker serviks dapat ditekan.',
         ];
 
         foreach ($facts as $urutan => $teks) {

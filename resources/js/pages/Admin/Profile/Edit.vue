@@ -262,7 +262,7 @@ const flashStatus = (page.props.flash as { status?: string | null } | undefined)
         <p class="text-xs text-muted-foreground">
             <Link
                 href="/admin"
-                class="font-semibold text-primary underline underline-offset-4"
+                class="font-semibold text-primary transition hover:opacity-80"
             >
                 ← Kembali ke Dasbor
             </Link>

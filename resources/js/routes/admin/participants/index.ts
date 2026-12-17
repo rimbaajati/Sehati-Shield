@@ -181,7 +181,7 @@ show.head = (args: { user: number | { id: number } } | [user: number | { id: num
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::password
- * @see app/Http/Controllers/Admin/ParticipantController.php:183
+ * @see app/Http/Controllers/Admin/ParticipantController.php:184
  * @route '/admin/peserta/{user}/reset-kata-sandi'
  */
 export const password = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ password.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::password
- * @see app/Http/Controllers/Admin/ParticipantController.php:183
+ * @see app/Http/Controllers/Admin/ParticipantController.php:184
  * @route '/admin/peserta/{user}/reset-kata-sandi'
  */
 password.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ password.url = (args: { user: number | { id: number } } | [user: number | { id: 
 
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::password
- * @see app/Http/Controllers/Admin/ParticipantController.php:183
+ * @see app/Http/Controllers/Admin/ParticipantController.php:184
  * @route '/admin/peserta/{user}/reset-kata-sandi'
  */
 password.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -239,7 +239,7 @@ password.post = (args: { user: number | { id: number } } | [user: number | { id:
 
     /**
 * @see \App\Http\Controllers\Admin\ParticipantController::password
- * @see app/Http/Controllers/Admin/ParticipantController.php:183
+ * @see app/Http/Controllers/Admin/ParticipantController.php:184
  * @route '/admin/peserta/{user}/reset-kata-sandi'
  */
     const passwordForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -249,7 +249,7 @@ password.post = (args: { user: number | { id: number } } | [user: number | { id:
 
             /**
 * @see \App\Http\Controllers\Admin\ParticipantController::password
- * @see app/Http/Controllers/Admin/ParticipantController.php:183
+ * @see app/Http/Controllers/Admin/ParticipantController.php:184
  * @route '/admin/peserta/{user}/reset-kata-sandi'
  */
         passwordForm.post = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -260,7 +260,7 @@ password.post = (args: { user: number | { id: number } } | [user: number | { id:
     password.form = passwordForm
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::destroy
- * @see app/Http/Controllers/Admin/ParticipantController.php:197
+ * @see app/Http/Controllers/Admin/ParticipantController.php:198
  * @route '/admin/peserta/{user}'
  */
 export const destroy = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -275,7 +275,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::destroy
- * @see app/Http/Controllers/Admin/ParticipantController.php:197
+ * @see app/Http/Controllers/Admin/ParticipantController.php:198
  * @route '/admin/peserta/{user}'
  */
 destroy.url = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -308,7 +308,7 @@ destroy.url = (args: { user: number | { id: number } } | [user: number | { id: n
 
 /**
 * @see \App\Http\Controllers\Admin\ParticipantController::destroy
- * @see app/Http/Controllers/Admin/ParticipantController.php:197
+ * @see app/Http/Controllers/Admin/ParticipantController.php:198
  * @route '/admin/peserta/{user}'
  */
 destroy.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -318,7 +318,7 @@ destroy.delete = (args: { user: number | { id: number } } | [user: number | { id
 
     /**
 * @see \App\Http\Controllers\Admin\ParticipantController::destroy
- * @see app/Http/Controllers/Admin/ParticipantController.php:197
+ * @see app/Http/Controllers/Admin/ParticipantController.php:198
  * @route '/admin/peserta/{user}'
  */
     const destroyForm = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -333,7 +333,7 @@ destroy.delete = (args: { user: number | { id: number } } | [user: number | { id
 
             /**
 * @see \App\Http\Controllers\Admin\ParticipantController::destroy
- * @see app/Http/Controllers/Admin/ParticipantController.php:197
+ * @see app/Http/Controllers/Admin/ParticipantController.php:198
  * @route '/admin/peserta/{user}'
  */
         destroyForm.delete = (args: { user: number | { id: number } } | [user: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

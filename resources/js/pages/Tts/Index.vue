@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowRight, Lock } from '@lucide/vue';
+import { ArrowLeft, ArrowRight, Lock } from '@lucide/vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
+import { index as gameIndex } from '@/routes/game';
 import type { ModuleJourneyItem } from '@/types/journey';
 
 defineProps<{
@@ -20,6 +21,17 @@ const statusLabel: Record<ModuleJourneyItem['status'], string> = {
     <Head title="Kuis TTS per Modul" />
 
     <div class="space-y-5">
+        <div>
+            <Link
+                :href="gameIndex()"
+                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-sm font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                data-test="tts-back-to-game"
+            >
+                <ArrowLeft class="size-4" aria-hidden="true" />
+                <span>Kembali ke Pusat Game</span>
+            </Link>
+        </div>
+
         <header class="sehati-card space-y-2 p-5 sm:p-6">
             <div class="flex items-center gap-2.5">
                 <CartoonIcon name="puzzle" size-class="size-6" />

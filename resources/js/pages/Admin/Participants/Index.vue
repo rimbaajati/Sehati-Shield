@@ -132,7 +132,7 @@ const headers = [
                 <td class="px-3.5 py-2.5">
                     <Link
                         :href="`/admin/peserta/${row.id}`"
-                        class="font-semibold text-primary underline underline-offset-4"
+                        class="font-semibold text-primary transition hover:opacity-80"
                     >
                         {{ row.username }}
                     </Link>

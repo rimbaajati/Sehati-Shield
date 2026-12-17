@@ -36,6 +36,12 @@ class ConsentController extends Controller
     public function store(StoreConsentRequest $request): RedirectResponse
     {
         $user = $request->user();
+        $history = $request->validated('hpv_vaccination_history');
+
+        if (is_string($history) && $history !== '') {
+            $user->hpv_vaccination_history = $history;
+            $user->save();
+        }
 
         if (! $user->hasRecordedConsent()) {
             Consent::create([

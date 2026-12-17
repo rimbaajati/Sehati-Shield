@@ -156,6 +156,7 @@ class ParticipantController extends Controller
                 'username' => $user->username,
                 'nickname' => $user->name,
                 'kelas' => $user->schoolClass?->name,
+                'riwayat_vaksinasi_hpv' => $user->hpv_vaccination_history,
                 'terdaftar' => $user->created_at?->toDateTimeString(),
                 'consent' => $user->latestConsent !== null
                     ? [

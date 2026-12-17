@@ -14,7 +14,7 @@ export type BottomNavTab = MainNavTabKey;
 
 const props = withDefaults(
     defineProps<{
-        activeTab?: BottomNavTab;
+        activeTab?: BottomNavTab | null;
         currentPath?: string;
         journeySummary?: JourneySummary | null;
     }>(),
@@ -25,9 +25,13 @@ const props = withDefaults(
     },
 );
 
-const resolvedTab = computed<BottomNavTab>(() =>
-    resolveMainNavTab(props.activeTab, props.currentPath),
-);
+const resolvedTab = computed<BottomNavTab | null>(() => {
+    if (props.activeTab === null) {
+        return null;
+    }
+
+    return resolveMainNavTab(props.activeTab, props.currentPath);
+});
 </script>
 
 <template>

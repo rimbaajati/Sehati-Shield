@@ -8,10 +8,10 @@ import CartoonIcon, {
 import JourneyCard from '@/components/JourneyCard.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import { index as belajarIndex } from '@/routes/belajar';
+import { index as gameIndex } from '@/routes/game';
 import { show as showHasil } from '@/routes/hasil';
 import { show as showPrivacy } from '@/routes/privacy';
 import { edit as editProfile } from '@/routes/profile';
-import { index as ttsIndex } from '@/routes/tts';
 import type {
     JourneyStepKey,
     JourneyStatus,
@@ -160,11 +160,11 @@ const quickShortcuts = computed<
             'border-status-active-border bg-status-active-bg text-status-active-text',
     },
     {
-        key: 'tts',
-        label: 'TTS',
-        sub: `Kuis ${completedModulesCount.value}/5 modul`,
-        href: ttsIndex.url(),
-        icon: 'puzzle',
+        key: 'game',
+        label: 'Game',
+        sub: 'TTS & Mini-Game',
+        href: gameIndex.url(),
+        icon: 'gamepad',
         toneClass: 'border-warning-border bg-warning-bg text-warning-text',
     },
     {
@@ -190,7 +190,7 @@ const quickShortcuts = computed<
 <template>
     <Head title="Beranda" />
 
-    <div class="space-y-4 sm:space-y-6">
+    <div class="min-w-0 space-y-4 sm:space-y-6">
         <div
             v-if="journeyLockMessage"
             role="alert"
@@ -250,12 +250,12 @@ const quickShortcuts = computed<
         <!-- Bento Hero: Kartu Ilustrasi Utama (kiri) + Kartu Progres & Modul Aktif (kanan) -->
         <section
             aria-label="Sorotan langkah belajar"
-            class="grid gap-3 sm:gap-4 lg:grid-cols-12"
+            class="grid min-w-0 gap-3 sm:gap-4 lg:grid-cols-12"
             data-test="beranda-hero-bento"
         >
             <!-- Kartu Hero Utama Berilustrasi -->
             <article
-                class="sehati-card relative min-h-[250px] overflow-hidden sm:min-h-[300px] lg:col-span-8 lg:min-h-[340px]"
+                class="sehati-card relative min-h-[250px] min-w-0 overflow-hidden sm:min-h-[300px] lg:col-span-8 lg:min-h-[340px]"
                 data-test="beranda-hero-card"
             >
                 <img
@@ -294,7 +294,7 @@ const quickShortcuts = computed<
                         </div>
 
                         <h2
-                            class="text-xl leading-tight font-extrabold sm:text-3xl"
+                            class="text-lg leading-tight font-extrabold break-words sm:text-3xl"
                         >
                             {{ heroCopy.title }}
                         </h2>
@@ -361,10 +361,12 @@ const quickShortcuts = computed<
             </article>
 
             <!-- Tumpukan 2 Kartu Samping -->
-            <div class="grid gap-4 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+            <div
+                class="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4 lg:col-span-4 lg:grid-cols-1"
+            >
                 <!-- Kartu Progres Berilustrasi (pengganti kartu 27° Sunny) -->
                 <article
-                    class="sehati-card relative overflow-hidden"
+                    class="sehati-card relative min-w-0 overflow-hidden"
                     data-test="beranda-progress-card"
                 >
                     <img
@@ -405,7 +407,7 @@ const quickShortcuts = computed<
 
                 <!-- Kartu Modul Aktif (pengganti Upcoming Trip) -->
                 <article
-                    class="sehati-card flex flex-col justify-between gap-3 bg-card p-4 sm:p-5"
+                    class="sehati-card flex min-w-0 flex-col justify-between gap-3 overflow-hidden bg-card p-4 sm:p-5"
                     data-test="beranda-module-summary"
                 >
                     <div class="flex items-center justify-between gap-2">
@@ -414,7 +416,7 @@ const quickShortcuts = computed<
                         </h3>
                         <Link
                             :href="belajarIndex.url()"
-                            class="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-primary hover:underline"
+                            class="inline-flex min-h-[36px] items-center gap-1 text-xs font-bold text-primary transition hover:opacity-80"
                         >
                             <span>Lihat Semua</span>
                             <ArrowRight class="size-3.5" aria-hidden="true" />
@@ -475,7 +477,8 @@ const quickShortcuts = computed<
                         Perjalanan Belajarmu
                     </h2>
                     <p class="text-xs text-text-muted">
-                        Ikuti 4 tahap berurutan dari Pretest sampai Posttest.
+                        Ikuti {{ journeyStatus.steps.length }} tahap berurutan
+                        dari Pretest sampai Posttest.
                     </p>
                 </div>
 
@@ -488,7 +491,7 @@ const quickShortcuts = computed<
                 </Link>
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <JourneyCard
                     v-for="(step, index) in journeyStatus.steps"
                     :key="step.key"
@@ -503,11 +506,11 @@ const quickShortcuts = computed<
         <!-- Bento Bawah: Inspirasi + Bar Akun/Privasi (kiri) & 4 Pintasan + Peta Modul (kanan) -->
         <section
             aria-label="Pintasan dan peta topik"
-            class="grid gap-4 lg:grid-cols-12"
+            class="grid min-w-0 gap-4 lg:grid-cols-12"
             data-test="beranda-bottom-bento"
         >
             <!-- Kolom Kiri (pengganti Travel Inspiration + mini bar bawah) -->
-            <div class="flex flex-col gap-4 lg:col-span-6">
+            <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
                 <article
                     class="sehati-card relative flex-1 overflow-hidden"
                     data-test="beranda-inspiration-card"
@@ -588,7 +591,7 @@ const quickShortcuts = computed<
             </div>
 
             <!-- Kolom Kanan (pengganti 4 ikon cepat + Explore the Map) -->
-            <div class="flex flex-col gap-4 lg:col-span-6">
+            <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
                 <div
                     class="grid grid-cols-2 gap-3 sm:grid-cols-4"
                     data-test="beranda-quick-shortcuts"
@@ -597,7 +600,7 @@ const quickShortcuts = computed<
                         v-for="item in quickShortcuts"
                         :key="item.key"
                         :href="item.href"
-                        class="sehati-card flex min-h-[44px] flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:-translate-y-0.5"
+                        class="sehati-card flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1.5 p-3 text-center transition hover:-translate-y-0.5"
                         :data-test="`beranda-shortcut-${item.key}`"
                     >
                         <span
@@ -622,7 +625,7 @@ const quickShortcuts = computed<
                 </div>
 
                 <article
-                    class="sehati-card relative flex-1 overflow-hidden"
+                    class="sehati-card relative min-w-0 flex-1 overflow-hidden"
                     data-test="beranda-module-map-card"
                 >
                     <img

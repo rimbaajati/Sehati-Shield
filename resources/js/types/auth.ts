@@ -6,6 +6,7 @@ export type User = {
     username: string;
     role: UserRole;
     class_id: number | null;
+    hpv_vaccination_history?: 'pernah' | 'belum_pernah' | null;
     email: string | null;
     has_consent?: boolean;
     created_at: string;

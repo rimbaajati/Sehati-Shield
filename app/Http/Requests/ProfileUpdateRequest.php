@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Concerns\ProfileValidationRules;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
@@ -28,7 +30,14 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules();
+        return [
+            ...$this->profileRules(),
+            'hpv_vaccination_history' => [
+                'nullable',
+                'string',
+                Rule::in([User::HPV_VACCINATION_PERNAH, User::HPV_VACCINATION_BELUM]),
+            ],
+        ];
     }
 
     /**
@@ -40,6 +49,7 @@ class ProfileUpdateRequest extends FormRequest
             'name.regex' => 'Nama panggilan hanya boleh berisi huruf, angka, dan spasi.',
             'name.min' => 'Nama panggilan minimal 2 karakter.',
             'name.max' => 'Nama panggilan maksimal 24 karakter.',
+            'hpv_vaccination_history.in' => 'Pilih riwayat vaksinasi HPV: Pernah atau Belum pernah.',
         ];
     }
 }

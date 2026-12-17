@@ -168,13 +168,24 @@
     }
 
     a[href],
+    a[href]:hover,
+    a[href]:focus,
     button:not(:disabled),
+    button:not(:disabled):hover,
     summary,
     select:not(:disabled),
     input[type='checkbox']:not(:disabled),
     input[type='radio']:not(:disabled),
     label[for] {
         cursor: pointer;
+    }
+
+    a,
+    a:hover,
+    a:focus,
+    button,
+    button:hover {
+        text-decoration: none;
     }
 
     button:disabled,
@@ -279,4 +290,36 @@
 .sehati-tap-target {
     min-height: var(--tap-target-min);
     min-width: var(--tap-target-min);
+}
+
+.sehati-logo-cartoon-outline {
+    filter: drop-shadow(1px 0 0 #111111) drop-shadow(-1px 0 0 #111111)
+        drop-shadow(0 1px 0 #111111) drop-shadow(0 -1px 0 #111111)
+        drop-shadow(0 2px 0 rgba(17, 17, 17, 0.35));
+}
+
+.sehati-logo-cartoon-outline-sm {
+    filter: drop-shadow(0.65px 0 0 #111111) drop-shadow(-0.65px 0 0 #111111)
+        drop-shadow(0 0.65px 0 #111111) drop-shadow(0 -0.65px 0 #111111)
+        drop-shadow(0 1.5px 0 rgba(17, 17, 17, 0.3));
+}
+
+.sehati-auth-pill-input {
+    background: linear-gradient(90deg, #3b1254 0%, #6b1d7c 55%, #86198f 100%);
+}
+
+.sehati-auth-pill-input:-webkit-autofill,
+.sehati-auth-pill-input:-webkit-autofill:hover,
+.sehati-auth-pill-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    -webkit-box-shadow: 0 0 0 1000px #4c1664 inset;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.sehati-auth-pill-btn {
+    background: linear-gradient(90deg, #3b1254 0%, #6b1d7c 55%, #86198f 100%);
+}
+
+.sehati-auth-pill-btn:hover:not(:disabled) {
+    background: linear-gradient(90deg, #4c166b 0%, #7e22ce 55%, #a21caf 100%);
 }

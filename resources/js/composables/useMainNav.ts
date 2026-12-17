@@ -1,11 +1,11 @@
 import type { CartoonIconName } from '@/components/CartoonIcon.vue';
 import { beranda } from '@/routes';
 import { index as belajarIndex } from '@/routes/belajar';
+import { index as gameIndex } from '@/routes/game';
 import { show as showHasil } from '@/routes/hasil';
-import { index as ttsIndex } from '@/routes/tts';
 import type { JourneySummary } from '@/types/journey';
 
-export type MainNavTabKey = 'beranda' | 'belajar' | 'tts' | 'hasil';
+export type MainNavTabKey = 'beranda' | 'belajar' | 'game' | 'hasil';
 
 export type MainNavTabItem = {
     key: MainNavTabKey;
@@ -22,13 +22,14 @@ export const MAIN_NAV_TABS: MainNavTabItem[] = [
         href: belajarIndex.url(),
         icon: 'book',
     },
-    { key: 'tts', label: 'TTS', href: ttsIndex.url(), icon: 'puzzle' },
+    { key: 'game', label: 'Game', href: gameIndex.url(), icon: 'gamepad' },
     { key: 'hasil', label: 'Hasil', href: showHasil.url(), icon: 'chart' },
 ];
 
 export const MAIN_NAV_COMPONENTS = [
     'Beranda',
     'Belajar',
+    'Game',
     'Tts',
     'Hasil',
 ] as const;
@@ -42,18 +43,29 @@ export function normalizeNavPath(rawPath: string): string {
 export function resolveMainNavTabFromComponent(
     componentName?: string | null,
 ): MainNavTabKey | null {
-    switch (componentName) {
-        case 'Beranda':
-            return 'beranda';
-        case 'Belajar':
-            return 'belajar';
-        case 'Tts':
-            return 'tts';
-        case 'Hasil':
-            return 'hasil';
-        default:
-            return null;
+    if (!componentName) {
+        return null;
     }
+
+    if (componentName === 'Beranda') {
+        return 'beranda';
+    }
+    if (componentName === 'Belajar' || componentName.startsWith('Belajar/')) {
+        return 'belajar';
+    }
+    if (
+        componentName === 'Game' ||
+        componentName.startsWith('Game/') ||
+        componentName === 'Tts' ||
+        componentName.startsWith('Tts/')
+    ) {
+        return 'game';
+    }
+    if (componentName === 'Hasil') {
+        return 'hasil';
+    }
+
+    return null;
 }
 
 export function resolveMainNavTab(
@@ -72,8 +84,13 @@ export function resolveMainNavTab(
     if (path === '/belajar' || path.startsWith('/belajar/')) {
         return 'belajar';
     }
-    if (path === '/tts' || path.startsWith('/tts/')) {
-        return 'tts';
+    if (
+        path === '/game' ||
+        path.startsWith('/game/') ||
+        path === '/tts' ||
+        path.startsWith('/tts/')
+    ) {
+        return 'game';
     }
     if (path === '/hasil' || path.startsWith('/hasil/')) {
         return 'hasil';
@@ -91,11 +108,6 @@ export function isMainNavTabLocked(
     }
 
     if (tabKey === 'belajar') {
-        return !journeySummary.pretestTerkirim;
-    }
-
-    // Kuis TTS melekat pada tiap modul, jadi tab TTS hanya terkunci sebelum pretest.
-    if (tabKey === 'tts') {
         return !journeySummary.pretestTerkirim;
     }
 

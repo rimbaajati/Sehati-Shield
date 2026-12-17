@@ -24,7 +24,7 @@ const toggleLockedReason = () => {
 <template>
     <article
         :class="[
-            'flex h-full flex-col justify-between gap-3 rounded-[var(--radius-card)] border-2 p-3.5 transition',
+            'flex h-full min-w-0 flex-col justify-between gap-3 rounded-[var(--radius-card)] border-2 p-3.5 transition',
             step.status === 'selesai'
                 ? 'border-status-done-border bg-status-done-bg/85 shadow-[var(--shadow-card)]'
                 : step.status === 'berjalan'

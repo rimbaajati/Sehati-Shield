@@ -120,7 +120,7 @@ const flashStatus = computed(() => page.props.flash?.status);
             <footer class="text-center">
                 <Link
                     :href="showPrivacy()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-medium text-primary underline underline-offset-4"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 px-3 text-xs font-medium text-primary transition hover:opacity-80"
                 >
                     <ShieldCheck class="size-4" aria-hidden="true" />
                     <span>Baca Kebijakan Privasi</span>

@@ -4,10 +4,11 @@ import {
     AlertCircle,
     ArrowRight,
     ArrowLeft,
+    Clock,
     Play,
     RotateCcw,
 } from '@lucide/vue';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import Board from '@/components/Board.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import ClueBar from '@/components/ClueBar.vue';
@@ -17,13 +18,32 @@ import type { ArrowDirectionKey } from '@/composables/useCrossword';
 import { useCrossword } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import { beranda } from '@/routes';
+import { index as gameIndex } from '@/routes/game';
 import { index as ttsIndex } from '@/routes/tts';
 
-const fillUrl = computed(() => `/tts/${props.moduleNumber}/isi`);
-const checkUrl = computed(() => `/tts/${props.moduleNumber}/periksa`);
-const hintUrl = computed(() => `/tts/${props.moduleNumber}/hint`);
-const revealUrl = computed(() => `/tts/${props.moduleNumber}/ungkap`);
-const resetUrl = computed(() => `/tts/${props.moduleNumber}/ulangi`);
+const props = withDefaults(
+    defineProps<{
+        moduleNumber: number;
+        passingPercent: number;
+        board: CrosswordBoardData;
+        isFullPuzzle?: boolean;
+    }>(),
+    {
+        isFullPuzzle: false,
+    },
+);
+
+const isFullMode = computed(
+    () => props.isFullPuzzle || props.moduleNumber === 0,
+);
+const basePath = computed(() =>
+    isFullMode.value ? '/game/crossword' : `/tts/${props.moduleNumber}`,
+);
+const fillUrl = computed(() => `${basePath.value}/isi`);
+const checkUrl = computed(() => `${basePath.value}/periksa`);
+const hintUrl = computed(() => `${basePath.value}/hint`);
+const revealUrl = computed(() => `${basePath.value}/ungkap`);
+const resetUrl = computed(() => `${basePath.value}/ulangi`);
 import type {
     CrosswordBoardData,
     CrosswordEntriesMap,
@@ -31,11 +51,40 @@ import type {
     CrosswordWordSpec,
 } from '@/types/crossword';
 
-const props = defineProps<{
-    moduleNumber: number;
-    passingPercent: number;
-    board: CrosswordBoardData;
-}>();
+const TEN_MINUTES_SECONDS = 600;
+const secondsLeft = ref<number>(TEN_MINUTES_SECONDS);
+let timerHandle: ReturnType<typeof setInterval> | null = null;
+
+const formattedTimer = computed(() => {
+    const mins = Math.floor(secondsLeft.value / 60);
+    const secs = secondsLeft.value % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+});
+
+const stopTimer = () => {
+    if (timerHandle !== null) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+    }
+};
+
+const startTimerIfFullMode = () => {
+    if (!isFullMode.value || isCompleted.value || timerHandle !== null) {
+        return;
+    }
+
+    timerHandle = setInterval(() => {
+        if (secondsLeft.value > 0) {
+            secondsLeft.value -= 1;
+        } else {
+            stopTimer();
+        }
+    }, 1000);
+};
+
+onUnmounted(() => {
+    stopTimer();
+});
 
 const boardData = props.board;
 
@@ -137,6 +186,15 @@ if (crossword) {
             const dirLabel =
                 word.direction === 'mendatar' ? 'Mendatar' : 'Menurun';
             liveAnnouncement.value = `${word.number} ${dirLabel}: ${word.clue} (${word.length} huruf)`;
+        },
+    );
+
+    watch(
+        () => isCompleted.value,
+        (done) => {
+            if (done) {
+                stopTimer();
+            }
         },
     );
 }
@@ -421,6 +479,12 @@ const handleReset = async (asPlayAgain = false) => {
             started.value = true;
         }
 
+        if (isFullMode.value) {
+            stopTimer();
+            secondsLeft.value = TEN_MINUTES_SECONDS;
+            startTimerIfFullMode();
+        }
+
         feedbackMessage.value = 'Papan dikosongkan. Selamat mengisi kembali.';
         liveAnnouncement.value = feedbackMessage.value;
         await nextTick();
@@ -437,7 +501,11 @@ const handleReset = async (asPlayAgain = false) => {
 </script>
 
 <template>
-    <Head title="Teka-Teki Silang (TTS)" />
+    <Head
+        :title="
+            isFullMode ? 'Crossword Puzzle (20 Soal)' : 'Teka-Teki Silang (TTS)'
+        "
+    />
 
     <div class="space-y-5">
         <header class="sehati-card space-y-2 p-5 sm:p-6">
@@ -446,32 +514,68 @@ const handleReset = async (asPlayAgain = false) => {
                     <CartoonIcon name="puzzle" size-class="size-6" />
                     <div>
                         <p class="text-xs font-semibold text-primary">
-                            Kuis Modul {{ moduleNumber }}
+                            {{
+                                isFullMode
+                                    ? 'Pencegahan Kanker Serviks pada Remaja'
+                                    : `Kuis Modul ${moduleNumber}`
+                            }}
                         </p>
                         <h1 class="text-xl font-bold text-foreground">
-                            Teka-Teki Silang (TTS)
+                            {{
+                                isFullMode
+                                    ? 'Crossword Puzzle (20 Soal)'
+                                    : 'Teka-Teki Silang (TTS)'
+                            }}
                         </h1>
                     </div>
                 </div>
-                <span
-                    v-if="isCompleted"
-                    class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
-                    data-test="tts-completed-badge"
-                >
-                    <CartoonIcon name="check" size-class="size-4" />
-                    <span>Kuis Selesai</span>
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span
+                        v-if="isFullMode && started && !isCompleted"
+                        :class="[
+                            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold',
+                            secondsLeft <= 60
+                                ? 'border-warning-border bg-warning-bg text-warning-text'
+                                : 'border-info-border bg-info-bg text-info-text',
+                        ]"
+                        data-test="tts-full-timer"
+                    >
+                        <Clock class="size-3.5" aria-hidden="true" />
+                        <span>{{ formattedTimer }}</span>
+                    </span>
+                    <span
+                        v-if="isCompleted"
+                        class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
+                        data-test="tts-completed-badge"
+                    >
+                        <CartoonIcon name="check" size-class="size-4" />
+                        <span>{{
+                            isFullMode ? '20/20 Kata Selesai' : 'Kuis Selesai'
+                        }}</span>
+                    </span>
+                </div>
             </div>
             <p class="text-sm leading-relaxed text-text-secondary">
-                Selesaikan minimal
-                <strong>{{ passingPercent }}% kata benar</strong> agar Modul
-                {{ moduleNumber }} dinyatakan selesai.
+                <template v-if="isFullMode">
+                    Isilah seluruh <strong>20 kata</strong> (mendatar dan
+                    menurun) secara mandiri. Tiap jawaban benar bernilai
+                    <strong>1 poin</strong> (waktu pencocokan 10 menit).
+                </template>
+                <template v-else>
+                    Selesaikan minimal
+                    <strong>{{ passingPercent }}% kata benar</strong> agar Modul
+                    {{ moduleNumber }} dinyatakan selesai.
+                </template>
             </p>
             <Link
-                :href="ttsIndex()"
-                class="inline-flex text-xs font-semibold text-primary underline underline-offset-4"
+                :href="isFullMode ? gameIndex() : ttsIndex()"
+                class="inline-flex text-xs font-semibold text-primary transition hover:opacity-80"
             >
-                ← Semua kuis TTS modul
+                {{
+                    isFullMode
+                        ? '← Kembali ke Pusat Game'
+                        : '← Semua kuis TTS modul'
+                }}
             </Link>
         </header>
 
@@ -486,13 +590,17 @@ const handleReset = async (asPlayAgain = false) => {
                     class="space-y-2 text-sm leading-relaxed text-text-secondary"
                 >
                     <h2 class="text-base font-semibold text-foreground">
-                        Cara Bermain Singkat
+                        Petunjuk Pengerjaan
                     </h2>
                     <ul class="list-disc space-y-1.5 pl-5">
                         <li>
-                            Ketuk kotak huruf di papan atau pilih petunjuk
-                            mendatar dan menurun, lalu ketik satu huruf kapital
-                            per kotak.
+                            Kerjakan secara mandiri. Isilah kotak teka-teki
+                            silang (mendatar dan menurun) sesuai petunjuk di
+                            bawah ini.
+                        </li>
+                        <li>
+                            Jangan khawatir salah, ayo coba! Setiap jawaban
+                            ditulis <strong>satu kata tanpa spasi</strong>.
                         </li>
                         <li>
                             Mengetuk kotak persimpangan yang sama atau menekan
@@ -505,7 +613,7 @@ const handleReset = async (asPlayAgain = false) => {
                             <strong>Hint</strong> (maksimal
                             {{ hintLimit }} huruf per percobaan).
                         </li>
-                        <li>
+                        <li v-if="!isFullMode">
                             Capai minimal
                             <strong>{{ passingPercent }}% kata benar</strong>
                             tanpa memakai
@@ -520,7 +628,10 @@ const handleReset = async (asPlayAgain = false) => {
                         type="button"
                         class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
                         data-test="tts-start-btn"
-                        @click="startOrResumeGame"
+                        @click="
+                            startOrResumeGame();
+                            startTimerIfFullMode();
+                        "
                     >
                         <Play class="size-4" aria-hidden="true" />
                         <span>
@@ -565,7 +676,11 @@ const handleReset = async (asPlayAgain = false) => {
                                 id="tts-completion-heading"
                                 class="text-lg font-bold text-status-done-text"
                             >
-                                Hebat! Kuis TTS Modul {{ moduleNumber }} Selesai
+                                {{
+                                    isFullMode
+                                        ? 'Hebat! Crossword Puzzle 20 Soal Selesai'
+                                        : `Hebat! Kuis TTS Modul ${moduleNumber} Selesai`
+                                }}
                             </h2>
                             <p class="text-sm leading-relaxed text-foreground">
                                 Kamu mengisi
@@ -573,9 +688,12 @@ const handleReset = async (asPlayAgain = false) => {
                                     {{ boardData.words.length }} dari
                                     {{ boardData.words.length }} kata
                                 </strong>
-                                dengan tepat. Modul
-                                {{ moduleNumber }} dinyatakan selesai dan modul
-                                berikutnya terbuka.
+                                dengan tepat ({{ boardData.words.length }}
+                                poin).
+                                <template v-if="!isFullMode">
+                                    Modul {{ moduleNumber }} dinyatakan selesai
+                                    dan modul berikutnya terbuka.
+                                </template>
                             </p>
                         </div>
                     </div>
@@ -604,11 +722,15 @@ const handleReset = async (asPlayAgain = false) => {
 
                     <div class="flex flex-wrap gap-2.5 pt-1">
                         <Link
-                            :href="beranda()"
+                            :href="isFullMode ? gameIndex() : beranda()"
                             class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
                             data-test="tts-next-module-link"
                         >
-                            <span>Kembali ke Beranda</span>
+                            <span>{{
+                                isFullMode
+                                    ? 'Kembali ke Pusat Game'
+                                    : 'Kembali ke Beranda'
+                            }}</span>
                             <ArrowRight class="size-4" aria-hidden="true" />
                         </Link>
                         <button
@@ -715,53 +837,30 @@ const handleReset = async (asPlayAgain = false) => {
             </section>
         </template>
 
-        <section aria-labelledby="extra-modes-heading" class="space-y-3">
-            <h2
-                id="extra-modes-heading"
-                class="text-base font-bold text-foreground"
-            >
-                Mode tambahan
-            </h2>
-
-            <div class="grid gap-3 sm:grid-cols-2">
-                <article
-                    aria-disabled="true"
-                    class="rounded-[var(--radius-card)] border border-status-locked-border bg-status-locked-bg/80 p-4 opacity-90"
+        <section
+            v-if="!isFullMode"
+            aria-labelledby="extra-modes-heading"
+            class="sehati-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"
+        >
+            <div class="space-y-0.5">
+                <h2
+                    id="extra-modes-heading"
+                    class="text-sm font-bold text-foreground"
                 >
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-semibold text-foreground">
-                            Sambung &amp; Susun Huruf
-                        </h3>
-                        <span
-                            class="rounded-full border border-status-locked-border bg-card px-2.5 py-0.5 text-xs font-semibold text-status-locked-text"
-                        >
-                            Segera hadir
-                        </span>
-                    </div>
-                    <p class="mt-2 text-xs leading-relaxed text-text-muted">
-                        Mode latihan kata tambahan (Fase 2).
-                    </p>
-                </article>
-
-                <article
-                    aria-disabled="true"
-                    class="rounded-[var(--radius-card)] border border-status-locked-border bg-status-locked-bg/80 p-4 opacity-90"
-                >
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-sm font-semibold text-foreground">
-                            Tebak Kata Rahasia
-                        </h3>
-                        <span
-                            class="rounded-full border border-status-locked-border bg-card px-2.5 py-0.5 text-xs font-semibold text-status-locked-text"
-                        >
-                            Segera hadir
-                        </span>
-                    </div>
-                    <p class="mt-2 text-xs leading-relaxed text-text-muted">
-                        Tebak kata bertema kesehatan dalam 6 percobaan (Fase 2).
-                    </p>
-                </article>
+                    Ingin Tantangan TTS Lengkap 20 Soal atau Mini-Game Lain?
+                </h2>
+                <p class="text-xs text-text-muted">
+                    Buka Pusat Game Edukasi untuk memainkan Crossword Puzzle 20
+                    soal, Mitos vs Fakta, Cocokkan Kartu, dan Perisai Sehat.
+                </p>
             </div>
+            <Link
+                :href="gameIndex()"
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-4 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-muted"
+            >
+                <span>Buka Pusat Game</span>
+                <ArrowRight class="size-4" aria-hidden="true" />
+            </Link>
         </section>
     </div>
 </template>

@@ -21,6 +21,8 @@ class UpdateSettingRequest extends FormRequest
             Setting::KEY_MODULES_SEQUENTIAL => ['required', 'boolean'],
             Setting::KEY_TTS_HINT_LIMIT => ['required', 'integer', 'min:0', 'max:20'],
             Setting::KEY_TTS_PASSING_PERCENT => ['required', 'integer', 'min:1', 'max:100'],
+            Setting::KEY_POSTTEST_MIN_DAYS => ['nullable', 'integer', 'min:0', 'max:30'],
+            Setting::KEY_POSTTEST_OPEN_AT => ['nullable', 'date'],
         ];
     }
 
@@ -35,6 +37,10 @@ class UpdateSettingRequest extends FormRequest
             'tts_hint_limit.integer' => 'Batas hint TTS harus berupa angka.',
             'tts_hint_limit.min' => 'Batas hint TTS minimal 0.',
             'tts_hint_limit.max' => 'Batas hint TTS maksimal 20.',
+            'posttest_min_days.integer' => 'Jeda hari posttest harus berupa angka.',
+            'posttest_min_days.min' => 'Jeda hari posttest minimal 0 hari.',
+            'posttest_min_days.max' => 'Jeda hari posttest maksimal 30 hari.',
+            'posttest_open_at.date' => 'Tanggal buka posttest tidak valid.',
         ];
     }
 }

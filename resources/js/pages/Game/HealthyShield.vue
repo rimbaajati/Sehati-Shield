@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import BinaryChoiceGame, {
+    type BinaryChoiceCard,
+} from '@/components/game/BinaryChoiceGame.vue';
+import type { HealthyShieldItem, MiniGameStats } from '@/types/game';
+
+const props = defineProps<{
+    items: HealthyShieldItem[];
+    stats: MiniGameStats;
+}>();
+
+const cards = computed<BinaryChoiceCard[]>(() =>
+    props.items.map((item) => ({
+        id: item.id,
+        prompt: item.label,
+        correctSide: item.isShield ? 'left' : 'right',
+        explanation: item.explanation,
+    })),
+);
+</script>
+
+<template>
+    <BinaryChoiceGame
+        game-type="healthy_shield"
+        page-title="Perisai Sehat"
+        subtitle="Pilah apakah kebiasaan ini termasuk Perisai Sehat atau Faktor Risiko."
+        icon="shield"
+        :cards="cards"
+        left-label="Perisai Sehat"
+        right-label="Faktor Risiko"
+        :initial-stats="stats"
+    />
+</template>

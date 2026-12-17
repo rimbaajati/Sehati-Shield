@@ -13,6 +13,7 @@ const props = defineProps<{
         username: string;
         nickname: string;
         kelas: string | null;
+        riwayat_vaksinasi_hpv: string | null;
         terdaftar: string | null;
         consent: {
             text_version: string;
@@ -88,7 +89,7 @@ const formatNumber = (value: number | null): string =>
             <div>
                 <Link
                     href="/admin/peserta"
-                    class="text-xs font-semibold text-primary underline underline-offset-4"
+                    class="text-xs font-semibold text-primary transition hover:opacity-80"
                 >
                     ← Kembali ke daftar peserta
                 </Link>
@@ -108,7 +109,7 @@ const formatNumber = (value: number | null): string =>
         </div>
 
         <section
-            class="sehati-card grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4"
+            class="sehati-card grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-5"
         >
             <div>
                 <p class="text-xs text-muted-foreground">Nama panggilan</p>
@@ -118,6 +119,21 @@ const formatNumber = (value: number | null): string =>
                 <p class="text-xs text-muted-foreground">Kelas</p>
                 <p class="text-sm font-semibold">
                     {{ participant.kelas ?? '—' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-xs text-muted-foreground">
+                    Riwayat Vaksinasi HPV
+                </p>
+                <p class="text-sm font-semibold">
+                    {{
+                        participant.riwayat_vaksinasi_hpv === 'pernah'
+                            ? 'Pernah'
+                            : participant.riwayat_vaksinasi_hpv ===
+                                'belum_pernah'
+                              ? 'Belum pernah'
+                              : '—'
+                    }}
                 </p>
             </div>
             <div>

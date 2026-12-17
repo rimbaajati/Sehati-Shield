@@ -2,40 +2,39 @@
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { LogOut } from '@lucide/vue';
 import { computed } from 'vue';
-import BottomNav from '@/components/BottomNav.vue';
 import AppLogo from '@/components/AppLogo.vue';
+import BottomNav from '@/components/BottomNav.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
+import ParticipantProfileMenu from '@/components/ParticipantProfileMenu.vue';
 import {
-    MAIN_NAV_COMPONENTS,
     resolveMainNavTab,
     resolveMainNavTabFromComponent,
     type MainNavTabKey,
 } from '@/composables/useMainNav';
 import { beranda, logout } from '@/routes';
 import { show as showPrivacy } from '@/routes/privacy';
-import { edit as editProfile } from '@/routes/profile';
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const journey = computed(() => page.props.journey);
 
 const isParticipant = computed(() => user.value?.role === 'peserta');
 
-const showMainNav = computed(() => {
-    if (!isParticipant.value) {
-        return false;
+const showMainNav = computed(() => isParticipant.value);
+
+const activeMainTab = computed<MainNavTabKey | null>(() => {
+    const fromComponent = resolveMainNavTabFromComponent(page.component);
+    if (fromComponent !== null) {
+        return fromComponent;
     }
 
-    return (MAIN_NAV_COMPONENTS as readonly string[]).includes(page.component);
+    if (page.component) {
+        return null;
+    }
+
+    return resolveMainNavTab(undefined, page.url);
 });
-
-const activeMainTab = computed<MainNavTabKey>(
-    () =>
-        resolveMainNavTabFromComponent(page.component) ??
-        resolveMainNavTab(undefined, page.url),
-);
-
-const isProfilePage = computed(() => page.component === 'Profile');
 
 const handleLogout = () => {
     router.flushAll();
@@ -44,87 +43,102 @@ const handleLogout = () => {
 
 <template>
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
-        <header class="sehati-header-gradient shadow-[var(--shadow-card)]">
-            <div
-                class="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6"
+        <div class="sticky top-0 z-30">
+            <header
+                class="sehati-header-gradient relative overflow-hidden shadow-[0_4px_0_rgba(63,29,13,0.16)]"
             >
-                <Link
-                    :href="beranda()"
-                    class="inline-flex min-h-[44px] items-center gap-2.5 font-semibold text-brand-on-gradient"
+                <div
+                    class="pointer-events-none absolute -top-10 -left-10 size-36 rounded-full bg-white/15 blur-xl"
+                    aria-hidden="true"
+                />
+                <div
+                    class="pointer-events-none absolute -right-8 -bottom-10 size-40 rounded-full bg-[#ff4fa3]/30 blur-xl"
+                    aria-hidden="true"
+                />
+                <div
+                    class="pointer-events-none absolute top-2 right-1/3 size-3 rounded-full bg-white/25"
+                    aria-hidden="true"
+                />
+                <div
+                    class="pointer-events-none absolute bottom-2 left-1/3 size-2 rounded-full bg-white/20"
+                    aria-hidden="true"
+                />
+
+                <div
+                    class="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 sm:py-3"
                 >
-                    <span
-                        class="flex size-10 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card p-1 shadow-[0_2px_0_var(--color-card-lip)]"
-                        aria-hidden="true"
+                    <Link
+                        :href="beranda()"
+                        class="group inline-flex min-h-[44px] items-center gap-3 font-semibold text-brand-on-gradient"
                     >
                         <AppLogo
                             variant="mark"
-                            class="size-full object-contain"
+                            class="sehati-logo-cartoon-outline-sm size-11 shrink-0 object-contain transition-transform duration-150 group-hover:scale-105 group-hover:-rotate-3 sm:size-12"
                             alt=""
+                            aria-hidden="true"
                         />
-                    </span>
-                    <div class="leading-tight">
-                        <span
-                            class="block font-display text-base font-bold tracking-tight"
-                        >
-                            SEHATI
-                        </span>
-                        <span
-                            v-if="user"
-                            class="block text-xs text-brand-on-gradient/90"
-                            data-test="header-username"
-                        >
-                            @{{ user.username }}
-                        </span>
-                    </div>
-                </Link>
-
-                <nav
-                    aria-label="Navigasi akun"
-                    class="flex items-center gap-1.5"
-                >
-                    <Link
-                        v-if="isParticipant"
-                        :href="editProfile()"
-                        :aria-current="isProfilePage ? 'page' : undefined"
-                        aria-label="Profil akun"
-                        :class="[
-                            'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-medium text-brand-on-gradient transition',
-                            isProfilePage
-                                ? 'border-brand-on-gradient bg-brand-on-gradient/30 font-bold'
-                                : 'border-brand-on-gradient/30 bg-brand-on-gradient/15 hover:bg-brand-on-gradient/25',
-                        ]"
-                        data-test="header-profile-link"
-                    >
-                        <CartoonIcon name="user" size-class="size-5" />
-                        <span class="hidden sm:inline">Profil</span>
+                        <div class="leading-tight">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="block font-display text-lg font-extrabold tracking-wide sm:text-xl"
+                                >
+                                    SEHATI
+                                </span>
+                                <span
+                                    v-if="journey"
+                                    class="hidden items-center gap-1 rounded-full border-[1.5px] border-cartoon-outline bg-[#fff9ec] px-2 py-0.5 text-[11px] font-extrabold text-[#3f1d0d] shadow-[0_2px_0_rgba(63,29,13,0.3)] [text-shadow:none] sm:inline-flex"
+                                >
+                                    <CartoonIcon
+                                        name="sparkles"
+                                        size-class="size-3.5"
+                                    />
+                                    <span>{{ journey.progressPercent }}%</span>
+                                </span>
+                            </div>
+                            <span
+                                v-if="user"
+                                class="mt-0.5 inline-flex items-center rounded-full border border-cartoon-outline/75 bg-[#3f1d0d]/35 px-2.5 py-0.5 text-xs font-bold text-brand-on-gradient shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+                                data-test="header-username"
+                            >
+                                @{{ user.username }}
+                            </span>
+                        </div>
                     </Link>
 
-                    <Link
-                        :href="logout()"
-                        method="post"
-                        as="button"
-                        @click="handleLogout"
-                        aria-label="Keluar dari akun"
-                        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-brand-on-gradient/30 bg-brand-on-gradient/10 px-3 text-sm font-medium text-brand-on-gradient transition hover:bg-brand-on-gradient/25"
-                        data-test="logout-button"
+                    <nav
+                        aria-label="Navigasi akun"
+                        class="flex items-center gap-2"
                     >
-                        <LogOut class="size-4" aria-hidden="true" />
-                        <span>Keluar</span>
-                    </Link>
-                </nav>
-            </div>
-        </header>
+                        <ParticipantProfileMenu v-if="isParticipant" />
 
-        <DesktopNav
-            v-if="showMainNav"
-            :active-tab="activeMainTab"
-            :current-path="page.url"
-            :journey-summary="page.props.journey"
-        />
+                        <Link
+                            v-else
+                            :href="logout()"
+                            method="post"
+                            as="button"
+                            @click="handleLogout"
+                            aria-label="Keluar dari akun"
+                            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-[#be125c] px-3 text-sm font-extrabold text-white shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-[#e11d74] active:translate-y-[1px] active:shadow-[0_1px_0_var(--color-cartoon-outline)]"
+                            data-test="logout-button"
+                        >
+                            <LogOut class="size-4" aria-hidden="true" />
+                            <span>Keluar</span>
+                        </Link>
+                    </nav>
+                </div>
+            </header>
+
+            <DesktopNav
+                v-if="showMainNav"
+                :active-tab="activeMainTab"
+                :current-path="page.url"
+                :journey-summary="page.props.journey"
+            />
+        </div>
 
         <main
             :class="[
-                'mx-auto w-full max-w-5xl flex-1 px-4 py-5 sm:px-6',
+                'mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-5 sm:px-6',
                 showMainNav ? 'pb-24 md:pb-8' : 'pb-8',
             ]"
         >
@@ -143,7 +157,7 @@ const handleLogout = () => {
                 <span>SEHATI — Edukasi Pencegahan Kanker Serviks</span>
                 <Link
                     :href="showPrivacy()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary underline underline-offset-4"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80"
                 >
                     <CartoonIcon name="shield" size-class="size-4" />
                     <span>Kebijakan Privasi</span>

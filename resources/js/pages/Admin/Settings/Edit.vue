@@ -10,6 +10,8 @@ const props = defineProps<{
         modules_sequential: boolean;
         tts_hint_limit: number;
         tts_passing_percent: number;
+        posttest_min_days: number;
+        posttest_open_at: string;
     };
     instrumentVersion: string;
     logs: AdminPage<{
@@ -33,6 +35,8 @@ const form = useForm({
     modules_sequential: props.settings.modules_sequential,
     tts_hint_limit: props.settings.tts_hint_limit,
     tts_passing_percent: props.settings.tts_passing_percent,
+    posttest_min_days: props.settings.posttest_min_days ?? 0,
+    posttest_open_at: props.settings.posttest_open_at ?? '',
 });
 
 const submit = () => {
@@ -190,6 +194,76 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                         {{ form.errors.tts_passing_percent }}
                     </span>
                 </label>
+
+                <div
+                    class="space-y-3 rounded-xl border border-border bg-secondary/40 p-4"
+                >
+                    <p class="text-sm font-bold text-foreground">
+                        Jadwal Pembukaan Posttest
+                    </p>
+
+                    <label class="block space-y-1">
+                        <span
+                            class="block text-sm font-semibold text-foreground"
+                        >
+                            Jeda hari setelah Pretest (hari)
+                        </span>
+                        <input
+                            v-model.number="form.posttest_min_days"
+                            type="number"
+                            min="0"
+                            max="30"
+                            class="min-h-11 w-32 rounded-md border border-input bg-card px-3 text-sm"
+                            data-test="setting-posttest-min-days"
+                        />
+                        <span class="block text-xs text-muted-foreground">
+                            Isi <strong>0</strong> agar Posttest langsung
+                            terbuka setelah 5 modul selesai, atau isi
+                            <strong>6</strong> / <strong>7</strong> untuk jadwal
+                            hari ke-7 setelah Pretest.
+                        </span>
+                        <span
+                            v-if="form.errors.posttest_min_days"
+                            class="block text-xs text-danger-text"
+                        >
+                            {{ form.errors.posttest_min_days }}
+                        </span>
+                    </label>
+
+                    <label class="block space-y-1">
+                        <span
+                            class="block text-sm font-semibold text-foreground"
+                        >
+                            Tanggal &amp; jam buka serentak (opsional)
+                        </span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input
+                                v-model="form.posttest_open_at"
+                                type="datetime-local"
+                                class="min-h-11 rounded-md border border-input bg-card px-3 text-sm"
+                                data-test="setting-posttest-open-at"
+                            />
+                            <button
+                                v-if="form.posttest_open_at"
+                                type="button"
+                                class="min-h-11 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary"
+                                @click="form.posttest_open_at = ''"
+                            >
+                                Kosongkan tanggal
+                            </button>
+                        </div>
+                        <span class="block text-xs text-muted-foreground">
+                            Bila diisi, semua peserta baru bisa membuka Posttest
+                            mulai tanggal dan jam ini.
+                        </span>
+                        <span
+                            v-if="form.errors.posttest_open_at"
+                            class="block text-xs text-danger-text"
+                        >
+                            {{ form.errors.posttest_open_at }}
+                        </span>
+                    </label>
+                </div>
 
                 <div
                     class="rounded-xl border border-border bg-secondary/40 p-3 text-xs"

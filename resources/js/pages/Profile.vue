@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Form, Head, Link, usePage } from '@inertiajs/vue3';
-import { ArrowLeft, CheckCircle2, UserCircle2 } from '@lucide/vue';
+import { ArrowLeft, CheckCircle2, ShieldCheck, UserCircle2 } from '@lucide/vue';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { beranda } from '@/routes';
+import { show as showPrivacy } from '@/routes/privacy';
 
 defineProps<{
     className: string | null;
@@ -84,6 +85,18 @@ const flashStatus = computed(() => page.props.flash?.status);
                         {{ className ?? 'Mandiri (tanpa kelas)' }}
                     </dd>
                 </div>
+                <div v-if="user?.hpv_vaccination_history">
+                    <dt class="text-xs text-muted-foreground">
+                        Riwayat Vaksinasi HPV
+                    </dt>
+                    <dd class="mt-0.5 font-semibold text-foreground">
+                        {{
+                            user.hpv_vaccination_history === 'pernah'
+                                ? 'Pernah'
+                                : 'Belum pernah'
+                        }}
+                    </dd>
+                </div>
                 <div v-if="latestConsent">
                     <dt class="text-xs text-muted-foreground">
                         Persetujuan Data
@@ -121,6 +134,43 @@ const flashStatus = computed(() => page.props.flash?.status);
                     <InputError :message="errors.name" />
                 </div>
 
+                <fieldset class="grid gap-2">
+                    <legend class="text-sm font-medium text-foreground">
+                        Riwayat Vaksinasi HPV
+                    </legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <label
+                            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground"
+                        >
+                            <input
+                                type="radio"
+                                name="hpv_vaccination_history"
+                                value="pernah"
+                                :checked="
+                                    user?.hpv_vaccination_history === 'pernah'
+                                "
+                                class="size-4 accent-primary"
+                            />
+                            <span>Pernah</span>
+                        </label>
+                        <label
+                            class="flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground"
+                        >
+                            <input
+                                type="radio"
+                                name="hpv_vaccination_history"
+                                value="belum_pernah"
+                                :checked="
+                                    user?.hpv_vaccination_history !== 'pernah'
+                                "
+                                class="size-4 accent-primary"
+                            />
+                            <span>Belum pernah</span>
+                        </label>
+                    </div>
+                    <InputError :message="errors.hpv_vaccination_history" />
+                </fieldset>
+
                 <Button
                     type="submit"
                     class="sehati-btn-primary rounded-xl px-5 text-sm font-semibold"
@@ -133,7 +183,28 @@ const flashStatus = computed(() => page.props.flash?.status);
             </Form>
         </section>
 
-        <section class="sehati-card p-5 sm:p-6">
+        <section id="pengaturan" class="sehati-card space-y-5 p-5 sm:p-6">
+            <div
+                class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-secondary/70 p-4"
+            >
+                <div class="space-y-0.5">
+                    <h2 class="text-sm font-bold text-foreground">
+                        Pengaturan &amp; Privasi Akun
+                    </h2>
+                    <p class="text-xs text-muted-foreground">
+                        Pelajari bagaimana SEHATI menjaga kerahasiaan data
+                        peserta.
+                    </p>
+                </div>
+                <Link
+                    :href="showPrivacy()"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-primary transition hover:bg-secondary"
+                >
+                    <ShieldCheck class="size-4" aria-hidden="true" />
+                    <span>Kebijakan Privasi</span>
+                </Link>
+            </div>
+
             <DeleteUser />
         </section>
     </div>

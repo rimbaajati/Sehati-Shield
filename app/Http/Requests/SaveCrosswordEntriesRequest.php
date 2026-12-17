@@ -49,10 +49,11 @@ class SaveCrosswordEntriesRequest extends FormRequest
                     return;
                 }
 
-                // Papan TTS kini per modul: nomor modul diambil dari rute.
-                $moduleNumber = (int) $this->route('no');
+                // Papan TTS per modul memakai parameter {no} (1..5), sedangkan papan lengkap memakai rute tanpa {no} (0).
+                $routeNo = $this->route('no');
+                $moduleNumber = $routeNo === null ? 0 : (int) $routeNo;
 
-                if ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES) {
+                if ($routeNo !== null && ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES)) {
                     $validator->errors()->add('entries', 'Modul TTS tidak dikenali.');
 
                     return;

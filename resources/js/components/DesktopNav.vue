@@ -12,7 +12,7 @@ import type { JourneySummary } from '@/types/journey';
 
 const props = withDefaults(
     defineProps<{
-        activeTab?: MainNavTabKey;
+        activeTab?: MainNavTabKey | null;
         currentPath?: string;
         journeySummary?: JourneySummary | null;
     }>(),
@@ -23,9 +23,13 @@ const props = withDefaults(
     },
 );
 
-const resolvedTab = computed<MainNavTabKey>(() =>
-    resolveMainNavTab(props.activeTab, props.currentPath),
-);
+const resolvedTab = computed<MainNavTabKey | null>(() => {
+    if (props.activeTab === null) {
+        return null;
+    }
+
+    return resolveMainNavTab(props.activeTab, props.currentPath);
+});
 </script>
 
 <template>

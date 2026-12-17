@@ -14,6 +14,7 @@ use App\Http\Controllers\AssessmentController;
 use App\Http\Controllers\BelajarController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\ConsentController;
+use App\Http\Controllers\GameController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\ExportController as GuruExportController;
 use App\Http\Controllers\Guru\ParticipantController as GuruParticipantController;
@@ -71,6 +72,28 @@ Route::middleware(['auth', 'consent'])->group(function () {
             ->name('belajar.position');
         // Kuis modul kini berupa TTS di /tts/{no}; rute kuis pilihan ganda dihapus.
     });
+
+    Route::get('/game', [GameController::class, 'index'])->name('game.index');
+    Route::get('/game/crossword', [GameController::class, 'crossword'])->name('game.crossword');
+    Route::put('/game/crossword/isi', [GameController::class, 'crosswordFill'])
+        ->middleware('throttle:tts-fill')
+        ->name('game.crossword.fill');
+    Route::post('/game/crossword/periksa', [GameController::class, 'crosswordCheck'])
+        ->middleware('throttle:tts-action')
+        ->name('game.crossword.check');
+    Route::post('/game/crossword/hint', [GameController::class, 'crosswordHint'])
+        ->middleware('throttle:tts-action')
+        ->name('game.crossword.hint');
+    Route::post('/game/crossword/ungkap', [GameController::class, 'crosswordReveal'])
+        ->middleware('throttle:tts-action')
+        ->name('game.crossword.reveal');
+    Route::post('/game/crossword/ulangi', [GameController::class, 'crosswordReset'])
+        ->middleware('throttle:tts-action')
+        ->name('game.crossword.reset');
+    Route::get('/game/mitos-fakta', [GameController::class, 'mythFact'])->name('game.myth-fact');
+    Route::get('/game/cocokkan-kartu', [GameController::class, 'memoryMatch'])->name('game.memory-match');
+    Route::get('/game/perisai-sehat', [GameController::class, 'healthyShield'])->name('game.healthy-shield');
+    Route::post('/game/{gameType}/selesai', [GameController::class, 'complete'])->name('game.complete');
 
     Route::get('/tts', [TtsController::class, 'index'])->name('tts.index');
     Route::get('/tts/{no}', [TtsController::class, 'show'])->name('tts.show');
@@ -163,7 +186,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/ekspor', [AdminExportController::class, 'index'])->name('exports.index');
     Route::get('/ekspor/{jenis}', [AdminExportController::class, 'download'])
-        ->whereIn('jenis', ['peserta', 'butir', 'kuis', 'tts', 'rekap-kelas'])
+        ->whereIn('jenis', ['peserta', 'responden', 'butir', 'kuis', 'tts', 'rekap-kelas'])
         ->middleware('throttle:admin-export')
         ->name('exports.download');
 

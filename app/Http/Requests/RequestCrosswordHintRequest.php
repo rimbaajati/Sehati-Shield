@@ -48,9 +48,10 @@ class RequestCrosswordHintRequest extends FormRequest
                     return;
                 }
 
-                $moduleNumber = (int) $this->route('no');
+                $routeNo = $this->route('no');
+                $moduleNumber = $routeNo === null ? 0 : (int) $routeNo;
 
-                if ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES) {
+                if ($routeNo !== null && ($moduleNumber < 1 || $moduleNumber > JourneyService::TOTAL_MODULES)) {
                     $validator->errors()->add('cell', 'Modul TTS tidak dikenali.');
 
                     return;

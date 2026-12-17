@@ -22,11 +22,17 @@ final class CrosswordService
 {
     public const string GAME_TYPE = 'crossword';
 
+    public const string FULL_GAME_TYPE = 'crossword_full';
+
     /**
-     * Papan TTS milik satu modul. Setiap modul punya papan sendiri.
+     * Papan TTS milik satu modul (1..5), atau papan lengkap 20 kata (moduleNumber = 0).
      */
     public function layout(int $moduleNumber): CrosswordLayout
     {
+        if ($moduleNumber === 0) {
+            return CrosswordLayout::fromWords(self::officialFullWords());
+        }
+
         $words = CrosswordWord::query()
             ->where('module_number', $moduleNumber)
             ->orderBy('row')
@@ -35,6 +41,37 @@ final class CrosswordService
             ->get();
 
         return CrosswordLayout::fromWords($words);
+    }
+
+    /**
+     * Susunan resmi 20 kata Crossword Puzzle Pencegahan Kanker Serviks dalam satu papan utuh (18x15).
+     *
+     * @return list<array{direction: 'mendatar'|'menurun', answer: string, row: int, col: int, clue: string}>
+     */
+    public static function officialFullWords(): array
+    {
+        return [
+            ['direction' => 'menurun', 'answer' => 'TEMAN', 'row' => 0, 'col' => 1, 'clue' => 'Pilihlah ... bergaul yang baik agar kamu terhindar dari perilaku berisiko'],
+            ['direction' => 'menurun', 'answer' => 'KANKER', 'row' => 0, 'col' => 5, 'clue' => 'Penyakit serius karena sel tubuh tumbuh tidak normal dan tidak terkendali'],
+            ['direction' => 'menurun', 'answer' => 'VAKSIN', 'row' => 0, 'col' => 7, 'clue' => 'Suntikan untuk melindungi tubuh dari virus HPV'],
+            ['direction' => 'menurun', 'answer' => 'RAHIM', 'row' => 0, 'col' => 11, 'clue' => 'Kanker serviks tumbuh di leher ...'],
+            ['direction' => 'mendatar', 'answer' => 'KEKEBALAN', 'row' => 1, 'col' => 0, 'clue' => 'Daya tahan tubuh untuk melawan penyakit'],
+            ['direction' => 'menurun', 'answer' => 'PASANGAN', 'row' => 1, 'col' => 13, 'clue' => 'Sering berganti-ganti ... saat dewasa membuat risiko tertular HPV lebih besar'],
+            ['direction' => 'mendatar', 'answer' => 'SERVIKS', 'row' => 3, 'col' => 7, 'clue' => 'Nama lain leher rahim, bagian tubuh perempuan yang bisa terkena kanker ini'],
+            ['direction' => 'mendatar', 'answer' => 'SKRINING', 'row' => 5, 'col' => 3, 'clue' => 'Pemeriksaan ke tenaga kesehatan untuk mengecek lebih awal, dilakukan saat dewasa'],
+            ['direction' => 'menurun', 'answer' => 'INFEKSI', 'row' => 5, 'col' => 6, 'clue' => 'Kondisi saat virus atau kuman masuk dan menetap di dalam tubuh'],
+            ['direction' => 'menurun', 'answer' => 'DOKTER', 'row' => 7, 'col' => 0, 'clue' => 'Tenaga kesehatan yang bisa kamu tanya tentang vaksin'],
+            ['direction' => 'menurun', 'answer' => 'KEYAKINAN', 'row' => 7, 'col' => 3, 'clue' => 'Rasa percaya bahwa kamu mampu melakukan sesuatu'],
+            ['direction' => 'menurun', 'answer' => 'INFORMASI', 'row' => 7, 'col' => 11, 'clue' => 'Carilah ... yang benar dari sumber yang bisa dipercaya'],
+            ['direction' => 'mendatar', 'answer' => 'PENCEGAHAN', 'row' => 8, 'col' => 2, 'clue' => 'Usaha supaya penyakit tidak datang'],
+            ['direction' => 'menurun', 'answer' => 'HPV', 'row' => 8, 'col' => 9, 'clue' => 'Nama virus yang menjadi penyebab utama kanker serviks (3 huruf)'],
+            ['direction' => 'menurun', 'answer' => 'SEHAT', 'row' => 9, 'col' => 14, 'clue' => 'Biasakan hidup ... untuk mencegah kanker serviks'],
+            ['direction' => 'mendatar', 'answer' => 'EDUKASI', 'row' => 11, 'col' => 0, 'clue' => 'Kegiatan belajar tentang kesehatan, seperti yang sedang kamu ikuti sekarang'],
+            ['direction' => 'mendatar', 'answer' => 'REMAJA', 'row' => 12, 'col' => 9, 'clue' => 'Sebutan untuk anak seusia kamu, yang penting belajar mencegah kanker serviks'],
+            ['direction' => 'menurun', 'answer' => 'ROKOK', 'row' => 13, 'col' => 1, 'clue' => 'Barang berbahaya yang membuat tubuh lemah melawan virus; jauhi ya!'],
+            ['direction' => 'menurun', 'answer' => 'GURU', 'row' => 13, 'col' => 7, 'clue' => 'Orang yang mengajar di sekolah dan bisa memberi saran kesehatan'],
+            ['direction' => 'mendatar', 'answer' => 'ORANGTUA', 'row' => 14, 'col' => 1, 'clue' => 'Ayah dan ibu, yang perlu setuju agar kamu bisa divaksin'],
+        ];
     }
 
     public function hintLimit(): int
@@ -416,16 +453,23 @@ final class CrosswordService
     {
         return GameProgress::query()
             ->where('user_id', $user->id)
-            ->where('game_type', self::GAME_TYPE)
+            ->where('game_type', $this->gameTypeForModule($moduleNumber))
             ->where('module_number', $moduleNumber)
             ->first();
     }
 
+    private function gameTypeForModule(int $moduleNumber): string
+    {
+        return $moduleNumber === 0 ? self::FULL_GAME_TYPE : self::GAME_TYPE;
+    }
+
     private function lockOrCreateProgress(User $user, int $moduleNumber): GameProgress
     {
+        $gameType = $this->gameTypeForModule($moduleNumber);
+
         $progress = GameProgress::query()
             ->where('user_id', $user->id)
-            ->where('game_type', self::GAME_TYPE)
+            ->where('game_type', $gameType)
             ->where('module_number', $moduleNumber)
             ->lockForUpdate()
             ->first();
@@ -437,7 +481,7 @@ final class CrosswordService
         GameProgress::query()->firstOrCreate(
             [
                 'user_id' => $user->id,
-                'game_type' => self::GAME_TYPE,
+                'game_type' => $gameType,
                 'module_number' => $moduleNumber,
             ],
             [
@@ -451,7 +495,7 @@ final class CrosswordService
 
         return GameProgress::query()
             ->where('user_id', $user->id)
-            ->where('game_type', self::GAME_TYPE)
+            ->where('game_type', $gameType)
             ->where('module_number', $moduleNumber)
             ->lockForUpdate()
             ->firstOrFail();

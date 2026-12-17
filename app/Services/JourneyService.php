@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Assessment;
 use App\Models\Module;
 use App\Models\Setting;
 use App\Models\User;
@@ -10,6 +11,7 @@ use App\Services\Journey\JourneyStep;
 use App\Services\Journey\ModuleJourneyItem;
 use App\Services\Journey\StepAccessDecision;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class JourneyService
 {
@@ -44,8 +46,8 @@ class JourneyService
 
         $hasConsent = $user->consents->whereNotNull('consented_at')->isNotEmpty();
 
-        $pretestSubmitted = $user->assessments
-            ->firstWhere('type', 'pre')?->status === 'submitted';
+        $pretestRecord = $user->assessments->firstWhere('type', 'pre');
+        $pretestSubmitted = $pretestRecord?->status === 'submitted';
 
         $posttestSubmitted = $user->assessments
             ->firstWhere('type', 'post')?->status === 'submitted';
@@ -163,19 +165,27 @@ class JourneyService
             progressText: "{$completedModulesCount} dari ".self::TOTAL_MODULES.' modul',
         );
 
+        $posttestScheduleLock = $this->resolvePosttestScheduleLock($pretestRecord, $allModulesCompleted, $posttestSubmitted);
+
+        $posttestLocked = ! $allModulesCompleted || $posttestScheduleLock !== null;
+
         $posttestStep = new JourneyStep(
             key: 'posttest',
             label: 'Posttest Self-Efficacy',
-            status: ! $allModulesCompleted
-                ? self::STATUS_TERKUNCI
-                : ($posttestSubmitted ? self::STATUS_SELESAI : self::STATUS_BERJALAN),
-            lockedReason: $allModulesCompleted
+            status: $posttestSubmitted
+                ? self::STATUS_SELESAI
+                : ($posttestLocked ? self::STATUS_TERKUNCI : self::STATUS_BERJALAN),
+            lockedReason: $posttestSubmitted
                 ? null
-                : 'Selesaikan kelima modul (termasuk kuis TTS tiap modul) dulu untuk membuka posttest.',
+                : (! $allModulesCompleted
+                    ? 'Selesaikan kelima modul (termasuk kuis TTS tiap modul) dulu untuk membuka posttest.'
+                    : ($posttestScheduleLock['reason'] ?? null)),
             href: '/posttest',
             progressText: $posttestSubmitted
                 ? 'Selesai dikerjakan'
-                : ($allModulesCompleted ? 'Siap dikerjakan' : 'Menunggu 5 modul'),
+                : (! $allModulesCompleted
+                    ? 'Menunggu 5 modul'
+                    : ($posttestScheduleLock['progressText'] ?? 'Siap dikerjakan')),
         );
 
         // Langkah perjalanan kini: pretest, 5 modul (kuis TTS termasuk di dalamnya), posttest.
@@ -217,8 +227,8 @@ class JourneyService
             'gameProgress',
         ]);
 
-        $pretestSubmitted = $user->assessments
-            ->firstWhere('type', 'pre')?->status === 'submitted';
+        $pretestRecord = $user->assessments->firstWhere('type', 'pre');
+        $pretestSubmitted = $pretestRecord?->status === 'submitted';
 
         $posttestSubmitted = $user->assessments
             ->firstWhere('type', 'post')?->status === 'submitted';
@@ -416,5 +426,59 @@ class JourneyService
         }
 
         $user->loadMissing($relations);
+    }
+
+    /**
+     * Menghitung apakah jadwal admin masih menahan pembukaan Posttest (misal hari ke-7 atau tanggal tertentu).
+     *
+     * @return array{reason: string, progressText: string}|null
+     */
+    private function resolvePosttestScheduleLock(
+        ?Assessment $pretestRecord,
+        bool $allModulesCompleted,
+        bool $posttestSubmitted,
+    ): ?array {
+        if (! $allModulesCompleted || $posttestSubmitted) {
+            return null;
+        }
+
+        $now = now();
+        $unlockAt = null;
+        $hasTimeComponent = false;
+
+        $openAtRaw = trim(Setting::str(Setting::KEY_POSTTEST_OPEN_AT, ''));
+        if ($openAtRaw !== '') {
+            try {
+                $parsedOpenAt = Carbon::parse($openAtRaw);
+                if ($now->lt($parsedOpenAt)) {
+                    $unlockAt = $parsedOpenAt;
+                    $hasTimeComponent = true;
+                }
+            } catch (\Throwable) {
+                // Abaikan nilai tanggal tidak valid dari konfigurasi lama.
+            }
+        }
+
+        $minDays = max(0, Setting::int(Setting::KEY_POSTTEST_MIN_DAYS, 0));
+        if ($minDays > 0 && $pretestRecord?->submitted_at !== null) {
+            $dayUnlock = $pretestRecord->submitted_at->copy()->addDays($minDays)->startOfDay();
+            if ($now->lt($dayUnlock) && ($unlockAt === null || $dayUnlock->gt($unlockAt))) {
+                $unlockAt = $dayUnlock;
+                $hasTimeComponent = false;
+            }
+        }
+
+        if ($unlockAt === null) {
+            return null;
+        }
+
+        $formatted = $hasTimeComponent
+            ? $unlockAt->format('d/m/Y H:i')
+            : $unlockAt->format('d/m/Y');
+
+        return [
+            'reason' => "Posttest dijadwalkan terbuka pada {$formatted} sesuai pengaturan admin.",
+            'progressText' => "Dibuka {$unlockAt->format('d/m/Y')}",
+        ];
     }
 }

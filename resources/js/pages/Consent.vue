@@ -30,6 +30,9 @@ const justRegistered = computed(() =>
 
 const form = useForm({
     agreed: false,
+    hpv_vaccination_history:
+        user.value?.hpv_vaccination_history ??
+        ('belum_pernah' as 'pernah' | 'belum_pernah'),
 });
 
 const submit = () => {
@@ -183,7 +186,7 @@ const handleLogout = () => {
                     >
                     <Link
                         :href="showPrivacy()"
-                        class="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-semibold text-primary underline underline-offset-4"
+                        class="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-semibold text-primary transition hover:opacity-80"
                     >
                         <ShieldCheck class="size-4" aria-hidden="true" />
                         <span>Kebijakan Privasi</span>
@@ -212,6 +215,51 @@ const handleLogout = () => {
                 </div>
 
                 <form v-else @submit.prevent="submit" class="space-y-4">
+                    <fieldset
+                        class="space-y-2 rounded-xl border border-border bg-card p-3.5"
+                    >
+                        <legend
+                            class="px-1 text-sm font-semibold text-foreground"
+                        >
+                            Riwayat Vaksinasi HPV (Karakteristik Responden)
+                        </legend>
+                        <p class="text-xs text-muted-foreground">
+                            Apakah kamu pernah mendapatkan vaksinasi HPV
+                            sebelumnya?
+                        </p>
+                        <div class="grid gap-2 pt-1 sm:grid-cols-2">
+                            <label
+                                class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground transition hover:bg-secondary"
+                            >
+                                <input
+                                    v-model="form.hpv_vaccination_history"
+                                    type="radio"
+                                    name="hpv_vaccination_history"
+                                    value="pernah"
+                                    class="size-4 accent-primary"
+                                    data-test="hpv-history-pernah"
+                                />
+                                <span>Pernah</span>
+                            </label>
+                            <label
+                                class="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-secondary/60 px-3 py-2 text-sm font-medium text-foreground transition hover:bg-secondary"
+                            >
+                                <input
+                                    v-model="form.hpv_vaccination_history"
+                                    type="radio"
+                                    name="hpv_vaccination_history"
+                                    value="belum_pernah"
+                                    class="size-4 accent-primary"
+                                    data-test="hpv-history-belum"
+                                />
+                                <span>Belum pernah</span>
+                            </label>
+                        </div>
+                        <InputError
+                            :message="form.errors.hpv_vaccination_history"
+                        />
+                    </fieldset>
+
                     <div class="rounded-xl border border-border bg-card p-3.5">
                         <Label
                             for="agreed"

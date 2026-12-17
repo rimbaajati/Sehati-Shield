@@ -69,6 +69,7 @@ test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment 
     expect(CrosswordWord::query()->distinct()->pluck('answer')->count())->toBe(20);
 
     foreach (CrosswordFact::orderBy('urutan')->get() as $fact) {
-        expect($fact->teks)->toStartWith('[PLACEHOLDER]');
+        expect($fact->teks)->not->toBeEmpty()
+            ->and($fact->teks)->not->toContain('[PLACEHOLDER]');
     }
 });

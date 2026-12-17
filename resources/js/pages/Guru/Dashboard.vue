@@ -168,7 +168,7 @@ const formatDecimal = (value: number | null): string =>
                     </h2>
                     <Link
                         href="/guru/peserta"
-                        class="text-xs font-semibold text-primary underline underline-offset-4"
+                        class="text-xs font-semibold text-primary transition hover:opacity-80"
                     >
                         Lihat peserta
                     </Link>

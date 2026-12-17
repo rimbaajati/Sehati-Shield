@@ -34,28 +34,28 @@ describe('BottomNav', () => {
 
         const berandaTab = wrapper.get('[data-test="bottom-nav-beranda"]');
         const belajarTab = wrapper.get('[data-test="bottom-nav-belajar"]');
-        const ttsTab = wrapper.get('[data-test="bottom-nav-tts"]');
+        const gameTab = wrapper.get('[data-test="bottom-nav-game"]');
         const hasilTab = wrapper.get('[data-test="bottom-nav-hasil"]');
 
         expect(berandaTab.attributes('aria-current')).toBeUndefined();
         expect(belajarTab.attributes('aria-current')).toBe('page');
-        expect(ttsTab.attributes('aria-current')).toBeUndefined();
+        expect(gameTab.attributes('aria-current')).toBeUndefined();
         expect(hasilTab.attributes('aria-current')).toBeUndefined();
         expect(wrapper.text()).toContain('Beranda');
         expect(wrapper.text()).toContain('Belajar');
-        expect(wrapper.text()).toContain('TTS');
+        expect(wrapper.text()).toContain('Game');
         expect(wrapper.text()).toContain('Hasil');
     });
 
-    it('supports explicit activeTab prop for TTS and Hasil', () => {
+    it('supports explicit activeTab prop for Game and Hasil', () => {
         const wrapper = mount(BottomNav, {
-            props: { activeTab: 'tts' },
+            props: { activeTab: 'game' },
             global: { stubs: { Link: LinkStub } },
         });
 
         expect(
             wrapper
-                .get('[data-test="bottom-nav-tts"]')
+                .get('[data-test="bottom-nav-game"]')
                 .attributes('aria-current'),
         ).toBe('page');
         expect(
@@ -78,7 +78,7 @@ describe('BottomNav', () => {
 describe('DesktopNav', () => {
     it('renders 4 tabs only for tablet/desktop viewports and marks active tab via aria-current', () => {
         const wrapper = mount(DesktopNav, {
-            props: { currentPath: '/tts' },
+            props: { currentPath: '/game' },
             global: { stubs: { Link: LinkStub } },
         });
 
@@ -89,7 +89,7 @@ describe('DesktopNav', () => {
 
         expect(
             wrapper
-                .get('[data-test="desktop-nav-tts"]')
+                .get('[data-test="desktop-nav-game"]')
                 .attributes('aria-current'),
         ).toBe('page');
         expect(
@@ -99,7 +99,7 @@ describe('DesktopNav', () => {
         ).toBeUndefined();
         expect(wrapper.text()).toContain('Beranda');
         expect(wrapper.text()).toContain('Belajar');
-        expect(wrapper.text()).toContain('TTS');
+        expect(wrapper.text()).toContain('Game');
         expect(wrapper.text()).toContain('Hasil');
     });
 
@@ -129,8 +129,8 @@ describe('DesktopNav', () => {
             wrapper.find('[data-test="desktop-nav-lock-belajar"]').exists(),
         ).toBe(true);
         expect(
-            wrapper.find('[data-test="desktop-nav-lock-tts"]').exists(),
-        ).toBe(true);
+            wrapper.find('[data-test="desktop-nav-lock-game"]').exists(),
+        ).toBe(false);
 
         await wrapper.setProps({ currentPath: '/hasil#ringkasan' });
         expect(
@@ -144,15 +144,29 @@ describe('DesktopNav', () => {
                 .attributes('aria-current'),
         ).toBe('page');
     });
+
+    it('renders nav bar with no active tab when activeTab is explicitly null', () => {
+        const wrapper = mount(DesktopNav, {
+            props: { activeTab: null, currentPath: '/profil' },
+            global: { stubs: { Link: LinkStub } },
+        });
+
+        expect(wrapper.find('[data-test="desktop-nav"]').exists()).toBe(true);
+        expect(wrapper.find('[aria-current="page"]').exists()).toBe(false);
+    });
 });
 
 describe('useMainNav helpers', () => {
     it('resolves tab keys cleanly from URL paths, query strings, and component names', () => {
         expect(resolveMainNavTab(undefined, '/belajar?page=2')).toBe('belajar');
-        expect(resolveMainNavTab(undefined, '/tts/#top')).toBe('tts');
+        expect(resolveMainNavTab(undefined, '/game/mitos-fakta')).toBe('game');
+        expect(resolveMainNavTab(undefined, '/tts/#top')).toBe('game');
         expect(resolveMainNavTab(undefined, '/hasil/')).toBe('hasil');
         expect(resolveMainNavTab(undefined, '/belajaran-lain')).toBe('beranda');
-        expect(resolveMainNavTabFromComponent('Tts')).toBe('tts');
+        expect(resolveMainNavTabFromComponent('Game/Index')).toBe('game');
+        expect(resolveMainNavTabFromComponent('Tts')).toBe('game');
+        expect(resolveMainNavTabFromComponent('Tts/Show')).toBe('game');
+        expect(resolveMainNavTabFromComponent('Belajar/Show')).toBe('belajar');
         expect(resolveMainNavTabFromComponent('Profile')).toBeNull();
 
         expect(
@@ -165,11 +179,11 @@ describe('useMainNav helpers', () => {
             }),
         ).toBe(true);
         expect(
-            isMainNavTabLocked('tts', {
-                progressPercent: 50,
-                pretestTerkirim: true,
+            isMainNavTabLocked('game', {
+                progressPercent: 0,
+                pretestTerkirim: false,
                 posttestTerkirim: false,
-                semuaModulSelesai: true,
+                semuaModulSelesai: false,
                 crosswordSelesai: false,
             }),
         ).toBe(false);
@@ -285,6 +299,7 @@ describe('CartoonIcon', () => {
             'home',
             'book',
             'puzzle',
+            'gamepad',
             'chart',
             'award',
             'lock',

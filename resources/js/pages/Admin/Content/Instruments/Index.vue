@@ -149,7 +149,7 @@ defineProps<{
         <p class="text-xs text-muted-foreground">
             <Link
                 href="/admin/rekap"
-                class="font-semibold text-primary underline underline-offset-4"
+                class="font-semibold text-primary transition hover:opacity-80"
             >
                 Lihat distribusi skor di halaman Rekap
             </Link>

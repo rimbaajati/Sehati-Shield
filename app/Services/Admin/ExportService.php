@@ -7,6 +7,7 @@ use App\Models\GameProgress;
 use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\User;
+use App\Services\CrosswordService;
 use Illuminate\Support\Collection;
 
 /**
@@ -15,10 +16,11 @@ use Illuminate\Support\Collection;
  */
 class ExportService
 {
-    public const TYPES = ['peserta', 'butir', 'kuis', 'tts', 'rekap-kelas'];
+    public const TYPES = ['peserta', 'responden', 'butir', 'kuis', 'tts', 'rekap-kelas'];
 
     public function __construct(
         private readonly AdminMetricsService $metrics,
+        private readonly CrosswordService $crosswordService,
     ) {}
 
     public static function anonymizedCode(int $userId): string
@@ -34,6 +36,7 @@ class ExportService
     {
         return match ($type) {
             'peserta' => $this->peserta($filters),
+            'responden' => $this->responden($filters),
             'butir' => $this->butir($filters),
             'kuis' => $this->kuis($filters),
             'tts' => $this->tts($filters),
@@ -101,6 +104,83 @@ class ExportService
                 'pretest_total', 'pretest_rata', 'pretest_waktu',
                 'posttest_total', 'posttest_rata', 'posttest_waktu',
                 'selisih_total', 'modul_selesai', 'tts_selesai', 'dibuat_pada',
+            ],
+            'rows' => $rows,
+        ];
+    }
+
+    /**
+     * Ekspor karakteristik responden (riwayat vaksinasi HPV, kategori skor < 72,9, selisih hari, skor TTS 20 soal).
+     *
+     * @param  array{from?: string|null, to?: string|null, class_id?: int|null}  $filters
+     * @return array{headers: list<string>, rows: list<list<string|int|float|null>>}
+     */
+    public function responden(array $filters = []): array
+    {
+        $users = $this->participants($filters);
+
+        $assessments = Assessment::query()
+            ->whereIn('user_id', $users->pluck('id'))
+            ->get()
+            ->groupBy(fn (Assessment $a) => $a->user_id.'|'.$a->type);
+
+        $fullCrosswords = GameProgress::query()
+            ->whereIn('user_id', $users->pluck('id'))
+            ->where('game_type', CrosswordService::FULL_GAME_TYPE)
+            ->where('module_number', 0)
+            ->get()
+            ->keyBy('user_id');
+
+        $layout = $this->crosswordService->layout(0);
+        $rows = [];
+
+        foreach ($users as $user) {
+            $pre = $assessments->get($user->id.'|pre')?->first();
+            $post = $assessments->get($user->id.'|post')?->first();
+
+            $preTotal = $pre !== null && $pre->status === 'submitted' ? (int) $pre->total_score : null;
+            $postTotal = $post !== null && $post->status === 'submitted' ? (int) $post->total_score : null;
+
+            $preCat = $preTotal === null
+                ? null
+                : ($preTotal >= AdminMetricsService::SELF_EFFICACY_THRESHOLD ? 'tinggi' : 'rendah');
+            $postCat = $postTotal === null
+                ? null
+                : ($postTotal >= AdminMetricsService::SELF_EFFICACY_THRESHOLD ? 'tinggi' : 'rendah');
+
+            $daysBetween = $pre?->submitted_at !== null && $post?->submitted_at !== null
+                ? (int) $pre->submitted_at->startOfDay()->diffInDays($post->submitted_at->startOfDay())
+                : null;
+
+            $fullGame = $fullCrosswords->get($user->id);
+            $entries = $fullGame !== null ? ($fullGame->saved_entries ?? []) : [];
+            $cleanEntries = [];
+            foreach ($entries as $k => $v) {
+                $cleanEntries[$k] = strtoupper(trim($v));
+            }
+            $correctWords = $fullGame !== null ? $layout->countCorrectWords($cleanEntries) : 0;
+
+            $rows[] = [
+                self::anonymizedCode((int) $user->id),
+                $user->schoolClass?->name,
+                $user->hpv_vaccination_history,
+                $preTotal,
+                $preCat,
+                $postTotal,
+                $postCat,
+                $daysBetween,
+                $correctWords,
+                $fullGame?->is_completed ? 1 : 0,
+            ];
+        }
+
+        return [
+            'headers' => [
+                'kode_peserta', 'kelas', 'riwayat_vaksinasi_hpv',
+                'pretest_total', 'pretest_kategori',
+                'posttest_total', 'posttest_kategori',
+                'selisih_hari_pre_post',
+                'tts_lengkap_kata_benar', 'tts_lengkap_selesai',
             ],
             'rows' => $rows,
         ];
@@ -304,6 +384,7 @@ class ExportService
     {
         return match ($type) {
             'peserta' => 'Peserta & Asesmen',
+            'responden' => 'Karakteristik & Instrumen Resmi',
             'butir' => 'Jawaban per Butir',
             'kuis' => 'Kuis per Modul',
             'tts' => 'Teka-Teki Silang',
@@ -316,6 +397,7 @@ class ExportService
     {
         return match ($type) {
             'peserta' => 'Satu baris per peserta: consent, skor pretest/posttest, selisih, modul selesai, status TTS.',
+            'responden' => 'Riwayat vaksinasi HPV, kategori self-efficacy (< 72,9 rendah / ≥ 72,9 tinggi), selisih hari pre–post, dan skor TTS 20 kata.',
             'butir' => 'Format panjang untuk uji statistik: satu baris per butir asesmen per peserta.',
             'kuis' => 'Setiap percobaan kuis per modul beserta skornya.',
             'tts' => 'Status penyelesaian TTS, jumlah hint, dan pemakaian Tampilkan Jawaban.',

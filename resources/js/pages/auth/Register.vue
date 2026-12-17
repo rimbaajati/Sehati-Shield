@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
+import { Hash, Lock, User } from '@lucide/vue';
+import AuthPillInput from '@/components/AuthPillInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
@@ -16,9 +14,8 @@ defineProps<{
 
 defineOptions({
     layout: {
-        title: 'Daftar Akun SEHATI',
-        description:
-            'Cukup pakai nama panggilan dan kata sandi. Kami akan membuatkan username unik untukmu.',
+        title: 'Daftar Akun',
+        description: '',
     },
 });
 </script>
@@ -30,90 +27,99 @@ defineOptions({
         v-bind="store.form()"
         :reset-on-success="['password', 'password_confirmation']"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-5"
+        class="flex flex-col gap-4"
     >
-        <div class="grid gap-4">
-            <div class="grid gap-2">
-                <Label for="name">Nama Panggilan</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="nickname"
-                    name="name"
-                    maxlength="24"
-                    placeholder="Contoh: Nadia"
-                    aria-describedby="name-help"
-                />
-                <p id="name-help" class="text-xs text-muted-foreground">
-                    Gunakan huruf dan angka saja (2–24 karakter). Tidak perlu
-                    nama lengkap, email, alamat, atau nomor HP.
-                </p>
-                <InputError :message="errors.name" />
-            </div>
+        <div class="grid gap-3">
+            <AuthPillInput
+                id="name"
+                label="Nama Panggilan"
+                type="text"
+                name="name"
+                required
+                autofocus
+                :tabindex="1"
+                autocomplete="nickname"
+                maxlength="24"
+                placeholder="Nama Panggilan"
+                help-id="name-help"
+                help-text="Gunakan huruf dan angka saja (2–24 karakter). Tanpa email atau nomor HP."
+                :error="errors.name"
+            >
+                <template #icon>
+                    <User class="size-4" />
+                </template>
+            </AuthPillInput>
 
-            <div class="grid gap-2">
-                <Label for="class_code">Kode Kelas (Opsional)</Label>
-                <Input
-                    id="class_code"
-                    type="text"
-                    :tabindex="2"
-                    name="class_code"
-                    maxlength="32"
-                    placeholder="Kosongkan jika belajar mandiri"
-                    aria-describedby="class-code-help"
-                />
-                <p id="class-code-help" class="text-xs text-muted-foreground">
-                    Isi jika guru memberikan kode kelas.
-                </p>
-                <InputError :message="errors.class_code" />
-            </div>
+            <AuthPillInput
+                id="class_code"
+                label="Kode Kelas (Opsional)"
+                type="text"
+                name="class_code"
+                :tabindex="2"
+                maxlength="32"
+                placeholder="Kode Kelas (Opsional)"
+                help-id="class-code-help"
+                help-text="Isi jika guru memberikan kode kelas, atau kosongkan jika belajar mandiri."
+                :error="errors.class_code"
+            >
+                <template #icon>
+                    <Hash class="size-4" />
+                </template>
+            </AuthPillInput>
 
-            <div class="grid gap-2">
-                <Label for="password">Kata Sandi</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Minimal 8 karakter"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
+            <AuthPillInput
+                id="password"
+                label="Kata Sandi"
+                name="password"
+                required
+                password-toggle
+                :tabindex="3"
+                autocomplete="new-password"
+                placeholder="Kata Sandi (min. 8 karakter)"
+                :passwordrules="passwordRules"
+                :error="errors.password"
+            >
+                <template #icon>
+                    <Lock class="size-4" />
+                </template>
+            </AuthPillInput>
 
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Konfirmasi Kata Sandi</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Ulangi kata sandi"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+            <AuthPillInput
+                id="password_confirmation"
+                label="Konfirmasi Kata Sandi"
+                name="password_confirmation"
+                required
+                password-toggle
+                :tabindex="4"
+                autocomplete="new-password"
+                placeholder="Ulangi Kata Sandi"
+                :passwordrules="passwordRules"
+                :error="errors.password_confirmation"
+            >
+                <template #icon>
+                    <Lock class="size-4" />
+                </template>
+            </AuthPillInput>
 
             <Button
                 type="submit"
-                class="sehati-btn-primary mt-1 w-full rounded-xl text-sm font-semibold"
+                class="sehati-auth-pill-btn mx-auto mt-1 flex min-h-[44px] w-44 items-center justify-center gap-2 rounded-md border-2 border-[#111111] text-sm font-extrabold tracking-wider text-white uppercase shadow-[0_4px_0_#111111] transition-all hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#111111]"
                 :tabindex="5"
                 :disabled="processing"
                 data-test="register-user-button"
             >
                 <Spinner v-if="processing" />
-                <span>Buat Akun &amp; Dapatkan Username</span>
+                <span>DAFTAR</span>
             </Button>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <div class="text-center text-xs text-slate-500">
             Sudah punya akun?
-            <TextLink :href="login()" :tabindex="6" class="font-semibold">
+            <TextLink
+                :href="login()"
+                :tabindex="6"
+                class="font-bold text-[#581c87] hover:text-[#7e22ce]"
+            >
                 Masuk di sini
             </TextLink>
         </div>

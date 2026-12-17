@@ -51,7 +51,7 @@ const formatNumber = (value: number | null): string =>
         <div>
             <Link
                 href="/guru/peserta"
-                class="text-xs font-semibold text-primary underline underline-offset-4"
+                class="text-xs font-semibold text-primary transition hover:opacity-80"
             >
                 ← Kembali ke daftar peserta
             </Link>

@@ -3,6 +3,7 @@ export type CartoonIconName =
     | 'home'
     | 'book'
     | 'puzzle'
+    | 'gamepad'
     | 'chart'
     | 'award'
     | 'lock'
@@ -147,6 +148,45 @@ withDefaults(
                 d="M9.5 9.5H12.5"
                 stroke="var(--color-icon-white)"
                 stroke-width="1.6"
+                stroke-linecap="round"
+            />
+        </template>
+
+        <!-- Stik Game / Pusat Game Edukasi -->
+        <template v-else-if="name === 'gamepad'">
+            <path
+                d="M8.5 10.5H23.5C26 10.5 28 12.6 28.4 15.2L29.1 20.6C29.4 22.9 27.6 24.8 25.4 24.8C23.9 24.8 22.5 24 21.8 22.7L20.6 20.5H11.4L10.2 22.7C9.5 24 8.1 24.8 6.6 24.8C4.4 24.8 2.6 22.9 2.9 20.6L3.6 15.2C4 12.6 6 10.5 8.5 10.5Z"
+                fill="var(--color-icon-pink)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M10.5 13.5V18.5M8 16H13"
+                stroke="var(--color-icon-cream)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+            />
+            <circle
+                cx="21.5"
+                cy="14.5"
+                r="1.7"
+                fill="var(--color-icon-gold)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="1.3"
+            />
+            <circle
+                cx="24.2"
+                cy="17.2"
+                r="1.7"
+                fill="var(--color-icon-teal)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="1.3"
+            />
+            <path
+                d="M7.5 12.3H12.5"
+                stroke="var(--color-icon-white)"
+                stroke-width="1.4"
                 stroke-linecap="round"
             />
         </template>

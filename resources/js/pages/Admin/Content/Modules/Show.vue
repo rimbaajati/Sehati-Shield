@@ -34,7 +34,7 @@ defineProps<{
         <div>
             <Link
                 href="/admin/konten/modul"
-                class="text-xs font-semibold text-primary underline underline-offset-4"
+                class="text-xs font-semibold text-primary transition hover:opacity-80"
             >
                 ← Kembali ke daftar modul
             </Link>

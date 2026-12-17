@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
+import { Lock, User } from '@lucide/vue';
+import AuthPillInput from '@/components/AuthPillInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 
 defineOptions({
     layout: {
-        title: 'Masuk ke SEHATI',
-        description:
-            'Masukkan username dan kata sandimu untuk melanjutkan belajar.',
+        title: 'Masuk',
+        description: '',
     },
 });
 
@@ -39,74 +35,64 @@ defineProps<{
         v-bind="store.form()"
         :reset-on-success="['password']"
         v-slot="{ errors, processing }"
-        class="flex flex-col gap-5"
+        class="flex flex-col gap-4"
     >
-        <div class="grid gap-4">
-            <div class="grid gap-2">
-                <Label for="username">Username</Label>
-                <Input
-                    id="username"
-                    type="text"
-                    name="username"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="username"
-                    placeholder="Contoh: Nadia048"
-                    aria-describedby="username-help"
-                />
-                <p id="username-help" class="text-xs text-muted-foreground">
-                    Gunakan username yang dibuat saat pendaftaran.
-                </p>
-                <InputError :message="errors.username" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">Kata Sandi</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    required
-                    :tabindex="2"
-                    autocomplete="current-password"
-                    placeholder="Masukkan kata sandi"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="flex items-center">
-                <Label
-                    for="remember"
-                    class="flex min-h-[44px] items-center gap-2.5 text-sm text-foreground"
-                >
-                    <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Tetap masuk di perangkat ini</span>
-                </Label>
-            </div>
-
-            <div
-                class="rounded-xl border border-info-border bg-info-bg p-3 text-xs leading-relaxed text-info-text"
+        <div class="grid gap-3.5">
+            <AuthPillInput
+                id="username"
+                label="Username"
+                type="text"
+                name="username"
+                required
+                autofocus
+                :tabindex="1"
+                autocomplete="username"
+                placeholder="Username"
+                help-id="username-help"
+                help-text="Gunakan username yang dibuat saat pendaftaran. Contoh: Nadia048."
+                :error="errors.username"
             >
-                Lupa kata sandi? Hubungi guru atau admin sekolahmu untuk
-                membantu mereset kata sandi akunmu.
-            </div>
+                <template #icon>
+                    <User class="size-4" />
+                </template>
+            </AuthPillInput>
+
+            <AuthPillInput
+                id="password"
+                label="Kata Sandi"
+                name="password"
+                required
+                password-toggle
+                :tabindex="2"
+                autocomplete="current-password"
+                placeholder="Kata Sandi"
+                :error="errors.password"
+            >
+                <template #icon>
+                    <Lock class="size-4" />
+                </template>
+            </AuthPillInput>
 
             <Button
                 type="submit"
-                class="sehati-btn-primary mt-1 w-full rounded-xl text-sm font-semibold"
+                class="sehati-auth-pill-btn mx-auto mt-1 flex min-h-[44px] w-44 items-center justify-center gap-2 rounded-md border-2 border-[#111111] text-sm font-extrabold tracking-wider text-white uppercase shadow-[0_4px_0_#111111] transition-all hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-[0_1px_0_#111111]"
                 :tabindex="4"
                 :disabled="processing"
                 data-test="login-button"
             >
                 <Spinner v-if="processing" />
-                <span>Masuk</span>
+                <span>MASUK</span>
             </Button>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <div class="text-center text-xs text-slate-500">
             Belum punya akun?
-            <TextLink :href="register()" :tabindex="5" class="font-semibold">
-                Daftar sekarang
+            <TextLink
+                :href="register()"
+                :tabindex="5"
+                class="font-bold text-[#581c87] hover:text-[#7e22ce]"
+            >
+                Buat Akun
             </TextLink>
         </div>
     </Form>

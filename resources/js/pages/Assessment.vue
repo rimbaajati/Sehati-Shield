@@ -249,12 +249,21 @@ const submitFinal = () => {
                     aria-hidden="true"
                 />
                 <div class="space-y-1">
+                    <span
+                        class="inline-block rounded-full border border-status-active-border bg-status-active-bg px-2.5 py-0.5 text-xs font-bold text-status-active-text"
+                    >
+                        {{
+                            isPosttest
+                                ? 'Pengukuran Posttest (Hari ke-7)'
+                                : 'Pengukuran Pretest (Hari ke-1)'
+                        }}
+                    </span>
                     <h1 class="text-xl font-bold text-foreground">
                         {{ pageTitle }}
                     </h1>
                     <p class="text-sm text-text-muted">
-                        {{ items.length }} pernyataan · Skala
-                        {{ scale.min }} sampai {{ scale.max }}
+                        {{ items.length }} pernyataan (Lismidiati et al., 2022)
+                        · Skala {{ scale.min }} sampai {{ scale.max }}
                     </p>
                 </div>
             </div>
@@ -263,7 +272,8 @@ const submitFinal = () => {
                 <p v-if="!isPosttest">
                     Pretest ini <strong>bukan ujian</strong> dan tidak ada
                     jawaban benar atau salah. Pilih jawaban yang paling sesuai
-                    dengan yang kamu rasakan saat ini sebelum mulai belajar.
+                    dengan pendapat dan keyakinanmu saat ini sebelum mulai
+                    belajar.
                 </p>
                 <p v-else>
                     Posttest ini <strong>bukan ujian</strong> dan tidak ada
@@ -271,11 +281,19 @@ const submitFinal = () => {
                     dengan keyakinan yang kamu rasakan sekarang setelah
                     menyelesaikan 5 modul dan TTS.
                 </p>
-                <p
-                    class="rounded-xl border border-warning-border bg-warning-bg p-3.5 text-xs text-warning-text"
+                <div
+                    class="space-y-1 rounded-xl border border-info-border bg-info-bg p-3.5 text-xs text-info-text"
                 >
-                    [PLACEHOLDER: disesuaikan dengan teks persetujuan final]
-                </p>
+                    <p class="font-bold">Petunjuk Pengisian:</p>
+                    <p>
+                        Pilih salah satu pilihan yang paling sesuai dengan
+                        pendapatmu pada setiap pernyataan. Keterangan:
+                        <strong>STS</strong> = Sangat Tidak Setuju,
+                        <strong>TS</strong> = Tidak Setuju,
+                        <strong>RR</strong> = Ragu-ragu, <strong>S</strong> =
+                        Setuju, <strong>SS</strong> = Sangat Setuju.
+                    </p>
+                </div>
             </div>
 
             <Button

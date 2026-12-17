@@ -55,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                     'username' => $user->username,
                     'role' => $user->role,
                     'class_id' => $user->class_id,
+                    'hpv_vaccination_history' => $user->hpv_vaccination_history,
                     'email' => $user->email,
                     'has_consent' => $user->hasRecordedConsent(),
                     'created_at' => $user->created_at?->toISOString(),

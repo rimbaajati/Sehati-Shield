@@ -312,7 +312,7 @@ const formatDecimal = (value: number | null): string =>
                 </ul>
                 <Link
                     href="/admin/ekspor"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary underline underline-offset-4"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-primary transition hover:opacity-80"
                 >
                     Buka halaman ekspor
                 </Link>
