@@ -9,7 +9,7 @@ use App\Models\QuizQuestion;
 use App\Services\CrosswordLayout;
 use Database\Seeders\ContentSeeder;
 
-test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment items, validated crossword words, and 3 placeholder facts', function () {
+test('content seeder creates 5 modules, 23 self-efficacy assessment items, validated crossword words, and 3 facts without placeholders', function () {
     $this->seed(ContentSeeder::class);
 
     expect(Module::count())->toBe(5)
@@ -20,18 +20,24 @@ test('content seeder creates 5 placeholder modules, 23 self-efficacy assessment 
         ->and(CrosswordFact::count())->toBe(3);
 
     foreach (Module::with(['cards', 'quizQuestions'])->get() as $module) {
-        expect($module->title)->toStartWith('[PLACEHOLDER]')
+        expect($module->title)->not->toBeEmpty()
+            ->and($module->title)->not->toContain('[PLACEHOLDER]')
+            ->and($module->description)->not->toContain('[PLACEHOLDER]')
             ->and($module->cards)->toHaveCount(3)
             ->and($module->quizQuestions)->toHaveCount(3);
 
         foreach ($module->cards as $card) {
-            expect($card->title)->toStartWith('[PLACEHOLDER]')
-                ->and($card->body)->toStartWith('[PLACEHOLDER]');
+            expect($card->title)->not->toBeEmpty()
+                ->and($card->title)->not->toContain('[PLACEHOLDER]')
+                ->and($card->body)->not->toBeEmpty()
+                ->and($card->body)->not->toContain('[PLACEHOLDER]');
         }
 
         foreach ($module->quizQuestions as $question) {
-            expect($question->question)->toStartWith('[PLACEHOLDER]')
-                ->and($question->explanation)->toStartWith('[PLACEHOLDER]');
+            expect($question->question)->not->toBeEmpty()
+                ->and($question->question)->not->toContain('[PLACEHOLDER]')
+                ->and($question->explanation)->not->toBeEmpty()
+                ->and($question->explanation)->not->toContain('[PLACEHOLDER]');
         }
     }
 

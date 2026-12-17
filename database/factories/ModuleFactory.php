@@ -14,8 +14,8 @@ class ModuleFactory extends Factory
     {
         return [
             'module_number' => fake()->unique()->numberBetween(1, 20),
-            'title' => '[PLACEHOLDER] Modul Belajar',
-            'description' => '[PLACEHOLDER] Deskripsi modul',
+            'title' => 'Modul Belajar SEHATI',
+            'description' => 'Ringkasan materi edukasi pencegahan kanker serviks untuk remaja.',
             'estimated_minutes' => 5,
         ];
     }

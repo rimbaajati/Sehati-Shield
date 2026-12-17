@@ -16,10 +16,10 @@ class QuizQuestionFactory extends Factory
         return [
             'module_id' => Module::factory(),
             'question_number' => 1,
-            'question' => '[PLACEHOLDER] Pertanyaan kuis?',
-            'options' => ['[PLACEHOLDER] A', '[PLACEHOLDER] B', '[PLACEHOLDER] C', '[PLACEHOLDER] D'],
+            'question' => 'Apakah virus penyebab utama kanker serviks?',
+            'options' => ['Virus HPV', 'Virus influenza', 'Bakteri biasa', 'Jamur kulit'],
             'correct_index' => 0,
-            'explanation' => '[PLACEHOLDER] Penjelasan jawaban.',
+            'explanation' => 'Infeksi HPV tipe risiko tinggi merupakan penyebab utama kanker serviks.',
         ];
     }
 }

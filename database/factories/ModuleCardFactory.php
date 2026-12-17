@@ -16,9 +16,9 @@ class ModuleCardFactory extends Factory
         return [
             'module_id' => Module::factory(),
             'card_number' => 1,
-            'title' => '[PLACEHOLDER] Kartu Materi',
-            'body' => '[PLACEHOLDER] Konten kartu menunggu tinjauan.',
-            'key_points' => ['[PLACEHOLDER] Poin 1'],
+            'title' => 'Kartu Materi SEHATI',
+            'body' => 'Materi singkat edukasi pencegahan kanker serviks untuk remaja.',
+            'key_points' => ['Pahami konsep utama materi', 'Terapkan kebiasaan sehat sehari-hari'],
         ];
     }
 }
