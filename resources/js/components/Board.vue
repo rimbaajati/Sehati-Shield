@@ -236,13 +236,13 @@ defineExpose({
             @keydown="handleSharedKeydown($event, false)"
         />
 
-        <div class="w-full overflow-x-auto pb-1">
+        <div class="w-full overflow-x-auto pb-1.5">
             <div
                 role="grid"
                 aria-label="Papan Teka-Teki Silang"
                 :aria-rowcount="grid.rows"
                 :aria-colcount="grid.cols"
-                class="grid w-full gap-[2px] rounded-2xl border-2 border-cartoon-outline bg-card p-2 shadow-[var(--shadow-card)] sm:gap-1 sm:p-3"
+                class="grid w-full gap-[3px] rounded-[var(--radius-card)] border-2 border-cartoon-outline bg-bg-muted p-2.5 shadow-[0_6px_0_var(--color-card-lip)] sm:gap-1 sm:p-3.5"
                 :style="{
                     minWidth:
                         grid.cols > 11 ? `${grid.cols * 31}px` : undefined,
@@ -254,7 +254,7 @@ defineExpose({
                     :key="`row-${rowIndex}`"
                     role="row"
                     :aria-rowindex="rowIndex + 1"
-                    class="grid gap-[2px] sm:gap-1"
+                    class="grid gap-[3px] sm:gap-1"
                     :style="{
                         gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
                     }"
@@ -281,7 +281,7 @@ defineExpose({
                         <div
                             v-else
                             aria-hidden="true"
-                            class="aspect-square w-full min-w-[28px] rounded-md border border-cell-block-border bg-cell-block-bg"
+                            class="aspect-square w-full min-w-[28px] rounded-lg border border-cell-block-border bg-cell-block-bg"
                             :data-test="`tts-block-${rowIndex},${colIndex}`"
                         />
                     </template>

@@ -14,7 +14,9 @@ export type CartoonIconName =
     | 'compass'
     | 'pencil'
     | 'trash'
-    | 'close';
+    | 'close'
+    | 'arrow-left'
+    | 'arrow-right';
 
 withDefaults(
     defineProps<{
@@ -448,6 +450,44 @@ withDefaults(
                 stroke="var(--color-icon-cream)"
                 stroke-width="2"
                 stroke-linecap="round"
+            />
+        </template>
+
+        <!-- Panah kiri kartun -->
+        <template v-else-if="name === 'arrow-left'">
+            <circle
+                cx="16"
+                cy="16"
+                r="11.5"
+                fill="var(--color-icon-teal)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+            />
+            <path
+                d="M18.5 10.5L13 16L18.5 21.5M13.5 16H23"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+        </template>
+
+        <!-- Panah kanan kartun -->
+        <template v-else-if="name === 'arrow-right'">
+            <circle
+                cx="16"
+                cy="16"
+                r="11.5"
+                fill="var(--color-icon-pink)"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.2"
+            />
+            <path
+                d="M13.5 10.5L19 16L13.5 21.5M9 16H19"
+                stroke="var(--color-cartoon-outline)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
             />
         </template>
 

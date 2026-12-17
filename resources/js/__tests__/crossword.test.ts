@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
 import Board from '@/components/Board.vue';
 import Cell from '@/components/Cell.vue';
+import ClueBar from '@/components/ClueBar.vue';
+import ClueList from '@/components/ClueList.vue';
+import GameKeyboard from '@/components/game/GameKeyboard.vue';
 import { useCrossword } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import type { CrosswordGridSpec, CrosswordWordSpec } from '@/types/crossword';
@@ -231,5 +234,62 @@ describe('useCrosswordAutosave', () => {
         expect(autosave.saveStatus.value).toBe('saved');
         expect(autosave.hasUnsavedChanges.value).toBe(false);
         expect(autosave.canRunServerActions.value).toBe(true);
+    });
+});
+
+describe('Crossword game UI helpers (GameKeyboard, ClueBar, ClueList)', () => {
+    it('emits letters, backspace, and direction toggle from GameKeyboard', async () => {
+        const wrapper = mount(GameKeyboard, {
+            props: {
+                activeDirection: 'mendatar',
+                disabled: false,
+            },
+        });
+
+        await wrapper.get('[data-test="tts-kb-key-A"]').trigger('click');
+        await wrapper.get('[data-test="tts-kb-backspace"]').trigger('click');
+        await wrapper.get('[data-test="tts-kb-direction"]').trigger('click');
+
+        expect(wrapper.emitted('letter')).toEqual([['A']]);
+        expect(wrapper.emitted('backspace')).toHaveLength(1);
+        expect(wrapper.emitted('toggleDirection')).toHaveLength(1);
+    });
+
+    it('renders word letter slots and direction toggle in ClueBar and fill counts in ClueList', async () => {
+        const clueBar = mount(ClueBar, {
+            props: {
+                activeWord: sampleWords[0],
+                wordLetters: ['I', '', 'U'],
+                canToggleDirection: true,
+            },
+        });
+
+        expect(
+            clueBar.get('[data-test="tts-active-clue-text"]').text(),
+        ).toContain('Orang tua perempuan');
+        await clueBar
+            .get('[data-test="tts-clue-toggle-direction"]')
+            .trigger('click');
+        expect(clueBar.emitted('toggleDirection')).toHaveLength(1);
+
+        const clueList = mount(ClueList, {
+            props: {
+                words: sampleWords,
+                activeWordId: 1,
+                entries: { '0,0': 'I', '0,1': 'B', '0,2': 'U' },
+                stackOnDesktop: true,
+            },
+        });
+
+        expect(
+            clueList
+                .get(`[data-test="tts-clue-item-${sampleWords[0].id}"]`)
+                .text(),
+        ).toContain('3/3');
+        expect(
+            clueList
+                .get(`[data-test="tts-clue-item-${sampleWords[2].id}"]`)
+                .text(),
+        ).toContain('0/3');
     });
 });

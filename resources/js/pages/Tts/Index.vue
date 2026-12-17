@@ -63,7 +63,7 @@ const statusLabel: Record<ModuleJourneyItem['status'], string> = {
                     </h2>
                     <p class="text-xs text-muted-foreground">
                         {{ module.jumlahSoal }} soal TTS · terbaik
-                        {{ module.skorTerbaik ?? '—' }}/{{ module.jumlahSoal }}
+                        {{ module.skorTerbaik ?? '-' }}/{{ module.jumlahSoal }}
                     </p>
                 </div>
 

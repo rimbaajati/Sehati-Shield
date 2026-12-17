@@ -51,7 +51,7 @@ const backLabel = computed(() => {
                         <p
                             class="text-xs font-medium text-brand-on-gradient/90"
                         >
-                            SEHATI — Perlindungan Data Remaja
+                            SEHATI - Perlindungan Data Remaja
                         </p>
                         <h1 class="text-xl font-bold tracking-tight">
                             Kebijakan Privasi

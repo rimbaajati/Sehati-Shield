@@ -16,7 +16,7 @@ import type { User } from '@/types/auth';
 
 const props = withDefaults(
     defineProps<{
-        /** Membuka menu saat dipasang — dipakai oleh pengujian komponen. */
+        /** Membuka menu saat dipasang - dipakai oleh pengujian komponen. */
         defaultOpen?: boolean;
     }>(),
     { defaultOpen: false },

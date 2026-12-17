@@ -2,25 +2,39 @@
 import { Head, Link, http } from '@inertiajs/vue3';
 import {
     AlertCircle,
-    ArrowRight,
     ArrowLeft,
+    ArrowRight,
     Clock,
+    Keyboard,
     Play,
     RotateCcw,
+    Volume2,
+    VolumeX,
 } from '@lucide/vue';
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import Board from '@/components/Board.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
+import GameKeyboard from '@/components/game/GameKeyboard.vue';
 import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
+import ProgressBar from '@/components/ProgressBar.vue';
 import Toolbar from '@/components/Toolbar.vue';
-import type { ArrowDirectionKey } from '@/composables/useCrossword';
-import { useCrossword } from '@/composables/useCrossword';
+import {
+    type ArrowDirectionKey,
+    toCellKey,
+    useCrossword,
+} from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import { beranda } from '@/routes';
 import { index as gameIndex } from '@/routes/game';
 import { index as ttsIndex } from '@/routes/tts';
+import type {
+    CrosswordBoardData,
+    CrosswordEntriesMap,
+    CrosswordFactItem,
+    CrosswordWordSpec,
+} from '@/types/crossword';
 
 const props = withDefaults(
     defineProps<{
@@ -45,15 +59,63 @@ const checkUrl = computed(() => `${basePath.value}/periksa`);
 const hintUrl = computed(() => `${basePath.value}/hint`);
 const revealUrl = computed(() => `${basePath.value}/ungkap`);
 const resetUrl = computed(() => `${basePath.value}/ulangi`);
-import type {
-    CrosswordBoardData,
-    CrosswordEntriesMap,
-    CrosswordFactItem,
-    CrosswordWordSpec,
-} from '@/types/crossword';
 
 const TEN_MINUTES_SECONDS = 600;
 const secondsLeft = ref<number>(TEN_MINUTES_SECONDS);
+const soundEnabled = ref(true);
+const showKeyboard = ref(true);
+let audioContext: AudioContext | null = null;
+
+const playTone = (
+    frequency: number,
+    duration = 0.08,
+    type: OscillatorType = 'sine',
+) => {
+    if (!soundEnabled.value || typeof window === 'undefined') return;
+    try {
+        const AudioCtx =
+            window.AudioContext ??
+            (window as unknown as { webkitAudioContext?: typeof AudioContext })
+                .webkitAudioContext;
+        if (!AudioCtx) return;
+        audioContext ??= new AudioCtx();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.12,
+            audioContext.currentTime + 0.01,
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime + duration,
+        );
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration + 0.02);
+    } catch {
+        // Abaikan bila AudioContext tidak tersedia pada peramban/lingkungan uji.
+    }
+};
+
+const playWordFilled = () => {
+    playTone(587, 0.07, 'triangle');
+    window.setTimeout(() => playTone(880, 0.1, 'triangle'), 70);
+};
+
+const playSuccess = () => {
+    playTone(523, 0.1);
+    window.setTimeout(() => playTone(659, 0.12), 90);
+    window.setTimeout(() => playTone(784, 0.18), 190);
+};
+
+const toggleSound = () => {
+    soundEnabled.value = !soundEnabled.value;
+    if (soundEnabled.value) playTone(659, 0.1);
+};
 let timerHandle: ReturnType<typeof setInterval> | null = null;
 
 const formattedTimer = computed(() => {
@@ -135,6 +197,7 @@ const handleCompletionPayload = (payload: {
 
     if (payload.selesai) {
         boardSolvedNow.value = true;
+        playSuccess();
         isReplaying.value = false;
         victoryDialogOpen.value = true;
         if (payload.facts && payload.facts.length > 0) {
@@ -161,6 +224,82 @@ const autosave = boardData
 const showCompletionCard = computed(
     () => isCompleted.value && boardSolvedNow.value && !isReplaying.value,
 );
+
+const isWordCompletelyFilled = (word: CrosswordWordSpec): boolean => {
+    if (!crossword) {
+        return false;
+    }
+
+    for (let i = 0; i < word.length; i++) {
+        const row = word.direction === 'menurun' ? word.row + i : word.row;
+        const col = word.direction === 'mendatar' ? word.col + i : word.col;
+        if (!crossword.entries[toCellKey(row, col)]) {
+            return false;
+        }
+    }
+
+    return word.length > 0;
+};
+
+const filledWordsCount = computed(() => {
+    if (!boardData || !crossword) {
+        return 0;
+    }
+
+    return boardData.words.filter((word) => isWordCompletelyFilled(word))
+        .length;
+});
+
+const totalCellsCount = computed(() => boardData?.grid.cells.length ?? 0);
+
+const filledCellsCount = computed(() => {
+    if (!boardData || !crossword) {
+        return 0;
+    }
+
+    let count = 0;
+    for (const cell of boardData.grid.cells) {
+        if (crossword.entries[cell.key]) {
+            count += 1;
+        }
+    }
+
+    return count;
+});
+
+const boardProgressPercent = computed(() => {
+    if (totalCellsCount.value === 0) {
+        return 0;
+    }
+
+    return Math.round((filledCellsCount.value / totalCellsCount.value) * 100);
+});
+
+const activeWordLetters = computed<string[]>(() => {
+    const word = crossword?.activeWord.value;
+    if (!word || !crossword) {
+        return [];
+    }
+
+    const letters: string[] = [];
+    for (let i = 0; i < word.length; i++) {
+        const row = word.direction === 'menurun' ? word.row + i : word.row;
+        const col = word.direction === 'mendatar' ? word.col + i : word.col;
+        letters.push(crossword.entries[toCellKey(row, col)] ?? '');
+    }
+
+    return letters;
+});
+
+const canToggleActiveDirection = computed(() => {
+    const cellKey = crossword?.selectedCell.value;
+    if (!cellKey || !crossword) {
+        return false;
+    }
+
+    const membership = crossword.lookup.wordsByCell[cellKey];
+    return Boolean(membership?.mendatar && membership?.menurun);
+});
 
 const isAtFirstWord = computed(() => {
     if (!crossword || !crossword.activeWord.value) {
@@ -281,8 +420,21 @@ const handleTypeLetter = (letter: string) => {
         return;
     }
 
+    const activeBefore = crossword.activeWord.value;
+    const wasFilled = activeBefore
+        ? isWordCompletelyFilled(activeBefore)
+        : false;
+
     const change = crossword.typeLetter(letter);
     if (change) {
+        const nowFilled = activeBefore
+            ? isWordCompletelyFilled(activeBefore)
+            : false;
+        if (!wasFilled && nowFilled) {
+            playWordFilled();
+        } else {
+            playTone(440, 0.045, 'triangle');
+        }
         autosave.queueChange(change.cellKey, change.value);
     }
 };
@@ -347,6 +499,7 @@ const handleCheck = async () => {
         }>(checkUrl.value);
 
         const correctCells = data.correctCells ?? [];
+        playTone((data.incorrectCells ?? []).length > 0 ? 220 : 660, 0.12);
         const incorrectCells = data.incorrectCells ?? [];
         const correctWords = data.correctWords ?? 0;
         const totalWords = data.totalWords ?? boardData?.words.length ?? 0;
@@ -406,6 +559,7 @@ const handleHint = async () => {
         }>(hintUrl.value, { cell: targetCell });
 
         if (data.cell && data.letter) {
+            playTone(720, 0.1, 'triangle');
             crossword.applyHintLetter(data.cell, data.letter);
             hintsRemaining.value =
                 data.hintsRemaining ?? Math.max(0, hintsRemaining.value - 1);
@@ -586,6 +740,32 @@ const handleReset = async (asPlayAgain = false) => {
                         <Clock class="size-3.5" aria-hidden="true" />
                         <span>{{ formattedTimer }}</span>
                     </span>
+                    <button
+                        type="button"
+                        class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-3 text-xs font-bold text-foreground shadow-[0_2px_0_var(--color-card-lip)] transition hover:-translate-y-0.5"
+                        :aria-label="
+                            soundEnabled
+                                ? 'Matikan suara game'
+                                : 'Nyalakan suara game'
+                        "
+                        :title="
+                            soundEnabled
+                                ? 'Matikan suara game'
+                                : 'Nyalakan suara game'
+                        "
+                        data-test="tts-sound-toggle"
+                        @click="toggleSound"
+                    >
+                        <Volume2
+                            v-if="soundEnabled"
+                            class="size-4"
+                            aria-hidden="true"
+                        />
+                        <VolumeX v-else class="size-4" aria-hidden="true" />
+                        <span class="hidden sm:inline">{{
+                            soundEnabled ? 'Suara' : 'Senyap'
+                        }}</span>
+                    </button>
                     <span
                         v-if="isCompleted"
                         class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
@@ -626,42 +806,82 @@ const handleReset = async (asPlayAgain = false) => {
             <!-- Layar pembuka (F-15) -->
             <section
                 v-if="!started && !isCompleted"
-                class="sehati-card space-y-4 p-5 sm:p-6"
+                class="sehati-card space-y-5 p-5 sm:p-6"
                 data-test="tts-intro-screen"
             >
+                <div class="grid gap-2.5 sm:grid-cols-3">
+                    <div
+                        class="rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
+                    >
+                        <span
+                            class="block text-[10px] font-bold tracking-wide text-status-active-text uppercase"
+                        >
+                            Tantangan
+                        </span>
+                        <strong class="font-display text-lg text-foreground">
+                            {{ boardData.words.length }} Kata
+                        </strong>
+                    </div>
+                    <div
+                        class="rounded-2xl border-2 border-cartoon-outline bg-warning-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
+                    >
+                        <span
+                            class="block text-[10px] font-bold tracking-wide text-warning-text uppercase"
+                        >
+                            Bantuan Hint
+                        </span>
+                        <strong class="font-display text-lg text-warning-text">
+                            {{ hintLimit }} Huruf
+                        </strong>
+                    </div>
+                    <div
+                        class="rounded-2xl border-2 border-cartoon-outline bg-info-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
+                    >
+                        <span
+                            class="block text-[10px] font-bold tracking-wide text-info-text uppercase"
+                        >
+                            {{ isFullMode ? 'Batas Waktu' : 'Target Selesai' }}
+                        </span>
+                        <strong class="font-display text-lg text-info-text">
+                            {{ isFullMode ? '10 Menit' : `${passingPercent}%` }}
+                        </strong>
+                    </div>
+                </div>
+
                 <div
                     class="space-y-2 text-sm leading-relaxed text-text-secondary"
                 >
-                    <h2 class="text-base font-semibold text-foreground">
-                        Petunjuk Pengerjaan
+                    <h2
+                        class="flex items-center gap-2 text-base font-bold text-foreground"
+                    >
+                        <CartoonIcon name="sparkles" size-class="size-5" />
+                        <span>Cara Bermain</span>
                     </h2>
                     <ul class="list-disc space-y-1.5 pl-5">
                         <li>
-                            Kerjakan secara mandiri. Isilah kotak teka-teki
-                            silang (mendatar dan menurun) sesuai petunjuk di
-                            bawah ini.
+                            Isilah kotak teka-teki silang (mendatar &amp;
+                            menurun) sesuai petunjuk yang tersedia, tulis
+                            <strong>satu kata tanpa spasi</strong>.
                         </li>
                         <li>
-                            Jangan khawatir salah, ayo coba! Setiap jawaban
-                            ditulis <strong>satu kata tanpa spasi</strong>.
+                            Ketik lewat keyboard fisik, papan ketik ponsel, atau
+                            <strong>Keyboard Layar</strong> di bawah papan.
                         </li>
                         <li>
                             Mengetuk kotak persimpangan yang sama atau menekan
-                            Enter/Spasi akan mengalihkan arah mendatar atau
-                            menurun.
+                            Enter/Spasi akan memutar arah mendatar atau menurun.
                         </li>
                         <li>
-                            Gunakan tombol <strong>Periksa</strong> kapan saja
-                            untuk mengecek isian, atau
+                            Gunakan <strong>Periksa</strong> kapan saja untuk
+                            mengecek kotak benar, atau
                             <strong>Hint</strong> (maksimal
                             {{ hintLimit }} huruf per percobaan).
                         </li>
                         <li v-if="!isFullMode">
                             Capai minimal
                             <strong>{{ passingPercent }}% kata benar</strong>
-                            tanpa memakai
-                            <strong>Tampilkan Jawaban</strong> agar modul ini
-                            dinyatakan selesai.
+                            tanpa memakai <strong>Tampilkan Jawaban</strong>
+                            untuk membuka modul berikutnya.
                         </li>
                     </ul>
                 </div>
@@ -669,7 +889,7 @@ const handleReset = async (asPlayAgain = false) => {
                 <div class="pt-1">
                     <button
                         type="button"
-                        class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
+                        class="sehati-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold"
                         data-test="tts-start-btn"
                         @click="
                             startOrResumeGame();
@@ -680,8 +900,8 @@ const handleReset = async (asPlayAgain = false) => {
                         <span>
                             {{
                                 boardData.status === 'berjalan'
-                                    ? 'Lanjutkan'
-                                    : 'Mulai'
+                                    ? 'Lanjutkan Permainan'
+                                    : 'Mulai Bermain!'
                             }}
                         </span>
                     </button>
@@ -689,7 +909,11 @@ const handleReset = async (asPlayAgain = false) => {
             </section>
 
             <!-- Area permainan TTS nyata -->
-            <section v-else class="space-y-4" data-test="tts-game-area">
+            <section
+                v-else
+                class="tts-game-area space-y-4 rounded-[var(--radius-card)] border-2 border-cartoon-outline bg-info-bg/35 p-3 shadow-[var(--shadow-card)] sm:p-5"
+                data-test="tts-game-area"
+            >
                 <p
                     class="sr-only"
                     aria-live="polite"
@@ -829,54 +1053,176 @@ const handleReset = async (asPlayAgain = false) => {
                     {{ feedbackMessage }}
                 </div>
 
-                <ClueBar
-                    :active-word="crossword.activeWord.value"
-                    @prev="handleMoveWord(-1)"
-                    @next="handleMoveWord(1)"
-                />
+                <div
+                    class="tts-game-hud space-y-2.5 rounded-2xl border-2 border-cartoon-outline bg-card p-3 shadow-[0_4px_0_var(--color-card-lip)] sm:p-4"
+                    data-test="tts-game-hud"
+                >
+                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                        <div
+                            class="rounded-xl border-2 border-cartoon-outline bg-status-done-bg p-2.5 text-center"
+                        >
+                            <span
+                                class="block text-[10px] font-bold tracking-wide text-status-done-text uppercase"
+                            >
+                                Kata Terisi
+                            </span>
+                            <strong
+                                class="font-display text-lg text-status-done-text"
+                            >
+                                {{ filledWordsCount }}/{{
+                                    boardData.words.length
+                                }}
+                            </strong>
+                        </div>
+                        <div
+                            class="rounded-xl border-2 border-cartoon-outline bg-status-active-bg p-2.5 text-center"
+                        >
+                            <span
+                                class="block text-[10px] font-bold tracking-wide text-status-active-text uppercase"
+                            >
+                                Kotak Huruf
+                            </span>
+                            <strong
+                                class="font-display text-lg text-status-active-text"
+                            >
+                                {{ filledCellsCount }}/{{ totalCellsCount }}
+                            </strong>
+                        </div>
+                        <div
+                            class="rounded-xl border-2 border-cartoon-outline bg-warning-bg p-2.5 text-center"
+                        >
+                            <span
+                                class="block text-[10px] font-bold tracking-wide text-warning-text uppercase"
+                            >
+                                Sisa Hint
+                            </span>
+                            <strong
+                                class="font-display text-lg text-warning-text"
+                            >
+                                {{ hintsRemaining }}/{{ hintLimit }}
+                            </strong>
+                        </div>
+                        <div
+                            class="rounded-xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center"
+                        >
+                            <span
+                                class="block text-[10px] font-bold tracking-wide text-info-text uppercase"
+                            >
+                                {{ isFullMode ? 'Sisa Waktu' : 'Target Lulus' }}
+                            </span>
+                            <strong class="font-display text-lg text-info-text">
+                                {{
+                                    isFullMode
+                                        ? formattedTimer
+                                        : `${passingPercent}%`
+                                }}
+                            </strong>
+                        </div>
+                    </div>
 
-                <Board
-                    ref="boardRef"
-                    :grid="boardData.grid"
-                    :entries="crossword.entries"
-                    :selected-cell="crossword.selectedCell.value"
-                    :active-word-cell-set="crossword.activeWordCellSet.value"
-                    :check-marks="crossword.checkMarks"
-                    :hint-cells="crossword.hintCells"
-                    :revealed="crossword.revealed.value"
-                    :words-by-cell="crossword.lookup.wordsByCell"
-                    :is-at-first-word="isAtFirstWord"
-                    :is-at-last-word="isAtLastWord"
-                    @select-cell="handleSelectCell"
-                    @type-letter="handleTypeLetter"
-                    @backspace="handleBackspace"
-                    @arrow="handleArrow"
-                    @toggle-direction="handleToggleDirection"
-                    @move-word="handleMoveWord"
-                />
+                    <ProgressBar
+                        :value="boardProgressPercent"
+                        label="Progres Isian Papan"
+                    />
+                </div>
 
-                <Toolbar
-                    :save-status="autosave.saveStatus.value"
-                    :save-error-message="autosave.errorMessage.value"
-                    :can-run-server-actions="autosave.canRunServerActions.value"
-                    :hints-remaining="hintsRemaining"
-                    :hint-limit="hintLimit"
-                    :revealed="crossword.revealed.value"
-                    :completed="isCompleted"
-                    :has-selected-cell="crossword.selectedCell.value !== null"
-                    :action-busy="actionBusy"
-                    @check="handleCheck"
-                    @hint="handleHint"
-                    @reveal="handleReveal"
-                    @reset="handleReset(false)"
-                    @retry-save="autosave.retryNow"
-                />
+                <div class="grid gap-4 lg:grid-cols-12 lg:items-start">
+                    <div class="min-w-0 space-y-3 lg:col-span-7">
+                        <ClueBar
+                            :active-word="crossword.activeWord.value"
+                            :word-letters="activeWordLetters"
+                            :can-toggle-direction="canToggleActiveDirection"
+                            @prev="handleMoveWord(-1)"
+                            @next="handleMoveWord(1)"
+                            @toggle-direction="handleToggleDirection"
+                        />
 
-                <ClueList
-                    :words="boardData.words"
-                    :active-word-id="crossword.activeWord.value?.id ?? null"
-                    @select-word="handleSelectWord"
-                />
+                        <Board
+                            ref="boardRef"
+                            :grid="boardData.grid"
+                            :entries="crossword.entries"
+                            :selected-cell="crossword.selectedCell.value"
+                            :active-word-cell-set="
+                                crossword.activeWordCellSet.value
+                            "
+                            :check-marks="crossword.checkMarks"
+                            :hint-cells="crossword.hintCells"
+                            :revealed="crossword.revealed.value"
+                            :words-by-cell="crossword.lookup.wordsByCell"
+                            :is-at-first-word="isAtFirstWord"
+                            :is-at-last-word="isAtLastWord"
+                            @select-cell="handleSelectCell"
+                            @type-letter="handleTypeLetter"
+                            @backspace="handleBackspace"
+                            @arrow="handleArrow"
+                            @toggle-direction="handleToggleDirection"
+                            @move-word="handleMoveWord"
+                        />
+
+                        <div class="flex items-center justify-between gap-2">
+                            <span
+                                class="text-xs font-semibold text-text-secondary"
+                            >
+                                Ketik langsung atau tekan tombol huruf di layar
+                            </span>
+                            <button
+                                type="button"
+                                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-3 text-xs font-bold text-foreground shadow-[0_2px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                                data-test="tts-toggle-keyboard"
+                                @click="showKeyboard = !showKeyboard"
+                            >
+                                <Keyboard class="size-3.5" aria-hidden="true" />
+                                <span>{{
+                                    showKeyboard
+                                        ? 'Sembunyikan Keyboard'
+                                        : 'Keyboard Layar'
+                                }}</span>
+                            </button>
+                        </div>
+
+                        <GameKeyboard
+                            v-if="showKeyboard"
+                            :disabled="crossword.revealed.value"
+                            :active-direction="crossword.activeDirection.value"
+                            @letter="handleTypeLetter"
+                            @backspace="handleBackspace"
+                            @toggle-direction="handleToggleDirection"
+                        />
+
+                        <Toolbar
+                            :save-status="autosave.saveStatus.value"
+                            :save-error-message="autosave.errorMessage.value"
+                            :can-run-server-actions="
+                                autosave.canRunServerActions.value
+                            "
+                            :hints-remaining="hintsRemaining"
+                            :hint-limit="hintLimit"
+                            :revealed="crossword.revealed.value"
+                            :completed="isCompleted"
+                            :has-selected-cell="
+                                crossword.selectedCell.value !== null
+                            "
+                            :action-busy="actionBusy"
+                            @check="handleCheck"
+                            @hint="handleHint"
+                            @reveal="handleReveal"
+                            @reset="handleReset(false)"
+                            @retry-save="autosave.retryNow"
+                        />
+                    </div>
+
+                    <div class="min-w-0 lg:col-span-5">
+                        <ClueList
+                            :words="boardData.words"
+                            :active-word-id="
+                                crossword.activeWord.value?.id ?? null
+                            "
+                            :entries="crossword.entries"
+                            :stack-on-desktop="true"
+                            @select-word="handleSelectWord"
+                        />
+                    </div>
+                </div>
             </section>
         </template>
 

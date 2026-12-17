@@ -29,11 +29,11 @@ defineProps<{
 }>();
 
 const formatNumber = (value: number | null): string =>
-    value === null ? '—' : new Intl.NumberFormat('id-ID').format(value);
+    value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
 
 const formatDecimal = (value: number | null): string =>
     value === null
-        ? '—'
+        ? '-'
         : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
               value,
           );
@@ -44,7 +44,7 @@ const formatDecimal = (value: number | null): string =>
         <AdminPageHeader
             title="Dasbor Admin"
             icon="chart"
-            description="Ringkasan agregat seluruh peserta. Data pribadi tidak ditampilkan di sini — ekspor memakai kode anonim."
+            description="Ringkasan agregat seluruh peserta. Data pribadi tidak ditampilkan di sini - ekspor memakai kode anonim."
         />
 
         <section

@@ -68,7 +68,7 @@ const handleLogout = () => {
                             <p
                                 class="text-xs font-medium text-brand-on-gradient/90"
                             >
-                                SEHATI — Langkah Awal
+                                SEHATI - Langkah Awal
                             </p>
                             <h1 class="mt-0.5 text-xl font-bold tracking-tight">
                                 Persetujuan Penggunaan Data

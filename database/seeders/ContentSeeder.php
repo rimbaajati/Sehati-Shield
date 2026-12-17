@@ -160,7 +160,7 @@ class ContentSeeder extends Seeder
                 'cards' => [
                     1 => [
                         'title' => 'Jauhi Rokok dan Asap Rokok',
-                        'body' => 'Rokok adalah barang berbahaya yang melemahkan daya tahan tubuh untuk melawan virus, termasuk infeksi HPV. Zat kimia pada asap rokok—baik perokok aktif maupun pasif—juga dapat merusak kesehatan sel serviks.',
+                        'body' => 'Rokok adalah barang berbahaya yang melemahkan daya tahan tubuh untuk melawan virus, termasuk infeksi HPV. Zat kimia pada asap rokok-baik perokok aktif maupun pasif-juga dapat merusak kesehatan sel serviks.',
                         'key_points' => [
                             'Merokok dan paparan asap rokok meningkatkan risiko kerusakan sel serviks.',
                             'Menjauhi rokok membantu menjaga kekebalan tubuh tetap optimal.',
@@ -241,7 +241,7 @@ class ContentSeeder extends Seeder
                     ],
                     3 => [
                         'title' => 'Membangun Keyakinan Diri (Self-Efficacy)',
-                        'body' => 'Keyakinan diri adalah rasa percaya bahwa kamu mampu melakukan tindakan menjaga kesehatan—seperti berani bertanya, tidak takut rasa nyeri ringan saat disuntik, dan konsisten menabung atau menjaga kesehatan reproduksi.',
+                        'body' => 'Keyakinan diri adalah rasa percaya bahwa kamu mampu melakukan tindakan menjaga kesehatan-seperti berani bertanya, tidak takut rasa nyeri ringan saat disuntik, dan konsisten menabung atau menjaga kesehatan reproduksi.',
                         'key_points' => [
                             'Keyakinan diri membuatmu lebih siap mengambil langkah pencegahan.',
                             'Menabung dan berkomunikasi baik dengan orang tua mendukung kesiapan vaksinasi.',
@@ -298,7 +298,7 @@ class ContentSeeder extends Seeder
                     ],
                     2 => [
                         'title' => 'Mengenal Skrining Dini Saat Dewasa',
-                        'body' => 'Skrining adalah pemeriksaan ke tenaga kesehatan—seperti tes IVA atau Pap smear yang dilakukan saat dewasa sesuai anjuran medis—untuk mendeteksi perubahan sel serviks lebih awal sebelum berkembang menjadi kanker.',
+                        'body' => 'Skrining adalah pemeriksaan ke tenaga kesehatan-seperti tes IVA atau Pap smear yang dilakukan saat dewasa sesuai anjuran medis-untuk mendeteksi perubahan sel serviks lebih awal sebelum berkembang menjadi kanker.',
                         'key_points' => [
                             'Skrining dini bertujuan menemukan kelainan sel sejak tahap paling awal.',
                             'Deteksi lebih cepat memberi peluang penanganan yang jauh lebih baik.',
@@ -396,7 +396,7 @@ class ContentSeeder extends Seeder
     {
         $scale = AssessmentItem::defaultScale();
 
-        // Kuesioner Self-Efficacy Remaja (Lismidiati et al., 2022) — 23 pernyataan favorable (STS=1 .. SS=5)
+        // Kuesioner Self-Efficacy Remaja (Lismidiati et al., 2022) - 23 pernyataan favorable (STS=1 .. SS=5)
         $statements = [
             1 => 'Saya yakin bahwa saya mampu menjaga diri saya dari infeksi HPV',
             2 => 'Saya yakin bahwa saya tidak akan tertular infeksi menular seksual seperti infeksi HPV',

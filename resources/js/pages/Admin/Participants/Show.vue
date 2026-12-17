@@ -92,7 +92,7 @@ const submitDelete = () => {
 };
 
 const formatNumber = (value: number | null): string =>
-    value === null ? '—' : new Intl.NumberFormat('id-ID').format(value);
+    value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
 
 const answerRows = computed(() => props.questionnaireAnswers ?? []);
 
@@ -166,7 +166,7 @@ const formatAnswerText = (
             <div>
                 <p class="text-xs text-muted-foreground">Kelas</p>
                 <p class="text-sm font-semibold">
-                    {{ participant.kelas ?? '—' }}
+                    {{ participant.kelas ?? '-' }}
                 </p>
             </div>
             <div>
@@ -180,14 +180,14 @@ const formatAnswerText = (
                             : participant.riwayat_vaksinasi_hpv ===
                                 'belum_pernah'
                               ? 'Belum pernah'
-                              : '—'
+                              : '-'
                     }}
                 </p>
             </div>
             <div>
                 <p class="text-xs text-muted-foreground">Terdaftar</p>
                 <p class="text-sm font-semibold">
-                    {{ participant.terdaftar ?? '—' }}
+                    {{ participant.terdaftar ?? '-' }}
                 </p>
             </div>
             <div>
@@ -195,7 +195,7 @@ const formatAnswerText = (
                     Versi teks persetujuan
                 </p>
                 <p class="text-sm font-semibold">
-                    {{ participant.consent?.text_version ?? '—' }}
+                    {{ participant.consent?.text_version ?? '-' }}
                 </p>
             </div>
         </section>
@@ -296,13 +296,13 @@ const formatAnswerText = (
                                 {{ formatNumber(row.data?.total ?? null) }}
                             </td>
                             <td class="px-3 py-2">
-                                {{ row.data?.rata ?? '—' }}
+                                {{ row.data?.rata ?? '-' }}
                             </td>
                             <td class="px-3 py-2 text-xs">
-                                {{ row.data?.waktu ?? '—' }}
+                                {{ row.data?.waktu ?? '-' }}
                             </td>
                             <td class="px-3 py-2 text-xs">
-                                {{ row.data?.versi_instrumen ?? '—' }}
+                                {{ row.data?.versi_instrumen ?? '-' }}
                             </td>
                         </tr>
                     </tbody>
@@ -525,7 +525,7 @@ const formatAnswerText = (
                 />
             </div>
             <p class="text-xs text-muted-foreground">
-                Waktu selesai: {{ crossword.waktu ?? '—' }}
+                Waktu selesai: {{ crossword.waktu ?? '-' }}
             </p>
         </section>
 

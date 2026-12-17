@@ -131,9 +131,9 @@ const headers = [
             >
                 <td class="px-3.5 py-2.5 font-mono text-xs">{{ row.kode }}</td>
                 <td class="px-3.5 py-2.5 font-semibold">
-                    {{ row.username ?? '—' }}
+                    {{ row.username ?? '-' }}
                 </td>
-                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '—' }}</td>
+                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '-' }}</td>
                 <td class="px-3.5 py-2.5 font-mono text-xs">
                     {{ row.text_version }}
                 </td>
@@ -148,7 +148,7 @@ const headers = [
                     />
                 </td>
                 <td class="px-3.5 py-2.5 text-xs">
-                    {{ row.consented_at ?? '—' }}
+                    {{ row.consented_at ?? '-' }}
                 </td>
             </tr>
 

@@ -75,7 +75,7 @@ watch(logSearch, () => {
 watch(logAction, applyLogFilters);
 
 const formatContext = (context: Record<string, unknown> | null): string =>
-    context ? JSON.stringify(context) : '—';
+    context ? JSON.stringify(context) : '-';
 </script>
 
 <template>
@@ -391,7 +391,7 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                                 <td
                                     class="px-3.5 py-2.5 text-xs whitespace-nowrap"
                                 >
-                                    {{ row.waktu ?? '—' }}
+                                    {{ row.waktu ?? '-' }}
                                 </td>
                                 <td class="px-3.5 py-2.5 font-semibold">
                                     {{ row.aktor }}
@@ -400,7 +400,7 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                                     {{ row.aksi }}
                                 </td>
                                 <td class="px-3.5 py-2.5 text-xs">
-                                    {{ row.subjek ?? '—' }}
+                                    {{ row.subjek ?? '-' }}
                                 </td>
                                 <td
                                     class="px-3.5 py-2.5 font-mono text-[11px] break-all text-muted-foreground"
@@ -408,7 +408,7 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                                     {{ formatContext(row.konteks) }}
                                 </td>
                                 <td class="px-3.5 py-2.5 text-xs">
-                                    {{ row.ip ?? '—' }}
+                                    {{ row.ip ?? '-' }}
                                 </td>
                             </tr>
                         </tbody>
@@ -429,7 +429,7 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                                 }}</span>
                             </div>
                             <p class="text-xs text-muted-foreground">
-                                {{ row.aktor }} · {{ row.subjek ?? '—' }}
+                                {{ row.aktor }} · {{ row.subjek ?? '-' }}
                             </p>
                         </div>
                     </div>

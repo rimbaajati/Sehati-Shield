@@ -22,7 +22,7 @@ Ekstensi PHP yang wajib aktif (aaPanel → App Store → PHP → Settings → In
 `fileinfo`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `curl`.
 
 **Hapus fungsi berbahaya** (PHP → Settings → Disable functions), pastikan tidak memblokir:
-`proc_open`, `proc_close`, `proc_get_status` — Composer membutuhkannya saat `composer install`.
+`proc_open`, `proc_close`, `proc_get_status` - Composer membutuhkannya saat `composer install`.
 
 ---
 
@@ -43,7 +43,7 @@ Ekstensi PHP yang wajib aktif (aaPanel → App Store → PHP → Settings → In
 
 ## 2. Unggah kode
 
-### Opsi A — Git (disarankan)
+### Opsi A - Git (disarankan)
 
 Terminal aaPanel:
 
@@ -53,7 +53,7 @@ rm -rf ./*
 git clone https://github.com/USERNAMA/sehati-shield.git .
 ```
 
-### Opsi B — Arsip ZIP
+### Opsi B - Arsip ZIP
 
 Upload `.zip` lewat File Manager, extract ke folder situs, lalu pastikan struktur:
 
@@ -65,7 +65,7 @@ Upload `.zip` lewat File Manager, extract ke folder situs, lalu pastikan struktu
 └── vendor/  (dibuat oleh composer install)
 ```
 
-**Jangan** mengunggah folder `node_modules/` dan `vendor/` dari Windows — keduanya dibuat ulang di server.
+**Jangan** mengunggah folder `node_modules/` dan `vendor/` dari Windows - keduanya dibuat ulang di server.
 
 ---
 
@@ -194,7 +194,7 @@ php artisan optimize:clear
 ## 9. HTTPS
 
 **Website → nama situs → SSL → Let's Encrypt**, centang domain, Apply.
-Aktifkan **Force HTTPS**. Ini wajib — PRD D-04 mensyaratkan seluruh lalu lintas HTTPS
+Aktifkan **Force HTTPS**. Ini wajib - PRD D-04 mensyaratkan seluruh lalu lintas HTTPS
 karena data kesehatan dan data anak.
 
 ---

@@ -106,7 +106,7 @@ const submitDelete = (id: number) => {
 <template>
     <div class="space-y-4">
         <AdminPageHeader
-            title="Konten — Kuesioner Self-Efficacy HPV"
+            title="Konten - Kuesioner Self-Efficacy HPV"
             icon="book"
             description="Butir dipakai bersama oleh pretest dan posttest agar skor dapat dibandingkan secara konsisten."
         >

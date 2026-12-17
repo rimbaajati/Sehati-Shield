@@ -95,7 +95,7 @@ const handleLogout = () => {
             <div
                 class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
-                <span>SEHATI — Edukasi Pencegahan Kanker Serviks</span>
+                <span>SEHATI - Edukasi Pencegahan Kanker Serviks</span>
                 <Link
                     :href="showPrivacy()"
                     class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80"

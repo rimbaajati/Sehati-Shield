@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Guru hanya dapat mengunduh ekspor yang dibatasi ke kelasnya sendiri,
- * dengan kode peserta anonim — bentuk yang sama dengan ekspor admin (PRD D-03).
+ * dengan kode peserta anonim - bentuk yang sama dengan ekspor admin (PRD D-03).
  */
 class ExportController extends Controller
 {

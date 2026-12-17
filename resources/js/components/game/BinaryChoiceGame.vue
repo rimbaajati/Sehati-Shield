@@ -575,7 +575,7 @@ function restart(): void {
                         {{
                             currentAnswer.correct
                                 ? `Benar! Streak ${streak}x`
-                                : 'Belum tepat — simak penjelasannya:'
+                                : 'Belum tepat - simak penjelasannya:'
                         }}
                     </p>
                     <p class="leading-relaxed">

@@ -95,7 +95,7 @@ const flashStatus = computed<string | null>(
             <div
                 class="mx-auto w-full max-w-5xl px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
-                SEHATI — Panel Admin · Data ekspor selalu teranonimkan (P-0001)
+                SEHATI - Panel Admin · Data ekspor selalu teranonimkan (P-0001)
             </div>
         </footer>
     </div>

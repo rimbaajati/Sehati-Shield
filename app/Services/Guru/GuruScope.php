@@ -7,7 +7,7 @@ use App\Models\User;
 
 /**
  * Batas data guru: hanya kelas yang ia ajar (PRD D-03).
- * Semua query halaman guru WAJIB melewati kelas ini — tidak ada akses lintas kelas.
+ * Semua query halaman guru WAJIB melewati kelas ini - tidak ada akses lintas kelas.
  */
 class GuruScope
 {

@@ -1,4 +1,4 @@
-# Rencana Pembangunan Panel Admin — SEHATI
+# Rencana Pembangunan Panel Admin - SEHATI
 
 Versi 1.1 · 16 Desember 2026 · Acuan: `docs/PRD_Sehati_Shield_v2.md` (v2.1) + `docs/KEPUTUSAN.md`
 Status: **Fase A–E SELESAI** (Dasbor, Peserta, Kelas, Rekap, Ekspor, Persetujuan, Log, Pengaturan, Konten hanya-baca) · Fase F–H belum
@@ -10,7 +10,7 @@ Lingkup: peran `admin`; dasbor `guru` tetap terpisah (PRD D-03)
 
 Dokumen ini menjawab tiga pertanyaan:
 
-1. **Admin bisa ngapain saja** — daftar kemampuan (permission) per objek data.
+1. **Admin bisa ngapain saja** - daftar kemampuan (permission) per objek data.
 2. **Fitur apa saja** yang dibangun, dengan prioritas Wajib / Sebaiknya / Fase 2.
 3. **Bagaimana urutan pembangunannya** (rute, controller, halaman, tabel baru, tes, estimasi).
 
@@ -31,7 +31,7 @@ Dokumen ini sengaja dibatasi pada **panel admin**. Dasbor guru penuh (PRD Fase 2
 | PRD H-05 | Rekap guru/admin: jumlah peserta per langkah, rata-rata pretest/posttest per kelas, ekspor CSV tanpa nama asli. | Inti MVP admin = **Dasbor + Peserta + Kelas + Rekap + Ekspor**. |
 | PRD §6 | "Modul dibuka berurutan... Keputusan ini dapat dilonggarkan lewat pengaturan." | Butuh halaman **Pengaturan pembelajaran** (satu saklar: kunci berurutan ya/tidak). |
 | PRD M-08, §10 | Seluruh konten wajib ditinjau pihak berwenang; konten awalnya placeholder. | Admin butuh **status tinjauan konten** (`[PERLU TINJAUAN]`, `[PLACEHOLDER]`) yang terlihat dan bisa ditandai. |
-| PRD §13 | Konten disimpan di basis data agar "siap untuk panel admin di Fase 2 (opsi: Filament)". | Konten **sudah** di DB (`modules`, `module_cards`, `quiz_questions`, `assessment_items`, `crossword_words`, `crossword_facts`) — panel admin tinggal dibangun di atasnya. |
+| PRD §13 | Konten disimpan di basis data agar "siap untuk panel admin di Fase 2 (opsi: Filament)". | Konten **sudah** di DB (`modules`, `module_cards`, `quiz_questions`, `assessment_items`, `crossword_words`, `crossword_facts`) - panel admin tinggal dibangun di atasnya. |
 | PRD §16 | Panel admin (Filament) dan dasbor guru lanjutan dijadwalkan **Fase 2**. | Boleh dicicil: analitik lebih dulu (nilai penelitian), CRUD konten menyusul. |
 
 ---
@@ -46,12 +46,12 @@ Hasil pembacaan kode per 16 Des 2026:
 | Halaman guru/admin | `BerandaController` mengembalikan `RolePlaceholder.vue` untuk non-peserta | **Belum ada panel admin sama sekali.** |
 | Middleware | `consent`, `journey` (`EnsureJourneyStep`) | **Belum ada** middleware `role`. |
 | Policy | 7 policy peserta (`AssessmentPolicy`, `SchoolClassPolicy`, dst.) | `SchoolClassPolicy` sudah mengizinkan `isAdmin()`; sisanya peserta-only. |
-| Konten | Diisi `ContentSeeder` (5 modul × 3 kartu, kuis, 23 butir instrumen, 20 kata TTS, 3 fakta) — masih placeholder | Panel admin harus bisa menampilkan penanda placeholder. |
+| Konten | Diisi `ContentSeeder` (5 modul × 3 kartu, kuis, 23 butir instrumen, 20 kata TTS, 3 fakta) - masih placeholder | Panel admin harus bisa menampilkan penanda placeholder. |
 | Reset kata sandi | Hanya via Artisan `sehati:reset-password` | UI admin belum ada. |
 | Ekspor | Belum ada | Harus dibangun dari nol. |
 | Audit log | Belum ada | Harus dibangun (D-08). |
 | Pengaturan | Hanya `config/sehati.php` (env) | Butuh tabel `settings` agar bisa diubah admin tanpa deploy. |
-| Navigasi | `BottomNav`/`DesktopNav` khusus peserta | Panel admin butuh layout sendiri (sidebar) — tidak memakai nav peserta. |
+| Navigasi | `BottomNav`/`DesktopNav` khusus peserta | Panel admin butuh layout sendiri (sidebar) - tidak memakai nav peserta. |
 
 ---
 
@@ -63,7 +63,7 @@ Hasil pembacaan kode per 16 Des 2026:
 4. **Minimalis data (D-01).** Admin tidak diberi kemampuan menambah data pribadi baru (nama asli, kontak, alamat). Tidak ada fitur impor peserta dari spreadsheet berisi identitas.
 5. **Terlihat, bukan hanya benar.** Semua status tinjauan konten (`[PLACEHOLDER]`, `[PERLU TINJAUAN]`) ditampilkan sebagai lencana agar tidak ada konten draf yang lolos tanpa sadar.
 6. **Audit dulu, fitur kemudian.** `audit_logs` dibangun pada Fase A sehingga Fase B tidak perlu retrofit.
-7. **Konsisten dengan tema.** Panel admin memakai Inertia + Vue yang sama (`theme.css`, `CartoonIcon`), bukan framework admin terpisah — lihat §16 keputusan #1.
+7. **Konsisten dengan tema.** Panel admin memakai Inertia + Vue yang sama (`theme.css`, `CartoonIcon`), bukan framework admin terpisah - lihat §16 keputusan #1.
 
 ---
 
@@ -71,20 +71,20 @@ Hasil pembacaan kode per 16 Des 2026:
 
 | Objek / Aksi | Peserta | Guru | Admin | Catatan |
 | --- | --- | --- | --- | --- |
-| Perjalanan belajar sendiri | penuh | — | — | `JourneyService` hanya untuk peserta. |
-| Lihat daftar peserta | — | kelas sendiri | semua | Guru dibatasi `class_id`. |
-| Lihat detail peserta (progres, skor) | — | agregat kelas saja (D-03) | per peserta | Detail per butir menyusul keputusan #4. |
-| Lihat username peserta | — | ✅ (kelas sendiri) | ✅ | Diperlukan untuk bantuan reset kata sandi. |
-| Reset kata sandi peserta | — | kelas sendiri | ✅ | Audit log wajib. |
-| Hapus akun peserta | akun sendiri (`/profil`) | — | ✅ atas permintaan | Audit log wajib (D-06). |
-| Kelola kelas | — | kelas sendiri | ✅ semua | `SchoolClassPolicy` sudah mendukung `isAdmin()`. |
-| Lihat rekap & statistik | — | kelas sendiri | semua | Lihat §8.5. |
-| Ekspor CSV | — | kelas sendiri (anonim) | semua (anonim) | Kolom identitas tidak disertakan. |
+| Perjalanan belajar sendiri | penuh | - | - | `JourneyService` hanya untuk peserta. |
+| Lihat daftar peserta | - | kelas sendiri | semua | Guru dibatasi `class_id`. |
+| Lihat detail peserta (progres, skor) | - | agregat kelas saja (D-03) | per peserta | Detail per butir menyusul keputusan #4. |
+| Lihat username peserta | - | ✅ (kelas sendiri) | ✅ | Diperlukan untuk bantuan reset kata sandi. |
+| Reset kata sandi peserta | - | kelas sendiri | ✅ | Audit log wajib. |
+| Hapus akun peserta | akun sendiri (`/profil`) | - | ✅ atas permintaan | Audit log wajib (D-06). |
+| Kelola kelas | - | kelas sendiri | ✅ semua | `SchoolClassPolicy` sudah mendukung `isAdmin()`. |
+| Lihat rekap & statistik | - | kelas sendiri | semua | Lihat §8.5. |
+| Ekspor CSV | - | kelas sendiri (anonim) | semua (anonim) | Kolom identitas tidak disertakan. |
 | Lihat konten (modul/kuis/instrumen/TTS) | baca saat belajar | ✅ | ✅ | Admin melihat versi penuh termasuk kunci jawaban. |
-| Ubah konten | — | — | ✅ (Fase B) | Wajib tercatat + status tinjauan. |
-| Atur pengaturan pembelajaran | — | — | ✅ | Saklar kunci modul (§8.9). |
-| Lihat audit log | — | — | ✅ | Read-only, tidak bisa dihapus dari UI. |
-| Kelola akun guru/admin lain | — | — | ✅ (Fase C) | Perlu keputusan #3 (super admin). |
+| Ubah konten | - | - | ✅ (Fase B) | Wajib tercatat + status tinjauan. |
+| Atur pengaturan pembelajaran | - | - | ✅ | Saklar kunci modul (§8.9). |
+| Lihat audit log | - | - | ✅ | Read-only, tidak bisa dihapus dari UI. |
+| Kelola akun guru/admin lain | - | - | ✅ (Fase C) | Perlu keputusan #3 (super admin). |
 
 **Keputusan yang diambil di dokumen ini:** panel admin **tidak** memberi akses baca ke tabel `assessment_answers` per butir di UI (hanya agregat skor). Alasan: PRD D-03 dan semangat D-01; data butir tetap diekspor dalam bentuk anonim lewat §8.6.
 
@@ -94,7 +94,7 @@ Hasil pembacaan kode per 16 Des 2026:
 
 ```mermaid
 flowchart TD
-    L[Login] --> A[/admin — Dasbor/]
+    L[Login] --> A[/admin - Dasbor/]
     A --> D1[Peserta]
     D1 --> D2[Detail Peserta]
     A --> K[Kelas]
@@ -111,7 +111,7 @@ flowchart TD
     A --> O[Akun Admin]
 ```
 
-**Layout:** `AdminLayout.vue` — sidebar kiri (desktop `>= 768px`) / sheet drawer (mobile), header dengan nama admin + tombol keluar, area konten `max-w-6xl`. **Tidak** memakai `BottomNav`/`DesktopNav` peserta.
+**Layout:** `AdminLayout.vue` - sidebar kiri (desktop `>= 768px`) / sheet drawer (mobile), header dengan nama admin + tombol keluar, area konten `max-w-6xl`. **Tidak** memakai `BottomNav`/`DesktopNav` peserta.
 
 **Grup menu sidebar:**
 
@@ -125,7 +125,7 @@ flowchart TD
 
 ---
 
-## 7. Daftar Fitur — "Admin Bisa Ngapain Saja"
+## 7. Daftar Fitur - "Admin Bisa Ngapain Saja"
 
 Kolom **Prioritas**: **A** = Wajib MVP admin, **B** = Sebaiknya (masih dalam lingkup MVP), **C** = Fase 2 PRD.
 
@@ -165,7 +165,7 @@ Kolom **Prioritas**: **A** = Wajib MVP admin, **B** = Sebaiknya (masih dalam lin
 | --- | --- | --- |
 | ADM-16 | Rekap per kelas: jumlah peserta, jumlah menyelesaikan tiap langkah, rata-rata pretest, rata-rata posttest, rata-rata selisih. | A |
 | ADM-17 | Rekap per modul: rata-rata skor kuis (percobaan pertama vs terbaik), jumlah peserta selesai, rata-rata kartu terbaca. | A |
-| ADM-18 | Distribusi kategori self-efficacy memakai ambang penelitian `< 72,9` rendah / `>= 72,9` tinggi (KEPUTUSAN §16) — **hanya untuk admin/peneliti**, tidak pernah tampil ke peserta. | B |
+| ADM-18 | Distribusi kategori self-efficacy memakai ambang penelitian `< 72,9` rendah / `>= 72,9` tinggi (KEPUTUSAN §16) - **hanya untuk admin/peneliti**, tidak pernah tampil ke peserta. | B |
 | ADM-19 | Statistik TTS: tingkat penyelesaian, rata-rata hint terpakai, jumlah yang memakai "Tampilkan Jawaban". | B |
 | ADM-20 | Melihat tren pendaftaran & penyelesaian per pekan. | C |
 
@@ -202,7 +202,7 @@ Kolom **Prioritas**: **A** = Wajib MVP admin, **B** = Sebaiknya (masih dalam lin
 | ADM-37 | Melihat daftar consent: versi teks, status persetujuan orang tua, waktu; filter "belum tercatat". | A |
 | ADM-38 | Mengekspor daftar consent (anonim) sebagai bukti ketercatatan. | B |
 | ADM-39 | Mengubah pengaturan pembelajaran: kunci modul berurutan (ya/tidak), batas hint TTS, versi instrumen aktif. | B |
-| ADM-40 | Melihat audit log (filter aktor, aksi, tanggal) — read-only, tanpa tombol hapus. | A |
+| ADM-40 | Melihat audit log (filter aktor, aksi, tanggal) - read-only, tanpa tombol hapus. | A |
 | ADM-41 | Mencetak/mengunduh audit log untuk keperluan audit eksternal. | C |
 
 ---
@@ -245,7 +245,7 @@ Format tiap halaman: **rute → controller → komponen**, isi, aksi, aturan, kr
 - **Rute:** `GET /admin/rekap` → `Admin\ReportController@index`
 - **Isi:** tab **Per Kelas** dan **Per Modul**; filter rentang tanggal & kelas; tombol "Unduh CSV" yang memanggil generator yang sama dengan §8.6.
 - **Rumus yang **wajib** sama dengan kode:** rata-rata = `AVG(assessments.average_score)` hanya untuk `status='submitted'`; selisih = `posttest - pretest` per peserta; skor percobaan pertama diambil dari `quiz_attempts` dengan `attempted_at` paling awal (bukan `MIN(score)`).
-- **Kriteria penerimaan:** diuji dengan fixture 3 peserta (satu tanpa posttest) — rata-rata mengabaikan yang belum submit, bukan menghitung 0.
+- **Kriteria penerimaan:** diuji dengan fixture 3 peserta (satu tanpa posttest) - rata-rata mengabaikan yang belum submit, bukan menghitung 0.
 
 ### 8.6 Ekspor
 
@@ -263,7 +263,7 @@ selisih_total,modul_selesai,tts_selesai,dibuat_pada
 - **Aturan:** nama file `sehati-{jenis}-{Ymd-His}.csv`; UTF-8 + BOM agar rapi di Excel; tidak ada kolom identitas apa pun; `audit_logs` ditulis **sebelum** stream dikirim; filter tanggal/kelas ikut tercatat.
 - **Kriteria penerimaan:** tes mem-parsing CSV hasil unduhan dan memastikan **tidak ada** nilai `username`/`nickname`/nama kelas apa pun; baris yang tidak punya posttest menghasilkan kolom kosong, bukan error.
 
-### 8.7 Konten — Modul, Kuis, Instrumen, TTS
+### 8.7 Konten - Modul, Kuis, Instrumen, TTS
 
 - **Rute:** `GET /admin/konten/modul`, `.../modul/{module}`, `.../kuis`, `.../instrumen`, `.../tts`
 - **Fase A = read-only** dengan lencana `[PLACEHOLDER]`/`[PERLU TINJAUAN]`; **Fase B = CRUD**.
@@ -279,12 +279,12 @@ selisih_total,modul_selesai,tts_selesai,dibuat_pada
 
 - **Rute:** `GET /admin/persetujuan` → `Admin\ConsentController@index`
 - **Isi:** tabel `consents` + filter status parental; jumlah per `text_version` (untuk melihat peserta yang menyetujui versi teks lama).
-- **Aturan:** read-only. Tidak ada aksi "tandai sudah consent" — bukti consent tidak boleh direkayasa admin.
+- **Aturan:** read-only. Tidak ada aksi "tandai sudah consent" - bukti consent tidak boleh direkayasa admin.
 
 ### 8.9 Pengaturan
 
 - **Rute:** `GET/PUT /admin/pengaturan` → `Admin\SettingController`
-- **Isi (Fase B):** `modules_sequential` (bool, default `true` — dipakai `JourneyService`), `tts_hint_limit` (int, default 3 — memindahkan `config('sehati.tts_hint_limit')` ke DB), `instrument_version_aktif` (read-only, ditampilkan).
+- **Isi (Fase B):** `modules_sequential` (bool, default `true` - dipakai `JourneyService`), `tts_hint_limit` (int, default 3 - memindahkan `config('sehati.tts_hint_limit')` ke DB), `instrument_version_aktif` (read-only, ditampilkan).
 - **Aturan:** perubahan menulis audit log; `JourneyService` membaca setting dengan fallback ke `config` sehingga perilaku lama tidak berubah saat tabel kosong.
 
 ### 8.10 Log Aktivitas
@@ -315,11 +315,11 @@ selisih_total,modul_selesai,tts_selesai,dibuat_pada
 
 ## 10. Yang **Tidak** Dilakukan Admin (Non-Goals, Ditegaskan)
 
-- ❌ Mengubah, mengosongkan, atau "membetulkan" progres/skor peserta — data penelitian.
+- ❌ Mengubah, mengosongkan, atau "membetulkan" progres/skor peserta - data penelitian.
 - ❌ Membuat jawaban asesmen atas nama peserta.
-- ❌ Menambah/mengubah data pribadi peserta (nama asli, kontak, alamat, lokasi) — bertentangan dengan D-01.
+- ❌ Menambah/mengubah data pribadi peserta (nama asli, kontak, alamat, lokasi) - bertentangan dengan D-01.
 - ❌ Melihat isi jawaban butir per peserta di UI (hanya agregat skor; butir tersedia lewat ekspor anonim).
-- ❌ Mengaktifkan kembali akun yang sudah dihapus peserta — penghapusan bersifat final (D-06).
+- ❌ Mengaktifkan kembali akun yang sudah dihapus peserta - penghapusan bersifat final (D-06).
 - ❌ Menonaktifkan aturan kunci perjalanan tanpa audit log.
 - ❌ Mengakses panel admin memakai akun guru (peran terpisah).
 
@@ -329,7 +329,7 @@ selisih_total,modul_selesai,tts_selesai,dibuat_pada
 
 Tiga tabel baru + dua kolom. Semua migration **aditif**; tidak ada perubahan merusak.
 
-### 11.1 `audit_logs` (Fase A — wajib)
+### 11.1 `audit_logs` (Fase A - wajib)
 
 ```php
 Schema::create('audit_logs', function (Blueprint $table) {
@@ -359,7 +359,7 @@ Schema::create('settings', function (Blueprint $table) {
 });
 ```
 
-### 11.3 `content_reviews` (Fase B — dukungan ADM-34)
+### 11.3 `content_reviews` (Fase B - dukungan ADM-34)
 
 ```php
 Schema::create('content_reviews', function (Blueprint $table) {
@@ -503,7 +503,7 @@ tests/Feature/Admin/
 ## 13. Keamanan & Privasi
 
 1. **Otorisasi berlapis:** middleware `role:admin` (gerbang) + Policy (objek) + Form Request (validasi). Tidak ada `Gate::before` yang meloloskan admin secara global.
-2. **Tidak ada kebocoran lintas peran:** tes wajib memastikan peserta & guru menerima 403 pada **seluruh** rute `/admin/*` (dijalankan sebagai data provider agar rute baru otomatis teruji — lihat §14).
+2. **Tidak ada kebocoran lintas peran:** tes wajib memastikan peserta & guru menerima 403 pada **seluruh** rute `/admin/*` (dijalankan sebagai data provider agar rute baru otomatis teruji - lihat §14).
 3. **Anonimisasi teruji, bukan diasumsikan:** tes export membaca CSV hasil dan gagal bila menemukan `username`, `nickname`, nama kelas, atau `class_code`.
 4. **Audit yang tidak bisa dihapus admin:** rute hapus tidak ada; penghapusan hanya lewat command terjadwal.
 5. **Rate limit:** `admin-export` (mis. 10 ekspor/menit) dan `admin-password-reset` (10/menit) untuk mencegah penyalahgunaan bila sesi admin dibajak.
@@ -572,18 +572,18 @@ Asumsi satu pengembang, tanpa menunggu keputusan pihak ketiga.
 
 | # | Pertanyaan | Opsi | Rekomendasi |
 | --- | --- | --- | --- |
-| 1 | Bangun panel admin di Inertia/Vue yang ada, atau pasang **Filament** (disebut PRD §13/§16)? | (a) Inertia native, (b) Filament | **(a)** — konsistensi tema, tidak menambah dependensi PHP baru, panel admin kecil (± 16 halaman), dan Policy yang ada langsung dipakai. Filament menambah ~1 bulan kurva & duplikasi styling. |
-| 2 | Format kode anonim peserta? | `P-0001` berurutan / UUID acak | **`P-0001`** — stabil untuk analisis longitudinal, tidak membocorkan identitas, mudah dicocokkan antar-file ekspor. |
+| 1 | Bangun panel admin di Inertia/Vue yang ada, atau pasang **Filament** (disebut PRD §13/§16)? | (a) Inertia native, (b) Filament | **(a)** - konsistensi tema, tidak menambah dependensi PHP baru, panel admin kecil (± 16 halaman), dan Policy yang ada langsung dipakai. Filament menambah ~1 bulan kurva & duplikasi styling. |
+| 2 | Format kode anonim peserta? | `P-0001` berurutan / UUID acak | **`P-0001`** - stabil untuk analisis longitudinal, tidak membocorkan identitas, mudah dicocokkan antar-file ekspor. |
 | 3 | Apakah perlu **super admin** (kelola akun admin/guru)? | (a) tidak dulu, (b) ya | **(b) di Fase C**, dibuat lewat command Artisan dulu agar tidak ada UI yang bisa mengunci semua orang. |
-| 4 | Boleh admin melihat **jawaban per butir** di UI? | (a) tidak, (b) ya | **(a) tidak** — cukup lewat ekspor anonim (§8.6). |
-| 5 | Ekspor butir asesmen masuk MVP (ADM-22)? Memotong waktu ±0,5 hari. | — | **Ya**, karena inti nilai penelitian (analisis self-efficacy per butir). |
+| 4 | Boleh admin melihat **jawaban per butir** di UI? | (a) tidak, (b) ya | **(a) tidak** - cukup lewat ekspor anonim (§8.6). |
+| 5 | Ekspor butir asesmen masuk MVP (ADM-22)? Memotong waktu ±0,5 hari. | - | **Ya**, karena inti nilai penelitian (analisis self-efficacy per butir). |
 | 6 | Apakah ekspor perlu opsi menyertakan `username` untuk verifikasi lapangan? | (a) tidak pernah, (b) opsional + audit | **(a) tidak pernah.** Bila sekolah butuh mencocokkan nama, dicocokkan manual lewat `/admin/peserta` di layar, tanpa file. |
 | 7 | Batas retensi `audit_logs`? | 1 tahun / 3 tahun | **3 tahun** untuk mendukung kebutuhan etik penelitian, dipangkas lewat command terjadwal. |
-| 8 | Apakah guru boleh memakai halaman admin (dengan cakupan kelas) atau menunggu dasbor guru terpisah? | (a) reuse dengan policy, (b) terpisah | **(b) terpisah** — PRD D-03 membedakan bentuk data guru (agregat) vs admin (ekspor). Reuse berisiko kebocoran. |
+| 8 | Apakah guru boleh memakai halaman admin (dengan cakupan kelas) atau menunggu dasbor guru terpisah? | (a) reuse dengan policy, (b) terpisah | **(b) terpisah** - PRD D-03 membedakan bentuk data guru (agregat) vs admin (ekspor). Reuse berisiko kebocoran. |
 
 ---
 
-## 17. Definition of Done — Panel Admin v1
+## 17. Definition of Done - Panel Admin v1
 
 - [ ] Seluruh rute `/admin/*` mengembalikan 403 untuk peserta dan guru; teruji lewat data provider.
 - [ ] Non-peserta yang login diarahkan ke `/admin` (admin) atau `RolePlaceholder` (guru).

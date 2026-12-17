@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { AlertCircle, ArrowRight, ChevronRight } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import CartoonIcon, {
     type CartoonIconName,
 } from '@/components/CartoonIcon.vue';
@@ -45,6 +45,49 @@ const galleryImages = [
     },
 ] as const;
 
+const healthTips = [
+    {
+        title: 'Tips Hari Ini',
+        text: 'Cari informasi kesehatan dari sumber tepercaya dan jangan ragu bertanya kepada orang dewasa yang kamu percaya.',
+        icon: 'sparkles' as CartoonIconName,
+        tone: 'bg-status-active-bg text-status-active-text',
+    },
+    {
+        title: 'Kebiasaan Sehat',
+        text: 'Pilih makanan bergizi, bergerak aktif, dan jaga kebersihan diri sebagai langkah kecil setiap hari.',
+        icon: 'gamepad' as CartoonIconName,
+        tone: 'bg-info-bg text-info-text',
+    },
+    {
+        title: 'Berani Bertanya',
+        text: 'Pertanyaan tentang kesehatan itu wajar. Guru, orang tua, dan tenaga kesehatan siap membantu.',
+        icon: 'compass' as CartoonIconName,
+        tone: 'bg-warning-bg text-warning-text',
+    },
+    {
+        title: 'Jaga Diri',
+        text: 'Kenali tubuhmu, dengarkan sinyalnya, dan pilih tindakan yang mendukung kesehatanmu.',
+        icon: 'shield' as CartoonIconName,
+        tone: 'bg-status-done-bg text-status-done-text',
+    },
+] as const;
+
+const activeTipIndex = ref(0);
+const activeTip = computed(
+    () => healthTips[activeTipIndex.value] ?? healthTips[0],
+);
+let tipTimer: ReturnType<typeof setInterval> | null = null;
+
+onMounted(() => {
+    tipTimer = setInterval(() => {
+        activeTipIndex.value = (activeTipIndex.value + 1) % healthTips.length;
+    }, 6000);
+});
+
+onUnmounted(() => {
+    if (tipTimer) clearInterval(tipTimer);
+});
+
 const selectedHeroIndex = ref(0);
 const activeHeroImage = computed(
     () => galleryImages[selectedHeroIndex.value] ?? galleryImages[0],
@@ -61,7 +104,6 @@ const allDone = computed(
     () =>
         props.journeyStatus.pretestTerkirim &&
         props.journeyStatus.semuaModulSelesai &&
-        props.journeyStatus.crosswordSelesai &&
         props.journeyStatus.posttestTerkirim,
 );
 
@@ -77,6 +119,49 @@ const completedModulesCount = computed(
         props.journeyStatus.modules.filter((m) => m.status === 'selesai')
             .length,
 );
+
+const nextMission = computed(() => {
+    if (!props.journeyStatus.pretestTerkirim) {
+        return {
+            title: 'Misi Berikutnya',
+            text: 'Selesaikan pretest untuk memulai perjalanan belajarmu.',
+            label: 'Mulai Pretest',
+            href: '/pretest',
+            icon: 'pencil' as CartoonIconName,
+        };
+    }
+
+    if (!props.journeyStatus.semuaModulSelesai) {
+        const module = currentModule.value;
+        return {
+            title: 'Misi Berikutnya',
+            text: module
+                ? `Baca materi Modul ${module.number} lalu selesaikan kuis TTS-nya.`
+                : 'Lanjutkan modul belajar berikutnya.',
+            label: 'Lanjut Belajar',
+            href: '/belajar',
+            icon: 'gamepad' as CartoonIconName,
+        };
+    }
+
+    if (!props.journeyStatus.posttestTerkirim) {
+        return {
+            title: 'Misi Berikutnya',
+            text: 'Semua modul selesai. Bagikan perasaanmu lewat posttest.',
+            label: 'Mulai Posttest',
+            href: '/posttest',
+            icon: 'award' as CartoonIconName,
+        };
+    }
+
+    return {
+        title: 'Misi Selesai',
+        text: 'Perjalanan belajarmu lengkap. Lihat ringkasan hasilmu.',
+        label: 'Lihat Hasil',
+        href: showHasil.url(),
+        icon: 'check' as CartoonIconName,
+    };
+});
 
 const currentModule = computed(
     () =>
@@ -524,27 +609,84 @@ const quickShortcuts = computed<
                         class="sehati-light-scrim relative z-10 flex h-full flex-col justify-between gap-3 p-5 sm:p-6"
                     >
                         <div class="space-y-2">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-status-active-bg px-3 py-1 text-xs font-extrabold text-status-active-text"
-                            >
-                                <CartoonIcon
-                                    name="sparkles"
-                                    size-class="size-4"
-                                />
-                                <span>Catatan Semangat SEHATI</span>
-                            </span>
-                            <blockquote
-                                class="text-lg leading-snug font-extrabold text-foreground sm:text-xl"
-                            >
-                                "Merawat kesehatan dimulai dari rasa ingin tahu
-                                yang berani dan informasi yang tepat."
-                            </blockquote>
-                            <p
-                                class="text-xs leading-relaxed font-semibold text-text-secondary"
-                            >
-                                Belajar santai sesuai ritmemu tanpa nilai lulus
-                                atau gagal.
-                            </p>
+                            <transition name="tip-swap" mode="out-in">
+                                <div
+                                    :key="activeTipIndex"
+                                    class="space-y-2"
+                                    data-test="health-tip"
+                                >
+                                    <span
+                                        :class="[
+                                            'inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline px-3 py-1 text-xs font-extrabold',
+                                            activeTip.tone,
+                                        ]"
+                                    >
+                                        <CartoonIcon
+                                            :name="activeTip.icon"
+                                            size-class="size-4"
+                                        />
+                                        <span>Catatan Semangat SEHATI</span>
+                                    </span>
+                                    <h2
+                                        class="text-lg leading-snug font-extrabold text-foreground sm:text-xl"
+                                    >
+                                        {{ activeTip.title }}
+                                    </h2>
+                                    <p
+                                        class="text-sm leading-relaxed font-semibold text-text-secondary"
+                                    >
+                                        {{ activeTip.text }}
+                                    </p>
+                                    <div
+                                        class="flex items-center gap-1 pt-1"
+                                        aria-label="Tips kesehatan"
+                                    >
+                                        <span
+                                            v-for="(_, index) in healthTips"
+                                            :key="index"
+                                            :class="[
+                                                'h-1.5 rounded-full transition-all duration-300',
+                                                index === activeTipIndex
+                                                    ? 'w-6 bg-brand-rose'
+                                                    : 'w-1.5 bg-cartoon-outline/35',
+                                            ]"
+                                        />
+                                    </div>
+                                </div>
+                            </transition>
+                        </div>
+
+                        <div
+                            class="mt-4 rounded-2xl border-2 border-cartoon-outline bg-card/90 p-3 shadow-[0_3px_0_var(--color-card-lip)]"
+                            data-test="next-mission"
+                        >
+                            <div class="flex items-start gap-2.5">
+                                <div
+                                    class="flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-warning-bg"
+                                >
+                                    <CartoonIcon
+                                        :name="nextMission.icon"
+                                        size-class="size-5"
+                                    />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p
+                                        class="text-xs font-extrabold text-foreground"
+                                    >
+                                        {{ nextMission.title }}
+                                    </p>
+                                    <p
+                                        class="mt-0.5 text-xs leading-relaxed text-text-secondary"
+                                    >
+                                        {{ nextMission.text }}
+                                    </p>
+                                </div>
+                                <a
+                                    :href="nextMission.href"
+                                    class="inline-flex min-h-[36px] shrink-0 items-center rounded-xl border-2 border-cartoon-outline bg-primary px-3 text-[11px] font-extrabold text-primary-foreground shadow-[0_2px_0_var(--color-btn-primary-lip)] transition hover:-translate-y-0.5"
+                                    >{{ nextMission.label }}</a
+                                >
+                            </div>
                         </div>
                     </div>
                 </article>
@@ -697,3 +839,20 @@ const quickShortcuts = computed<
         </section>
     </div>
 </template>
+
+<style scoped>
+.tip-swap-enter-active,
+.tip-swap-leave-active {
+    transition:
+        opacity 280ms ease,
+        transform 280ms ease;
+}
+.tip-swap-enter-from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1deg);
+}
+.tip-swap-leave-to {
+    opacity: 0;
+    transform: translateY(-10px) rotate(1deg);
+}
+</style>

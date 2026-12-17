@@ -125,9 +125,9 @@ const headers = [
                         {{ row.nickname }}
                     </p>
                 </td>
-                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '—' }}</td>
+                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '-' }}</td>
                 <td class="px-3.5 py-2.5 text-sm">
-                    {{ row.terdaftar ?? '—' }}
+                    {{ row.terdaftar ?? '-' }}
                 </td>
                 <td class="px-3.5 py-2.5">
                     <StatusBadge

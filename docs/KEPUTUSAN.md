@@ -77,7 +77,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
   - Pengiriman kuis pertama yang sah menandai `module_progress.status = 'completed'` dan mengisi `completed_at` secara idempoten dengan `lockForUpdate()`; percobaan ulang hanya menambah baris baru di `quiz_attempts` (menyimpan `score`, `total_questions`, `answers`, `attempted_at`) tanpa mengubah `status` atau `completed_at`. Kuis tidak memiliki nilai kelulusan.
 - **Simpan posisi di memori:** Komposabel `useModulePositionAutosave` mengirim `PUT /belajar/{no}/posisi` via `http.getClient()` dengan antrean backoff retry di memori (tanpa penyimpanan browser) dan menahan tombol **Mulai Kuis** pada kartu terakhir sampai posisi tersimpan di server.
 
-## 11. Teka-Teki Silang (TTS) — Prompt 5
+## 11. Teka-Teki Silang (TTS) - Prompt 5
 - **Keputusan desain & keamanan:**
   - Huruf jawaban **tidak pernah** dikirim ke browser pada `GET /tts` maupun `POST /tts/periksa`, kecuali melalui tindakan yang sah (`POST /tts/hint` untuk satu huruf, `POST /tts/ungkap` saat Tampilkan Jawaban, atau papan yang sudah selesai pada `is_completed`).
   - Pemeriksaan (`POST /tts/periksa`), Hint (`POST /tts/hint`), penyelesaian (`PUT /tts/isi` / Hint terakhir), dan Tampilkan Jawaban (`POST /tts/ungkap`) dinilai penuh di server melalui `App\Services\CrosswordService` dan `App\Services\CrosswordLayout`. Klien tidak pernah mengirim status selesai.
@@ -109,14 +109,14 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 ```
 
 - **Daftar kata, posisi, dan petunjuk final `[PERLU TINJAUAN]`** (seluruh kata dan teks petunjuk ditandai perlu ditinjau ulang bersama peninjau konten/KBBI sebelum rilis):
-  - **1 Menurun** — `SERVIKS` `(baris 0, kolom 4)`: "Nama lain leher rahim, bagian yang diserang kanker" `[PERLU TINJAUAN]`
-  - **2 Menurun** — `KANKER` `(baris 0, kolom 6)`: "Penyakit akibat sel tumbuh tidak terkendali" `[PERLU TINJAUAN]`
-  - **3 Mendatar** — `CEGAH` `(baris 1, kolom 3)`: "Tindakan lebih baik daripada mengobati" `[PERLU TINJAUAN]`
-  - **4 Mendatar** — `VAKSIN` `(baris 3, kolom 4)`: "Pencegahan utama infeksi HPV yang diberikan lewat suntikan" `[PERLU TINJAUAN]`
-  - **5 Menurun** — `SKRINING` `(baris 4, kolom 2)` *(kata kandidat tambahan minimal dari PRD 10.1)*: "Pemeriksaan kesehatan untuk mendeteksi kelainan leher rahim sejak dini" `[PERLU TINJAUAN]`
-  - **6 Mendatar** — `VIRUS` `(baris 6, kolom 0)`: "Mikroorganisme penyebab utama kanker serviks (HPV)" `[PERLU TINJAUAN]`
-  - **7 Mendatar** — `NUTRISI` `(baris 8, kolom 2)`: "Asupan makanan bergizi yang menjaga daya tahan tubuh" `[PERLU TINJAUAN]`
-  - **8 Mendatar** — `HIGIENIS` `(baris 11, kolom 0)`: "Menjaga kebersihan organ intim termasuk perilaku ini" `[PERLU TINJAUAN]`
+  - **1 Menurun** - `SERVIKS` `(baris 0, kolom 4)`: "Nama lain leher rahim, bagian yang diserang kanker" `[PERLU TINJAUAN]`
+  - **2 Menurun** - `KANKER` `(baris 0, kolom 6)`: "Penyakit akibat sel tumbuh tidak terkendali" `[PERLU TINJAUAN]`
+  - **3 Mendatar** - `CEGAH` `(baris 1, kolom 3)`: "Tindakan lebih baik daripada mengobati" `[PERLU TINJAUAN]`
+  - **4 Mendatar** - `VAKSIN` `(baris 3, kolom 4)`: "Pencegahan utama infeksi HPV yang diberikan lewat suntikan" `[PERLU TINJAUAN]`
+  - **5 Menurun** - `SKRINING` `(baris 4, kolom 2)` *(kata kandidat tambahan minimal dari PRD 10.1)*: "Pemeriksaan kesehatan untuk mendeteksi kelainan leher rahim sejak dini" `[PERLU TINJAUAN]`
+  - **6 Mendatar** - `VIRUS` `(baris 6, kolom 0)`: "Mikroorganisme penyebab utama kanker serviks (HPV)" `[PERLU TINJAUAN]`
+  - **7 Mendatar** - `NUTRISI` `(baris 8, kolom 2)`: "Asupan makanan bergizi yang menjaga daya tahan tubuh" `[PERLU TINJAUAN]`
+  - **8 Mendatar** - `HIGIENIS` `(baris 11, kolom 0)`: "Menjaga kebersihan organ intim termasuk perilaku ini" `[PERLU TINJAUAN]`
 - **Kartu penjelasan edukatif (`crossword_facts`):** 3 kartu sementara bertanda `[PLACEHOLDER]` menunggu konten final.
 
 ## 12. Navigasi Responsif Mobile & Desktop (Opsi 1)
@@ -125,7 +125,7 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - **Sinkronisasi reaktif tata letak persisten:** `AppLayout.vue` meneruskan `activeTab` (berbasis `page.component`), `currentPath` (`page.url`), dan `journeySummary` (`page.props.journey`) ke `DesktopNav` serta `BottomNav` agar tab aktif selalu diperbarui saat berpindah halaman via Inertia tanpa remount, serta menampilkan penanda gembok kecil saat `Belajar` atau `TTS` masih terkunci.
 - **Halaman fokus & footer:** Keduanya hanya tampil pada `Beranda`, `Belajar`, `Tts`, dan `Hasil` untuk peran `peserta`; pada layar `>= md`, footer *Kebijakan Privasi* tetap ditampilkan dan lebar wadah diperluas ke `max-w-4xl`.
 
-## 13. Tema Visual Cartoon Glossy Multi-Warna (Permintaan Pengguna — Opsi B)
+## 13. Tema Visual Cartoon Glossy Multi-Warna (Permintaan Pengguna - Opsi B)
 - Atas permintaan pengguna, palet tema diperbarui dari gaya putih-pink lembut pada PRD bagian 12 menjadi gaya **cartoon glossy multi-warna** (header gradasi oranye-kuning, tombol utama pink-magenta glossy 3D dengan efek tekan, aksen teal-aqua pada progress bar dan panel info, kartu hijau emerald untuk status selesai, garis tepi kartun tebal `--color-cartoon-outline`, serta sorotan sel TTS kuning emas + aqua).
 - Seluruh perubahan warna, bayangan 3D, dan garis tepi dikelola terpusat di `resources/css/theme.css` dan `resources/css/app.css` (tanpa menulis warna literal di dalam komponen Vue), sambil menjaga permukaan isi kartu tetap terang demi kontras dan keterbacaan materi kesehatan.
 
@@ -148,12 +148,12 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - **Ambang kategori penelitian (`< 72,9` rendah; `>= 72,9` tinggi; total `23–115`):** disimpan untuk keperluan analisis/rekap guru & peneliti dan tidak ditampilkan sebagai label lulus/gagal di layar peserta. Field *Riwayat vaksinasi HPV* pada lembar karakteristik PDF belum ditambahkan sampai diputuskan perlunya pengumpulan data kesehatan tambahan tersebut.
 
 ## 17. Materi Resmi Crossword Puzzle Pencegahan Kanker Serviks (20 Kata)
-- **Penggantian kata placeholder:** `ContentSeeder::seedCrosswordWords()` diperbarui dari 8 kata placeholder PRD menjadi seluruh 20 kata dan petunjuk resmi dari dokumen *Materi Crossword Puzzle Kanker Serviks* (`PENCEGAHAN`, `HPV`, `SEHAT`, `KEYAKINAN`, `RAHIM`, `PASANGAN`, `SKRINING`, `SERVIKS`, `TEMAN`, `GURU`, `KANKER`, `ROKOK`, `DOKTER`, `INFEKSI`, `KEKEBALAN`, `REMAJA`, `EDUKASI`, `VAKSIN`, `ORANGTUA`, `INFORMASI` — semua huruf kapital tanpa spasi, `ORANGTUA` gabungan).
+- **Penggantian kata placeholder:** `ContentSeeder::seedCrosswordWords()` diperbarui dari 8 kata placeholder PRD menjadi seluruh 20 kata dan petunjuk resmi dari dokumen *Materi Crossword Puzzle Kanker Serviks* (`PENCEGAHAN`, `HPV`, `SEHAT`, `KEYAKINAN`, `RAHIM`, `PASANGAN`, `SKRINING`, `SERVIKS`, `TEMAN`, `GURU`, `KANKER`, `ROKOK`, `DOKTER`, `INFEKSI`, `KEKEBALAN`, `REMAJA`, `EDUKASI`, `VAKSIN`, `ORANGTUA`, `INFORMASI` - semua huruf kapital tanpa spasi, `ORANGTUA` gabungan).
 - **Batas grid & layout aktif:** Karena 20 kata dengan panjang hingga 10 huruf tidak muat dalam batas awal `15 × 11`, `CrosswordLayout::MAX_ROWS` dinaikkan ke `18` dan `MAX_COLS` ke `15`. Susunan tervalidasi menggunakan ukuran `17 baris × 15 kolom` yang terhubung menjadi satu kesatuan.
 - **Tampilan papan responsif:** `Board.vue` menjaga ukuran sel minimal agar nyaman diketuk dan membungkus grid di dalam kontainer `overflow-x-auto` (`max-w-[580px]` pada desktop) saat `grid.cols > 11` sehingga bebas overflow halaman di layar `360 px`.
 - **Penilaian jumlah kata benar (1 poin per kata):** `CrosswordLayout::countCorrectWords()` dan `CrosswordService::checkEntries()` menghitung `correctWords` dan `totalWords` untuk ditampilkan di umpan balik tombol *Periksa* (`Tts.vue`) dan kartu selesai (`20 dari 20 kata`) tanpa membocorkan huruf jawaban.
 
-## 18. Panel Admin MVP — Fase A–E (Prompt 6)
+## 18. Panel Admin MVP - Fase A–E (Prompt 6)
 - **Keputusan #1 dijawab: Inertia native, bukan Filament.** Panel admin dibangun di atas Vue 3 + Inertia yang sudah ada agar tema (`theme.css`, `CartoonIcon`), Policy, dan Form Request dipakai ulang tanpa dependensi PHP baru.
 - **Keputusan #2 dijawab: kode anonim `P-0001`** (`ExportService::anonymizedCode()`, `str_pad(user_id, 4)`), dipakai konsisten di seluruh CSV dan di layar admin.
 - **Keputusan #3: belum ada super admin.** Manajemen akun guru/admin tetap lewat seeder/Artisan sampai Fase C.
@@ -193,8 +193,8 @@ Dokumen ini mencatat keputusan penting sejak inisialisasi proyek (Prompt 1) sesu
 - **`BerandaController`** kini mengarahkan guru ke `guru.dashboard` (sebelumnya `RolePlaceholder`); `RolePlaceholder` tidak lagi dipakai untuk guru.
 - **Layout guru** (`GuruLayout.vue`) meniru pola admin: header gradasi + nav atas + dropdown profil yang sama (`AdminProfileMenu.vue` dipakai ulang).
 - **Menu `Pengaturan` dihapus dari nav atas** (permintaan pengguna); kini hanya dapat dibuka dari dropdown profil. Nav atas tinggal 7 item: Dasbor, Peserta, Kelas, Rekap, Ekspor, Konten, Persetujuan. Tombol profil diberi keadaan aktif (`aria-current`, latar lebih terang) saat `/admin/profil` atau `/admin/pengaturan` sedang dibuka, agar tidak ada halaman tanpa penanda navigasi. Dikunci tes `adminLayout.test.ts`.
-- **Log Aktivitas menjadi tab di halaman Pengaturan** (permintaan pengguna), bukan menu tersendiri. `/admin/pengaturan` merender dua tab: **Pengaturan Pembelajaran** dan **Log Aktivitas** (data log, filter aktor/aksi, dan paginasi `log_page` dikirim `SettingController@edit`). Menu `log` dihapus dari navigasi atas (kini 8 item) dan komponen `pages/Admin/Logs/Index.vue` dihapus. Rute lama `GET /admin/log` tetap ada sebagai pengalihan ke `admin.settings.edit` agar bookmark tidak rusak — dikunci tes.
+- **Log Aktivitas menjadi tab di halaman Pengaturan** (permintaan pengguna), bukan menu tersendiri. `/admin/pengaturan` merender dua tab: **Pengaturan Pembelajaran** dan **Log Aktivitas** (data log, filter aktor/aksi, dan paginasi `log_page` dikirim `SettingController@edit`). Menu `log` dihapus dari navigasi atas (kini 8 item) dan komponen `pages/Admin/Logs/Index.vue` dihapus. Rute lama `GET /admin/log` tetap ada sebagai pengalihan ke `admin.settings.edit` agar bookmark tidak rusak - dikunci tes.
 - **Navigasi panel admin memakai nav atas, bukan sidebar** (permintaan pengguna): pola sama dengan `DesktopNav` peserta (`border-b-2 border-cartoon-outline`, item aktif `bg-status-active-bg`, ikon `CartoonIcon`, `aria-current`), digeser horizontal pada layar sempit. Dikunci tes `adminLayout.test.ts` (tidak boleh ada `<aside>`).
-- **Profil admin berupa dropdown di header** (permintaan pengguna): tombol berisi inisial + nama tampilan + chevron membuka menu `AdminProfileMenu.vue` dengan tiga item — **Profil**, **Pengaturan**, **Keluar**. Tombol Keluar yang berdiri sendiri di header dihapus agar tidak duplikatif. Menu memakai `ui/dropdown-menu` (reka-ui) yang sudah ada di starter kit dengan `align="end"` dan target ketuk 44 px. `/admin/profil` (`Admin\ProfileController`) menampilkan username, peran, nama tampilan, tanggal daftar, jumlah aktivitas, dan aktivitas terakhir. `/admin/profil` (`Admin\ProfileController`) menampilkan username, peran, nama tampilan, tanggal daftar, jumlah aktivitas, dan aktivitas terakhir.
+- **Profil admin berupa dropdown di header** (permintaan pengguna): tombol berisi inisial + nama tampilan + chevron membuka menu `AdminProfileMenu.vue` dengan tiga item - **Profil**, **Pengaturan**, **Keluar**. Tombol Keluar yang berdiri sendiri di header dihapus agar tidak duplikatif. Menu memakai `ui/dropdown-menu` (reka-ui) yang sudah ada di starter kit dengan `align="end"` dan target ketuk 44 px. `/admin/profil` (`Admin\ProfileController`) menampilkan username, peran, nama tampilan, tanggal daftar, jumlah aktivitas, dan aktivitas terakhir. `/admin/profil` (`Admin\ProfileController`) menampilkan username, peran, nama tampilan, tanggal daftar, jumlah aktivitas, dan aktivitas terakhir.
 - **Form profil admin hanya menerima `name`.** `role` tidak dapat diubah lewat panel (diuji). Penghapusan akun admin sendiri memerlukan `current_password` (`DeleteAdminAccountRequest`); `audit_logs.actor_id` memakai `nullOnDelete()` sehingga jejak audit admin yang dihapus tetap tersimpan dengan `actor_username` sebagai arsip.
 

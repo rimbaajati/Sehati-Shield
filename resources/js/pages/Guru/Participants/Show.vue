@@ -43,7 +43,7 @@ defineProps<{
 }>();
 
 const formatNumber = (value: number | null): string =>
-    value === null ? '—' : new Intl.NumberFormat('id-ID').format(value);
+    value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
 </script>
 
 <template>
@@ -63,7 +63,7 @@ const formatNumber = (value: number | null): string =>
             </h1>
             <p class="text-xs text-muted-foreground">
                 {{ participant.kelas ?? 'Tanpa kelas' }} · Terdaftar
-                {{ participant.terdaftar ?? '—' }} · Consent
+                {{ participant.terdaftar ?? '-' }} · Consent
                 {{ participant.consent ?? 'belum' }}
             </p>
         </div>
@@ -160,10 +160,10 @@ const formatNumber = (value: number | null): string =>
                                 {{ formatNumber(row.data?.total ?? null) }}
                             </td>
                             <td class="px-3 py-2">
-                                {{ row.data?.rata ?? '—' }}
+                                {{ row.data?.rata ?? '-' }}
                             </td>
                             <td class="px-3 py-2 text-xs">
-                                {{ row.data?.waktu ?? '—' }}
+                                {{ row.data?.waktu ?? '-' }}
                             </td>
                         </tr>
                     </tbody>
@@ -247,7 +247,7 @@ const formatNumber = (value: number | null): string =>
                 />
             </div>
             <p class="text-xs text-muted-foreground">
-                Waktu selesai: {{ crossword.waktu ?? '—' }}
+                Waktu selesai: {{ crossword.waktu ?? '-' }}
             </p>
         </section>
     </div>

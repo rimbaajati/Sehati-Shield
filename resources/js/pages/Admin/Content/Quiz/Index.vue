@@ -108,7 +108,7 @@ const submitDelete = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <AdminPageHeader title="Konten — Kuis" icon="sparkles">
+        <AdminPageHeader title="Konten - Kuis" icon="sparkles">
             <template #description>
                 Tambah, ubah, atau hapus soal kuis tiap modul. Peserta tidak
                 pernah menerima

@@ -163,7 +163,7 @@ const submitDeleteFact = (id: number) => {
 
 <template>
     <div class="space-y-4">
-        <AdminPageHeader title="Konten — Teka-Teki Silang" icon="puzzle">
+        <AdminPageHeader title="Konten - Teka-Teki Silang" icon="puzzle">
             <template #description>
                 Setiap perubahan kata otomatis divalidasi oleh
                 <span class="font-mono">CrosswordLayout</span> agar persilangan

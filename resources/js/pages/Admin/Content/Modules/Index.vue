@@ -97,8 +97,8 @@ const submitDelete = (id: number) => {
 <template>
     <div class="space-y-4">
         <AdminPageHeader
-            title="Konten — Modul &amp; Kartu"
-            head-title="Konten — Modul & Kartu"
+            title="Konten - Modul &amp; Kartu"
+            head-title="Konten - Modul & Kartu"
             icon="compass"
             description="Kelola daftar modul belajar, kartu materi, dan soal kuis masing-masing modul."
         >

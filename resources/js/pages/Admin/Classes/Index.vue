@@ -75,7 +75,7 @@ const destroy = (id: number) => {
         <AdminPageHeader
             title="Kelas"
             icon="home"
-            description="Menghapus kelas tidak menghapus akun peserta — kelas peserta menjadi kosong."
+            description="Menghapus kelas tidak menghapus akun peserta - kelas peserta menjadi kosong."
         />
 
         <EmptyState
@@ -181,7 +181,7 @@ const destroy = (id: number) => {
                             <td class="px-4 py-2 font-mono text-xs">
                                 {{ row.class_code }}
                             </td>
-                            <td class="px-4 py-2">{{ row.teacher ?? '—' }}</td>
+                            <td class="px-4 py-2">{{ row.teacher ?? '-' }}</td>
                             <td class="px-4 py-2">{{ row.jumlah_peserta }}</td>
                             <td class="px-4 py-2 text-right">
                                 <div class="flex justify-end gap-2">

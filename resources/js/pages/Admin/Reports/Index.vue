@@ -49,7 +49,7 @@ watch([from, to, classId], apply);
 
 const formatDecimal = (value: number | null): string =>
     value === null
-        ? '—'
+        ? '-'
         : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
               value,
           );

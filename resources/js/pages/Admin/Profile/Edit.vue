@@ -98,7 +98,7 @@ const flashStatus = (page.props.flash as { status?: string | null } | undefined)
                 <div>
                     <dt class="text-xs text-muted-foreground">Terdaftar</dt>
                     <dd class="mt-0.5 font-semibold">
-                        {{ account.created_at ?? '—' }}
+                        {{ account.created_at ?? '-' }}
                     </dd>
                 </div>
                 <div>
@@ -117,7 +117,7 @@ const flashStatus = (page.props.flash as { status?: string | null } | undefined)
                         Aktivitas terakhir
                     </dt>
                     <dd class="mt-0.5 font-semibold">
-                        {{ account.last_audit ?? '—' }}
+                        {{ account.last_audit ?? '-' }}
                     </dd>
                 </div>
             </dl>

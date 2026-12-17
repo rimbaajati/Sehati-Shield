@@ -29,11 +29,11 @@ defineProps<{
 }>();
 
 const formatNumber = (value: number | null): string =>
-    value === null ? '—' : new Intl.NumberFormat('id-ID').format(value);
+    value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
 
 const formatDecimal = (value: number | null): string =>
     value === null
-        ? '—'
+        ? '-'
         : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(
               value,
           );
@@ -234,7 +234,7 @@ const formatDecimal = (value: number | null): string =>
                                     {{
                                         classes.find(
                                             (c) => c.id === row.class_id,
-                                        )?.class_code ?? '—'
+                                        )?.class_code ?? '-'
                                     }}
                                 </td>
                                 <td class="px-4 py-2">

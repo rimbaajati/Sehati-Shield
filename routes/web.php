@@ -164,7 +164,7 @@ Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(f
 | Panel Admin
 |--------------------------------------------------------------------------
 | Seluruh rute di bawah ini hanya untuk peran admin (middleware role:admin).
-| Guru dan peserta menerima 403 — data agregat guru dibangun terpisah
+| Guru dan peserta menerima 403 - data agregat guru dibangun terpisah
 | karena bentuk datanya berbeda (PRD D-03).
 */
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

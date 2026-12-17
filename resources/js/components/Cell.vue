@@ -63,30 +63,30 @@ const ariaLabel = computed(() => {
 
 const cellStateClasses = computed(() => {
     if (props.isSelected) {
-        return 'bg-cell-active-bg border-2 border-cell-active-ring ring-2 ring-cell-active-ring ring-inset text-cell-text z-10';
+        return 'z-10 scale-[1.06] bg-cell-active-bg border-2 border-cell-active-ring ring-2 ring-cell-active-ring ring-inset text-cell-text shadow-[0_3px_0_var(--color-cell-active-ring)]';
     }
 
     if (props.feedback === 'correct') {
-        return 'bg-cell-correct-bg border-2 border-cell-correct-border text-cell-correct-text';
+        return 'bg-cell-correct-bg border-2 border-cell-correct-border text-cell-correct-text shadow-[0_2px_0_var(--color-cell-correct-border)]';
     }
 
     if (props.feedback === 'wrong') {
-        return 'bg-cell-wrong-bg border-2 border-dashed border-cell-wrong-border text-cell-wrong-text';
+        return 'bg-cell-wrong-bg border-2 border-dashed border-cell-wrong-border text-cell-wrong-text shadow-[0_2px_0_var(--color-cell-wrong-border)]';
     }
 
     if (props.isRevealed) {
-        return 'bg-cell-revealed-bg border border-cell-revealed-border text-cell-revealed-text';
+        return 'bg-cell-revealed-bg border-2 border-cell-revealed-border text-cell-revealed-text shadow-[0_2px_0_var(--color-cell-revealed-border)]';
     }
 
     if (props.isHint) {
-        return 'bg-cell-hint-bg border-2 border-dotted border-cell-hint-border text-cell-hint-text';
+        return 'bg-cell-hint-bg border-2 border-dotted border-cell-hint-border text-cell-hint-text shadow-[0_2px_0_var(--color-cell-hint-border)]';
     }
 
     if (props.isInActiveWord) {
-        return 'bg-cell-word-highlight border border-cell-active-ring/60 text-cell-text';
+        return 'bg-cell-word-highlight border-2 border-cell-active-ring/70 text-cell-text shadow-[0_2px_0_var(--color-info-border)]';
     }
 
-    return 'bg-cell-bg border border-cell-border text-cell-text';
+    return 'bg-cell-bg border-2 border-cell-border text-cell-text shadow-[0_2px_0_var(--color-card-lip)] hover:-translate-y-0.5';
 });
 
 const focusButton = () => {
@@ -117,7 +117,7 @@ defineExpose({
         :data-cell-key="cell.key"
         :data-test="`tts-cell-${cell.key}`"
         :class="[
-            'relative flex aspect-square w-full min-w-[28px] items-center justify-center rounded-md transition select-none focus:outline-none',
+            'relative flex aspect-square w-full min-w-[28px] items-center justify-center rounded-lg transition select-none focus:outline-none',
             cellStateClasses,
         ]"
         @click="emit('select', cell.key)"
@@ -134,7 +134,7 @@ defineExpose({
 
         <span
             aria-hidden="true"
-            class="pointer-events-none text-sm leading-none font-bold uppercase sm:text-base"
+            class="pointer-events-none font-display text-sm leading-none font-bold uppercase sm:text-base"
             data-test="tts-cell-letter"
         >
             {{ letter }}

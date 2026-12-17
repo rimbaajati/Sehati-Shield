@@ -14,7 +14,7 @@ use Inertia\Response;
 
 /**
  * Profil akun admin: nama tampilan dan penghapusan akun sendiri.
- * Tidak ada perubahan peran di sini — peran tidak boleh diubah dari panel.
+ * Tidak ada perubahan peran di sini - peran tidak boleh diubah dari panel.
  */
 class ProfileController extends Controller
 {

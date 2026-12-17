@@ -244,7 +244,7 @@ async function flipCard(card: MemoryCard): Promise<void> {
     if (flippedUids.value.length < 2) {
         feedbackBanner.value = {
             tone: 'neutral',
-            message: `${card.kind === 'term' ? 'Istilah' : 'Arti'} "${card.text}" dibuka — cari pasangannya!`,
+            message: `${card.kind === 'term' ? 'Istilah' : 'Arti'} "${card.text}" dibuka - cari pasangannya!`,
         };
         return;
     }

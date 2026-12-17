@@ -1,4 +1,4 @@
-# Deploy ke Cloudflare Pages — Catatan Teknis
+# Deploy ke Cloudflare Pages - Catatan Teknis
 
 ## Masalah yang pernah terjadi
 

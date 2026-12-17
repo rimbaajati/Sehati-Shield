@@ -99,7 +99,7 @@ const flashStatus = computed<string | null>(
             <div
                 class="mx-auto w-full max-w-5xl px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
-                SEHATI — Area Guru · Data dibatasi ke kelas Anda dan ekspor
+                SEHATI - Area Guru · Data dibatasi ke kelas Anda dan ekspor
                 selalu anonim
             </div>
         </footer>

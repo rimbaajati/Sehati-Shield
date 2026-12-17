@@ -47,6 +47,7 @@ watch(search, () => {
 watch([classId, sort], apply);
 
 const headers = [
+    'No',
     'Kode',
     'Username',
     'Kelas',
@@ -127,6 +128,14 @@ const headers = [
                 class="border-t border-border align-top"
                 :data-test="`participant-row-${row.id}`"
             >
+                <td
+                    class="px-3.5 py-2.5 text-center font-mono text-xs font-bold text-muted-foreground"
+                >
+                    {{
+                        (participants.from ?? 1) +
+                        participants.data.indexOf(row)
+                    }}
+                </td>
                 <td class="px-3.5 py-2.5 font-mono text-xs">{{ row.kode }}</td>
                 <td class="px-3.5 py-2.5">
                     <Link
@@ -139,9 +148,9 @@ const headers = [
                         {{ row.nickname }}
                     </p>
                 </td>
-                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '—' }}</td>
+                <td class="px-3.5 py-2.5 text-sm">{{ row.kelas ?? '-' }}</td>
                 <td class="px-3.5 py-2.5 text-sm">
-                    {{ row.terdaftar ?? '—' }}
+                    {{ row.terdaftar ?? '-' }}
                 </td>
                 <td class="px-3.5 py-2.5">
                     <StatusBadge
@@ -182,9 +191,19 @@ const headers = [
                     class="block space-y-1.5 px-4 py-3 hover:bg-secondary/50"
                 >
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-semibold text-primary">{{
-                            row.username
-                        }}</span>
+                        <span class="flex items-center gap-2">
+                            <span
+                                class="inline-flex size-6 items-center justify-center rounded-full border border-cartoon-outline bg-secondary text-[11px] font-bold text-muted-foreground"
+                            >
+                                {{
+                                    (participants.from ?? 1) +
+                                    participants.data.indexOf(row)
+                                }}
+                            </span>
+                            <span class="font-semibold text-primary">{{
+                                row.username
+                            }}</span>
+                        </span>
                         <span class="text-xs text-muted-foreground">{{
                             row.kode
                         }}</span>
