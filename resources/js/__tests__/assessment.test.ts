@@ -249,4 +249,25 @@ describe('useAssessmentAutosave', () => {
             getClientSpy.mockRestore();
         }
     });
+
+    it('renders a clear empty state instead of a blank screen when items are empty', () => {
+        const wrapper = mount(Assessment, {
+            props: {
+                kind: 'pretest',
+                items: [],
+                scale: sampleScale,
+                answers: {},
+                status: 'new',
+                firstUnansweredIndex: 0,
+            },
+        });
+
+        expect(wrapper.find('[data-test="assessment-empty"]').exists()).toBe(
+            true,
+        );
+        expect(wrapper.find('[data-test="assessment-intro"]').exists()).toBe(
+            false,
+        );
+        expect(wrapper.text()).toContain('ContentSeeder');
+    });
 });

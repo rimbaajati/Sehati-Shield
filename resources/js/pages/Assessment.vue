@@ -107,6 +107,10 @@ const questionProgressPercent = computed(() => {
 });
 
 const startOrResume = () => {
+    if (props.items.length === 0) {
+        return;
+    }
+
     if (props.firstUnansweredIndex >= props.items.length && hasSavedAnswers) {
         screen.value = 'review';
         return;
@@ -237,9 +241,33 @@ const submitFinal = () => {
             </Button>
         </section>
 
+        <!-- Keadaan Kosong Bila Butir Belum Diisi -->
+        <section
+            v-if="items.length === 0"
+            class="sehati-card space-y-4 p-5 sm:p-6"
+            data-test="assessment-empty"
+        >
+            <div class="flex items-start gap-3">
+                <AlertCircle
+                    class="mt-0.5 size-6 shrink-0 text-warning-text"
+                    aria-hidden="true"
+                />
+                <div class="space-y-1">
+                    <h1 class="text-xl font-bold text-foreground">
+                        Kuesioner {{ pageTitle }} Belum Tersedia
+                    </h1>
+                    <p class="text-sm leading-relaxed text-text-secondary">
+                        Belum ada butir pernyataan kuesioner di server. Hubungi
+                        admin atau guru untuk mengisi konten terlebih dahulu
+                        (<span class="font-mono">ContentSeeder</span>).
+                    </p>
+                </div>
+            </div>
+        </section>
+
         <!-- Layar Pembuka -->
         <section
-            v-if="screen === 'intro'"
+            v-else-if="screen === 'intro'"
             class="sehati-card space-y-5 p-5 sm:p-6"
             data-test="assessment-intro"
         >
