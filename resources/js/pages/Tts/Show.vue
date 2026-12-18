@@ -25,6 +25,7 @@ import {
 } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import { beranda } from '@/routes';
+import { show as belajarShow } from '@/routes/belajar';
 import { index as gameIndex } from '@/routes/game';
 import { index as ttsIndex } from '@/routes/tts';
 import type {
@@ -37,11 +38,13 @@ import type {
 const props = withDefaults(
     defineProps<{
         moduleNumber: number;
+        totalModules?: number;
         passingPercent: number;
         board: CrosswordBoardData;
         isFullPuzzle?: boolean;
     }>(),
     {
+        totalModules: 6,
         isFullPuzzle: false,
     },
 );
@@ -49,6 +52,30 @@ const props = withDefaults(
 const isFullMode = computed(
     () => props.isFullPuzzle || props.moduleNumber === 0,
 );
+const hasNextModule = computed(
+    () =>
+        !isFullMode.value &&
+        props.moduleNumber > 0 &&
+        props.moduleNumber < props.totalModules,
+);
+const primaryCompletionLabel = computed(() => {
+    if (isFullMode.value) {
+        return 'Kembali ke Pusat Game';
+    }
+    if (hasNextModule.value) {
+        return 'Lanjut ke Modul Selanjutnya';
+    }
+    return 'Kembali ke Beranda';
+});
+const primaryCompletionHref = computed(() => {
+    if (isFullMode.value) {
+        return gameIndex();
+    }
+    if (hasNextModule.value) {
+        return belajarShow(props.moduleNumber + 1);
+    }
+    return beranda();
+});
 const basePath = computed(() =>
     isFullMode.value ? '/game/crossword' : `/tts/${props.moduleNumber}`,
 );
@@ -674,7 +701,9 @@ const handleReset = async (asPlayAgain = false) => {
             :subtitle="
                 isFullMode
                     ? 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.'
-                    : `Modul ${moduleNumber} selesai dan modul berikutnya kini terbuka.`
+                    : hasNextModule
+                      ? `Modul ${moduleNumber} selesai dan Modul ${moduleNumber + 1} kini terbuka.`
+                      : `Modul ${moduleNumber} selesai. Seluruh modul belajar telah kamu tuntaskan!`
             "
             :stars="
                 hintsRemaining === hintLimit ? 3 : hintsRemaining > 0 ? 2 : 1
@@ -695,10 +724,8 @@ const handleReset = async (asPlayAgain = false) => {
                         : `${hintsRemaining}/${hintLimit}`,
                 },
             ]"
-            :primary-label="
-                isFullMode ? 'Kembali ke Pusat Game' : 'Kembali ke Beranda'
-            "
-            :primary-href="isFullMode ? gameIndex() : beranda()"
+            :primary-label="primaryCompletionLabel"
+            :primary-href="primaryCompletionHref"
             @play-again="handleReset(true)"
         />
 
@@ -955,8 +982,11 @@ const handleReset = async (asPlayAgain = false) => {
                                 dengan tepat ({{ boardData.words.length }}
                                 poin).
                                 <template v-if="!isFullMode">
-                                    Modul {{ moduleNumber }} dinyatakan selesai
-                                    dan modul berikutnya terbuka.
+                                    {{
+                                        hasNextModule
+                                            ? `Modul ${moduleNumber} dinyatakan selesai dan Modul ${moduleNumber + 1} terbuka.`
+                                            : `Modul ${moduleNumber} dinyatakan selesai. Seluruh modul belajar telah kamu selesaikan!`
+                                    }}
                                 </template>
                             </p>
                         </div>
@@ -986,16 +1016,20 @@ const handleReset = async (asPlayAgain = false) => {
 
                     <div class="flex flex-wrap gap-2.5 pt-1">
                         <Link
-                            :href="isFullMode ? gameIndex() : beranda()"
+                            :href="primaryCompletionHref"
                             class="sehati-btn-primary inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
                             data-test="tts-next-module-link"
                         >
-                            <span>{{
-                                isFullMode
-                                    ? 'Kembali ke Pusat Game'
-                                    : 'Kembali ke Beranda'
-                            }}</span>
+                            <span>{{ primaryCompletionLabel }}</span>
                             <ArrowRight class="size-4" aria-hidden="true" />
+                        </Link>
+                        <Link
+                            v-if="hasNextModule"
+                            :href="beranda()"
+                            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-secondary"
+                            data-test="tts-back-beranda-link"
+                        >
+                            <span>Kembali ke Beranda</span>
                         </Link>
                         <button
                             type="button"

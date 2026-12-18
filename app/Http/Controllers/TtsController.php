@@ -64,6 +64,7 @@ class TtsController extends Controller
 
         return Inertia::render('Tts/Show', [
             'moduleNumber' => $moduleNumber,
+            'totalModules' => JourneyService::TOTAL_MODULES,
             'passingPercent' => $this->moduleService->passingPercent(),
             'board' => $board,
         ]);
@@ -73,8 +74,21 @@ class TtsController extends Controller
     {
         /** @var array<string, string|null> $entries */
         $entries = $request->validated('entries');
+        $moduleNumber = (int) $no;
 
-        $result = $this->crosswordService->saveEntries($request->user(), (int) $no, $entries);
+        $result = $this->crosswordService->saveEntries($request->user(), $moduleNumber, $entries);
+
+        // Bila ketikan terakhir melengkapi papan, langsung catat kuis dan buka modul berikutnya.
+        if ($result['selesai']) {
+            $checked = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
+
+            $result['quiz'] = $this->moduleService->recordCrosswordQuiz(
+                $request->user(),
+                $moduleNumber,
+                $checked['correctWords'],
+                $checked['totalWords'],
+            );
+        }
 
         if ($request->expectsJson()) {
             return response()->json($result);

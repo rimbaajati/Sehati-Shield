@@ -197,25 +197,37 @@ test('solving the board records a passed quiz and completes module 1', function 
     expect(ModuleProgress::query()->where('user_id', $user->id)->where('module_number', 1)->first()?->status)
         ->not->toBe('completed');
 
-    // Perbaiki sel terakhir -> papan selesai dan kuis lulus.
+    // Cek prop totalModules tersedia untuk tombol Lanjut ke Modul Selanjutnya
+    $this->actingAs($user)
+        ->get('/tts/1')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('moduleNumber', 1)
+            ->where('totalModules', 6)
+        );
+
+    // Perbaiki sel terakhir -> papan selesai, kuis lulus otomatis, dan Modul 2 langsung terbuka tanpa perlu menekan Periksa.
     $this->actingAs($user)
         ->putJson('/tts/1/isi', ['entries' => [$firstKey => $answerMap[$firstKey]]])
         ->assertOk()
         ->assertJsonPath('selesai', true)
-        ->assertJsonPath('completed', true);
-
-    $this->actingAs($user)
-        ->postJson('/tts/1/periksa')
-        ->assertOk()
-        ->assertJsonPath('correctWords', 4)
+        ->assertJsonPath('completed', true)
         ->assertJsonPath('quiz.passed', true)
         ->assertJsonPath('quiz.percent', 100);
 
     expect(ModuleProgress::query()->where('user_id', $user->id)->where('module_number', 1)->firstOrFail()->status)
         ->toBe('completed');
 
-    // Modul 2 kini terbuka.
+    // Modul 2 kini langsung terbuka.
     $this->actingAs($user)->get('/belajar/2')->assertOk();
+
+    // Periksa sesudahnya tetap idempoten dan mengembalikan skor kuis yang benar.
+    $this->actingAs($user)
+        ->postJson('/tts/1/periksa')
+        ->assertOk()
+        ->assertJsonPath('correctWords', 4)
+        ->assertJsonPath('quiz.passed', true)
+        ->assertJsonPath('quiz.percent', 100);
 });
 
 test('POST /tts/{no}/periksa marks correct and incorrect cells without leaking answers', function () {

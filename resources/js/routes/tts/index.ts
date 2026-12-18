@@ -176,7 +176,7 @@ show.head = (args: { no: string | number } | [no: string | number ] | string | n
     show.form = showForm
 /**
 * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:72
+ * @see app/Http/Controllers/TtsController.php:73
  * @route '/tts/{no}/isi'
  */
 export const fill = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -191,7 +191,7 @@ fill.definition = {
 
 /**
 * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:72
+ * @see app/Http/Controllers/TtsController.php:73
  * @route '/tts/{no}/isi'
  */
 fill.url = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -219,7 +219,7 @@ fill.url = (args: { no: string | number } | [no: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:72
+ * @see app/Http/Controllers/TtsController.php:73
  * @route '/tts/{no}/isi'
  */
 fill.put = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -229,7 +229,7 @@ fill.put = (args: { no: string | number } | [no: string | number ] | string | nu
 
     /**
 * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:72
+ * @see app/Http/Controllers/TtsController.php:73
  * @route '/tts/{no}/isi'
  */
     const fillForm = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -244,7 +244,7 @@ fill.put = (args: { no: string | number } | [no: string | number ] | string | nu
 
             /**
 * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:72
+ * @see app/Http/Controllers/TtsController.php:73
  * @route '/tts/{no}/isi'
  */
         fillForm.put = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -260,7 +260,7 @@ fill.put = (args: { no: string | number } | [no: string | number ] | string | nu
     fill.form = fillForm
 /**
 * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:89
+ * @see app/Http/Controllers/TtsController.php:103
  * @route '/tts/{no}/periksa'
  */
 export const check = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -275,7 +275,7 @@ check.definition = {
 
 /**
 * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:89
+ * @see app/Http/Controllers/TtsController.php:103
  * @route '/tts/{no}/periksa'
  */
 check.url = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -303,7 +303,7 @@ check.url = (args: { no: string | number } | [no: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:89
+ * @see app/Http/Controllers/TtsController.php:103
  * @route '/tts/{no}/periksa'
  */
 check.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -313,7 +313,7 @@ check.post = (args: { no: string | number } | [no: string | number ] | string | 
 
     /**
 * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:89
+ * @see app/Http/Controllers/TtsController.php:103
  * @route '/tts/{no}/periksa'
  */
     const checkForm = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -323,7 +323,7 @@ check.post = (args: { no: string | number } | [no: string | number ] | string | 
 
             /**
 * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:89
+ * @see app/Http/Controllers/TtsController.php:103
  * @route '/tts/{no}/periksa'
  */
         checkForm.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -334,7 +334,7 @@ check.post = (args: { no: string | number } | [no: string | number ] | string | 
     check.form = checkForm
 /**
 * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:118
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 export const hint = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -349,7 +349,7 @@ hint.definition = {
 
 /**
 * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:118
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 hint.url = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -377,7 +377,7 @@ hint.url = (args: { no: string | number } | [no: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:118
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 hint.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -387,7 +387,7 @@ hint.post = (args: { no: string | number } | [no: string | number ] | string | n
 
     /**
 * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:118
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
     const hintForm = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -397,7 +397,7 @@ hint.post = (args: { no: string | number } | [no: string | number ] | string | n
 
             /**
 * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:118
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
         hintForm.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -408,7 +408,7 @@ hint.post = (args: { no: string | number } | [no: string | number ] | string | n
     hint.form = hintForm
 /**
 * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:144
+ * @see app/Http/Controllers/TtsController.php:158
  * @route '/tts/{no}/ungkap'
  */
 export const reveal = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -423,7 +423,7 @@ reveal.definition = {
 
 /**
 * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:144
+ * @see app/Http/Controllers/TtsController.php:158
  * @route '/tts/{no}/ungkap'
  */
 reveal.url = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -451,7 +451,7 @@ reveal.url = (args: { no: string | number } | [no: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:144
+ * @see app/Http/Controllers/TtsController.php:158
  * @route '/tts/{no}/ungkap'
  */
 reveal.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -461,7 +461,7 @@ reveal.post = (args: { no: string | number } | [no: string | number ] | string |
 
     /**
 * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:144
+ * @see app/Http/Controllers/TtsController.php:158
  * @route '/tts/{no}/ungkap'
  */
     const revealForm = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -471,7 +471,7 @@ reveal.post = (args: { no: string | number } | [no: string | number ] | string |
 
             /**
 * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:144
+ * @see app/Http/Controllers/TtsController.php:158
  * @route '/tts/{no}/ungkap'
  */
         revealForm.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -482,7 +482,7 @@ reveal.post = (args: { no: string | number } | [no: string | number ] | string |
     reveal.form = revealForm
 /**
 * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:159
+ * @see app/Http/Controllers/TtsController.php:173
  * @route '/tts/{no}/ulangi'
  */
 export const reset = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -497,7 +497,7 @@ reset.definition = {
 
 /**
 * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:159
+ * @see app/Http/Controllers/TtsController.php:173
  * @route '/tts/{no}/ulangi'
  */
 reset.url = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -525,7 +525,7 @@ reset.url = (args: { no: string | number } | [no: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:159
+ * @see app/Http/Controllers/TtsController.php:173
  * @route '/tts/{no}/ulangi'
  */
 reset.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -535,7 +535,7 @@ reset.post = (args: { no: string | number } | [no: string | number ] | string | 
 
     /**
 * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:159
+ * @see app/Http/Controllers/TtsController.php:173
  * @route '/tts/{no}/ulangi'
  */
     const resetForm = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -545,7 +545,7 @@ reset.post = (args: { no: string | number } | [no: string | number ] | string | 
 
             /**
 * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:159
+ * @see app/Http/Controllers/TtsController.php:173
  * @route '/tts/{no}/ulangi'
  */
         resetForm.post = (args: { no: string | number } | [no: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
