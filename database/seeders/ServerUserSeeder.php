@@ -47,24 +47,29 @@ class ServerUserSeeder extends Seeder
             ],
         );
 
-        $peserta = User::updateOrCreate(
-            ['username' => 'peserta'],
-            [
-                'name' => 'Peserta',
-                'role' => User::ROLE_PESERTA,
-                'class_id' => $schoolClass->id,
-                'email' => null,
-                'password' => $password,
-            ],
-        );
+        foreach ([
+            ['username' => 'peserta', 'name' => 'Peserta'],
+            ['username' => 'nadia', 'name' => 'Nadia'],
+        ] as $account) {
+            $participant = User::updateOrCreate(
+                ['username' => $account['username']],
+                [
+                    'name' => $account['name'],
+                    'role' => User::ROLE_PESERTA,
+                    'class_id' => $schoolClass->id,
+                    'email' => null,
+                    'password' => $password,
+                ],
+            );
 
-        if (! $peserta->hasRecordedConsent()) {
-            Consent::create([
-                'user_id' => $peserta->id,
-                'text_version' => Consent::CURRENT_TEXT_VERSION,
-                'parental_consent_status' => Consent::PARENTAL_BELUM_DITENTUKAN,
-                'consented_at' => now(),
-            ]);
+            if (! $participant->hasRecordedConsent()) {
+                Consent::create([
+                    'user_id' => $participant->id,
+                    'text_version' => Consent::CURRENT_TEXT_VERSION,
+                    'parental_consent_status' => Consent::PARENTAL_BELUM_DITENTUKAN,
+                    'consented_at' => now(),
+                ]);
+            }
         }
     }
 }
