@@ -75,7 +75,7 @@ test('funnel counts participants who finish every journey step', function () {
         Assessment::factory()->create(['user_id' => $user->id, 'type' => 'pre', 'status' => 'submitted', 'average_score' => 3.0, 'total_score' => 60]);
     }
 
-    for ($n = 1; $n <= 5; $n++) {
+    for ($n = 1; $n <= 6; $n++) {
         ModuleProgress::factory()->create([
             'user_id' => $finished->id, 'module_number' => $n, 'status' => 'completed', 'completed_at' => now(),
         ]);

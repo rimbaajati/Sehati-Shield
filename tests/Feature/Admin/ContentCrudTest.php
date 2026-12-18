@@ -34,21 +34,21 @@ test('non-admin users cannot mutate content or questionnaire endpoints', functio
 test('admin can crud modules, module cards, and quiz questions with progress protection', function () {
     $admin = User::factory()->admin()->create();
 
-    // Create module 6
+    // Create module 7
     $this->actingAs($admin)->post('/admin/konten/modul', [
-        'module_number' => 6,
+        'module_number' => 7,
         'title' => 'Modul Baru Uji',
         'description' => 'Ringkasan modul baru.',
         'estimated_minutes' => 7,
     ])->assertRedirect();
 
-    $module = Module::query()->where('module_number', 6)->firstOrFail();
+    $module = Module::query()->where('module_number', 7)->firstOrFail();
     expect($module->title)->toBe('Modul Baru Uji')
         ->and(AuditLog::query()->where('action', 'content.module.create')->exists())->toBeTrue();
 
-    // Update module 6
+    // Update module 7
     $this->actingAs($admin)->patch("/admin/konten/modul/{$module->id}", [
-        'module_number' => 6,
+        'module_number' => 7,
         'title' => 'Modul Baru Direvisi',
         'description' => 'Deskripsi revisi.',
         'estimated_minutes' => 8,
@@ -110,7 +110,7 @@ test('admin can crud modules, module cards, and quiz questions with progress pro
         ->delete("/admin/konten/modul/{$module1->id}")
         ->assertSessionHasErrors('deletion');
 
-    // Unused module 6 can be deleted
+    // Unused module 7 can be deleted
     $this->actingAs($admin)->delete("/admin/konten/modul/{$module->id}")->assertRedirect();
     expect(Module::query()->whereKey($module->id)->exists())->toBeFalse();
 });
@@ -193,19 +193,19 @@ test('admin can crud crossword words with layout validation and crossword facts'
         'clue' => 'Harus ditolak karena bertabrakan huruf.',
     ])->assertSessionHasErrors('answer');
 
-    // Create and delete valid intersecting CrosswordWord in module 1 (intersects KANKER at row 5, col 5 = 'R')
+    // Create and delete valid intersecting CrosswordWord in module 1 (intersects SERVIKS at row 6, col 7 = 'S')
     $this->actingAs($admin)->post('/admin/konten/tts/kata', [
         'module_number' => 1,
         'direction' => 'mendatar',
-        'answer' => 'REMAJA',
-        'row' => 5,
-        'col' => 5,
-        'clue' => 'Sebutan anak usia sekolah menengah.',
+        'answer' => 'SEHAT',
+        'row' => 6,
+        'col' => 7,
+        'clue' => 'Kondisi tubuh bugar dan terhindar dari penyakit.',
     ])->assertRedirect();
 
-    $remaja = CrosswordWord::query()->where('module_number', 1)->where('answer', 'REMAJA')->firstOrFail();
-    $this->actingAs($admin)->delete("/admin/konten/tts/kata/{$remaja->id}")->assertRedirect();
-    expect(CrosswordWord::query()->where('module_number', 1)->where('answer', 'REMAJA')->exists())->toBeFalse();
+    $sehat = CrosswordWord::query()->where('module_number', 1)->where('answer', 'SEHAT')->firstOrFail();
+    $this->actingAs($admin)->delete("/admin/konten/tts/kata/{$sehat->id}")->assertRedirect();
+    expect(CrosswordWord::query()->where('module_number', 1)->where('answer', 'SEHAT')->exists())->toBeFalse();
 
     // Create, update, delete CrosswordFact
     $this->actingAs($admin)->post('/admin/konten/tts/fakta', [

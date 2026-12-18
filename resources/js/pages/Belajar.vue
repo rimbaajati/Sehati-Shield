@@ -21,14 +21,14 @@ const toggleLockedModule = (moduleNumber: number) => {
 </script>
 
 <template>
-    <Head title="Belajar 5 Modul" />
+    <Head title="Belajar 6 Modul" />
 
     <div class="space-y-5">
         <header class="sehati-card space-y-1.5 p-5 sm:p-6">
             <div class="flex items-center gap-2.5">
                 <CartoonIcon name="book" size-class="size-6" />
                 <h1 class="text-xl font-bold text-foreground">
-                    Belajar 5 Modul
+                    Belajar 6 Modul
                 </h1>
             </div>
             <p class="text-sm text-text-secondary">
@@ -67,7 +67,7 @@ const toggleLockedModule = (moduleNumber: number) => {
             </div>
         </section>
 
-        <section v-else class="space-y-3" aria-label="Daftar 5 modul belajar">
+        <section v-else class="space-y-3" aria-label="Daftar 6 modul belajar">
             <article
                 v-for="mod in modules"
                 :key="mod.number"

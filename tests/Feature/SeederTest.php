@@ -13,12 +13,12 @@ use Database\Seeders\ContentSeeder;
 use Database\Seeders\ServerUserSeeder;
 use Illuminate\Support\Facades\Hash;
 
-test('content seeder creates 5 modules, 23 self-efficacy assessment items, validated crossword words, and 3 facts without placeholders', function () {
+test('content seeder creates 6 modules, 23 self-efficacy assessment items, validated crossword words, and 3 facts without placeholders', function () {
     $this->seed(ContentSeeder::class);
 
-    expect(Module::count())->toBe(5)
-        ->and(ModuleCard::count())->toBe(15)
-        ->and(QuizQuestion::count())->toBe(15)
+    expect(Module::count())->toBe(6)
+        ->and(ModuleCard::count())->toBe(18)
+        ->and(QuizQuestion::count())->toBe(18)
         ->and(AssessmentItem::count())->toBe(23)
         ->and(CrosswordWord::count())->toBe(20)
         ->and(CrosswordFact::count())->toBe(3);
@@ -56,24 +56,30 @@ test('content seeder creates 5 modules, 23 self-efficacy assessment items, valid
             ->and($item->scale_labels)->toBe(AssessmentItem::DEFAULT_SCALE_LABELS);
     }
 
-    // TTS kini menjadi kuis tiap modul: 20 kata dibagi 4 kata per modul.
-    for ($moduleNumber = 1; $moduleNumber <= 5; $moduleNumber++) {
+    // TTS kini menjadi kuis tiap modul: 20 kata tersebar di 6 modul sesuai materi tiap modul (4, 4, 4, 2, 4, 2).
+    $expectedCounts = [1 => 4, 2 => 4, 3 => 4, 4 => 2, 5 => 4, 6 => 2];
+
+    for ($moduleNumber = 1; $moduleNumber <= 6; $moduleNumber++) {
+        $module = Module::with('cards')->where('module_number', $moduleNumber)->firstOrFail();
+        $moduleText = mb_strtolower($module->cards->map(fn ($card) => $card->body.' '.implode(' ', $card->key_points ?? []))->implode(' '));
+
         $words = CrosswordWord::query()
             ->where('module_number', $moduleNumber)
             ->orderBy('number')
             ->get();
 
-        expect($words)->toHaveCount(4);
+        expect($words)->toHaveCount($expectedCounts[$moduleNumber]);
 
         foreach ($words as $word) {
             expect($word->row)->not->toBeNull()
-                ->and($word->col)->not->toBeNull();
+                ->and($word->col)->not->toBeNull()
+                ->and($moduleText)->toContain('**'.mb_strtolower($word->answer).'**');
         }
 
         $layout = CrosswordLayout::fromWords($words);
         expect($layout->rowCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_ROWS)
             ->and($layout->colCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_COLS)
-            ->and($layout->words())->toHaveCount(4);
+            ->and($layout->words())->toHaveCount($expectedCounts[$moduleNumber]);
     }
 
     expect(CrosswordWord::query()->distinct()->pluck('answer')->count())->toBe(20);

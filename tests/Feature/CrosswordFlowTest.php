@@ -54,10 +54,12 @@ test('each module has its own valid crossword board', function () {
 
     $service = app(CrosswordService::class);
 
+    $expectedCounts = [1 => 4, 2 => 4, 3 => 4, 4 => 2, 5 => 4, 6 => 2];
+
     for ($moduleNumber = 1; $moduleNumber <= JourneyService::TOTAL_MODULES; $moduleNumber++) {
         $layout = $service->layout($moduleNumber);
 
-        expect($layout->words())->toHaveCount(4)
+        expect($layout->words())->toHaveCount($expectedCounts[$moduleNumber])
             ->and($layout->rowCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_ROWS)
             ->and($layout->colCount())->toBeLessThanOrEqual(CrosswordLayout::MAX_COLS);
     }

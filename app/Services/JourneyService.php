@@ -21,7 +21,7 @@ class JourneyService
 
     public const STATUS_TERKUNCI = 'terkunci';
 
-    public const TOTAL_MODULES = 5;
+    public const TOTAL_MODULES = 6;
 
     public function __construct(
         private readonly ModuleService $moduleService,
@@ -154,13 +154,13 @@ class JourneyService
 
         $modulStep = new JourneyStep(
             key: 'modul',
-            label: 'Belajar 5 Modul',
+            label: 'Belajar 6 Modul',
             status: ! $pretestSubmitted
                 ? self::STATUS_TERKUNCI
                 : ($allModulesCompleted ? self::STATUS_SELESAI : self::STATUS_BERJALAN),
             lockedReason: $pretestSubmitted
                 ? null
-                : 'Selesaikan pretest dulu untuk membuka 5 modul belajar.',
+                : 'Selesaikan pretest dulu untuk membuka 6 modul belajar.',
             href: '/belajar',
             progressText: "{$completedModulesCount} dari ".self::TOTAL_MODULES.' modul',
         );
@@ -178,17 +178,17 @@ class JourneyService
             lockedReason: $posttestSubmitted
                 ? null
                 : (! $allModulesCompleted
-                    ? 'Selesaikan kelima modul (termasuk kuis TTS tiap modul) dulu untuk membuka posttest.'
+                    ? 'Selesaikan keenam modul (termasuk kuis TTS tiap modul) dulu untuk membuka posttest.'
                     : ($posttestScheduleLock['reason'] ?? null)),
             href: '/posttest',
             progressText: $posttestSubmitted
                 ? 'Selesai dikerjakan'
                 : (! $allModulesCompleted
-                    ? 'Menunggu 5 modul'
+                    ? 'Menunggu 6 modul'
                     : ($posttestScheduleLock['progressText'] ?? 'Siap dikerjakan')),
         );
 
-        // Langkah perjalanan kini: pretest, 5 modul (kuis TTS termasuk di dalamnya), posttest.
+        // Langkah perjalanan: pretest, 6 modul (kuis TTS termasuk di dalamnya), posttest.
         $rawProgress = (
             ($pretestSubmitted ? 1 : 0)
             + ($completedModulesCount / self::TOTAL_MODULES)

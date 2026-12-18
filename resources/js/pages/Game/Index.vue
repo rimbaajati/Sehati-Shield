@@ -92,9 +92,9 @@ const arcadeGames = computed<ArcadeCardItem[]>(() => [
         key: 'tts',
         stageLabel: 'STAGE 1',
         title: 'Kuis TTS per Modul',
-        badge: '5 Level Wajib',
+        badge: '6 Level Wajib',
         description:
-            'Taklukkan teka-teki silang di akhir setiap modul belajar (Modul 1–5) untuk membuka level berikutnya.',
+            'Taklukkan teka-teki silang di akhir setiap modul belajar (Modul 1–6) untuk membuka level berikutnya.',
         href: ttsIndex.url(),
         icon: 'puzzle',
         bannerClass: 'bg-[linear-gradient(135deg,#ffe4f1_0%,#fbcfe8_100%)]',

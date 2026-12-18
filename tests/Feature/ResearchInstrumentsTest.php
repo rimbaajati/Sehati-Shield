@@ -20,7 +20,7 @@ test('admin can configure posttest schedule via min days and open timestamp', fu
     $participant = User::factory()->create();
     Consent::factory()->create(['user_id' => $participant->id]);
 
-    // Pretest dikirim 2 hari yang lalu, seluruh modul 1..5 sudah selesai.
+    // Pretest dikirim 2 hari yang lalu, seluruh modul 1..6 sudah selesai.
     Assessment::factory()->create([
         'user_id' => $participant->id,
         'type' => 'pre',
@@ -29,7 +29,7 @@ test('admin can configure posttest schedule via min days and open timestamp', fu
         'submitted_at' => now()->subDays(2),
     ]);
 
-    foreach (range(1, 5) as $moduleNumber) {
+    foreach (range(1, 6) as $moduleNumber) {
         ModuleProgress::factory()->create([
             'user_id' => $participant->id,
             'module_number' => $moduleNumber,

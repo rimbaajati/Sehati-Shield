@@ -91,12 +91,12 @@ test('sequential module lock denies modul 2 until modul 1 is completed and allow
     $this->actingAs($user)->get('/belajar/2')->assertOk();
     $this->actingAs($user)->post('/__test/belajar/2/submit')->assertOk();
 
-    // Nomor modul di luar 1-5 mengembalikan 404
-    $this->actingAs($user)->get('/belajar/6')->assertNotFound();
+    // Nomor modul di luar 1-6 mengembalikan 404
+    $this->actingAs($user)->get('/belajar/7')->assertNotFound();
     $this->actingAs($user)->get('/belajar/abc')->assertNotFound();
 });
 
-test('posttest POST is denied until all 5 modules complete and stays open after them', function () {
+test('posttest POST is denied until all 6 modules complete and stays open after them', function () {
     $user = User::factory()->create();
     Consent::factory()->create(['user_id' => $user->id]);
     Assessment::factory()->create([
@@ -106,7 +106,7 @@ test('posttest POST is denied until all 5 modules complete and stays open after 
         'submitted_at' => now(),
     ]);
 
-    for ($i = 1; $i <= 4; $i++) {
+    for ($i = 1; $i <= 5; $i++) {
         ModuleProgress::factory()->create([
             'user_id' => $user->id,
             'module_number' => $i,
@@ -114,13 +114,13 @@ test('posttest POST is denied until all 5 modules complete and stays open after 
         ]);
     }
 
-    // Modul 1-4 selesai: posttest masih terkunci.
+    // Modul 1-5 selesai: posttest masih terkunci.
     $this->actingAs($user)->post('/__test/posttest/submit')->assertForbidden();
 
-    // Selesaikan modul ke-5 (kuis TTS termasuk di dalamnya) -> posttest terbuka.
+    // Selesaikan modul ke-6 (kuis TTS termasuk di dalamnya) -> posttest terbuka.
     ModuleProgress::factory()->create([
         'user_id' => $user->id,
-        'module_number' => 5,
+        'module_number' => 6,
         'status' => 'completed',
     ]);
 
@@ -147,7 +147,7 @@ test('submitted pretest and posttest redirect GET to hasil and reject resubmit w
         ->post('/__test/pretest/submit')
         ->assertForbidden();
 
-    for ($i = 1; $i <= 5; $i++) {
+    for ($i = 1; $i <= 6; $i++) {
         ModuleProgress::factory()->create([
             'user_id' => $user->id,
             'module_number' => $i,

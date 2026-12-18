@@ -5,7 +5,6 @@ import {
     ArrowLeft,
     ArrowRight,
     Clock,
-    Keyboard,
     Play,
     RotateCcw,
     Volume2,
@@ -16,7 +15,6 @@ import Board from '@/components/Board.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
-import GameKeyboard from '@/components/game/GameKeyboard.vue';
 import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import Toolbar from '@/components/Toolbar.vue';
@@ -63,7 +61,6 @@ const resetUrl = computed(() => `${basePath.value}/ulangi`);
 const TEN_MINUTES_SECONDS = 600;
 const secondsLeft = ref<number>(TEN_MINUTES_SECONDS);
 const soundEnabled = ref(true);
-const showKeyboard = ref(true);
 let audioContext: AudioContext | null = null;
 
 const playTone = (
@@ -864,8 +861,8 @@ const handleReset = async (asPlayAgain = false) => {
                             <strong>satu kata tanpa spasi</strong>.
                         </li>
                         <li>
-                            Ketik lewat keyboard fisik, papan ketik ponsel, atau
-                            <strong>Keyboard Layar</strong> di bawah papan.
+                            Ketik huruf langsung lewat keyboard atau papan ketik
+                            ponsel pada kotak yang dipilih.
                         </li>
                         <li>
                             Mengetuk kotak persimpangan yang sama atau menekan
@@ -1157,36 +1154,6 @@ const handleReset = async (asPlayAgain = false) => {
                             @arrow="handleArrow"
                             @toggle-direction="handleToggleDirection"
                             @move-word="handleMoveWord"
-                        />
-
-                        <div class="flex items-center justify-between gap-2">
-                            <span
-                                class="text-xs font-semibold text-text-secondary"
-                            >
-                                Ketik langsung atau tekan tombol huruf di layar
-                            </span>
-                            <button
-                                type="button"
-                                class="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-3 text-xs font-bold text-foreground shadow-[0_2px_0_var(--color-card-lip)] transition hover:bg-secondary"
-                                data-test="tts-toggle-keyboard"
-                                @click="showKeyboard = !showKeyboard"
-                            >
-                                <Keyboard class="size-3.5" aria-hidden="true" />
-                                <span>{{
-                                    showKeyboard
-                                        ? 'Sembunyikan Keyboard'
-                                        : 'Keyboard Layar'
-                                }}</span>
-                            </button>
-                        </div>
-
-                        <GameKeyboard
-                            v-if="showKeyboard"
-                            :disabled="crossword.revealed.value"
-                            :active-direction="crossword.activeDirection.value"
-                            @letter="handleTypeLetter"
-                            @backspace="handleBackspace"
-                            @toggle-direction="handleToggleDirection"
                         />
 
                         <Toolbar

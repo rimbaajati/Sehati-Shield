@@ -29,9 +29,9 @@ const gameModes: {
     tintClass: string;
 }[] = [
     {
-        title: '5 Modul Cerita',
+        title: '6 Modul Cerita',
         subtitle: 'Materi bergambar & kuis',
-        badge: 'Level 1–5',
+        badge: 'Level 1–6',
         icon: 'book',
         tintClass: 'bg-[#fef3c7] border-[#ea580c]',
     },

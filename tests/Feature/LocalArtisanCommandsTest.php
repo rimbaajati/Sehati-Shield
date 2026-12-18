@@ -51,7 +51,7 @@ test('sehati:progres sets expected state for every step and is idempotent in loc
         // Kuis modul kini berupa TTS: jumlah soal = jumlah kata pada papan modul tersebut.
         $mod2Words = CrosswordWord::where('module_number', 2)->count();
 
-        expect($journey->progressPercent)->toBe(53)
+        expect($journey->progressPercent)->toBe(50)
             ->and(ModuleProgress::where('user_id', $user->id)->count())->toBe(3)
             ->and($mod2Progress->last_card)->toBe(3)
             ->and($mod2Progress->furthest_card)->toBe(3)

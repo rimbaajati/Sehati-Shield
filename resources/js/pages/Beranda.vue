@@ -176,7 +176,7 @@ const heroCopy = computed(() => {
             badge: 'Semua Tahap Selesai',
             title: 'Perjalanan Belajarmu Lengkap!',
             description:
-                'Hebat! Kamu sudah menuntaskan pretest, 5 modul, teka-teki silang, dan posttest. Buka ringkasan hasilmu sekarang.',
+                'Hebat! Kamu sudah menuntaskan pretest, 6 modul, teka-teki silang, dan posttest. Buka ringkasan hasilmu sekarang.',
             ctaLabel: 'Lihat Hasil Belajar',
             ctaHref: showHasil.url(),
         };
@@ -238,7 +238,7 @@ const quickShortcuts = computed<
     {
         key: 'belajar',
         label: 'Belajar',
-        sub: `${completedModulesCount.value}/5 Modul`,
+        sub: `${completedModulesCount.value}/6 Modul`,
         href: belajarIndex.url(),
         icon: 'book',
         toneClass:
@@ -479,7 +479,7 @@ const quickShortcuts = computed<
                             <span
                                 class="rounded-full border-2 border-cartoon-outline bg-card px-2.5 py-0.5 text-[11px] font-extrabold text-foreground"
                             >
-                                {{ completedModulesCount }}/5 Modul
+                                {{ completedModulesCount }}/6 Modul
                             </span>
                         </div>
 
@@ -786,7 +786,7 @@ const quickShortcuts = computed<
                                     name="compass"
                                     size-class="size-5"
                                 />
-                                <span>Peta 5 Modul Belajar</span>
+                                <span>Peta 6 Modul Belajar</span>
                             </h3>
                             <p class="text-xs font-medium text-text-secondary">
                                 Pantau modul yang sudah selesai dan yang siap

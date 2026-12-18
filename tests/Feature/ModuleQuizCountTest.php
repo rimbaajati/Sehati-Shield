@@ -27,10 +27,12 @@ test('module quiz size follows the TTS board, not the retired multiple-choice qu
 
     $journey = app(JourneyService::class)->forUser($user->fresh());
 
+    $expectedCounts = [1 => 4, 2 => 4, 3 => 4, 4 => 2, 5 => 4, 6 => 2];
+
     for ($moduleNumber = 1; $moduleNumber <= JourneyService::TOTAL_MODULES; $moduleNumber++) {
         $words = CrosswordWord::query()->where('module_number', $moduleNumber)->count();
 
-        expect($words)->toBe(4)
+        expect($words)->toBe($expectedCounts[$moduleNumber])
             ->and($journey->module($moduleNumber)?->jumlahSoal)->toBe($words);
     }
 

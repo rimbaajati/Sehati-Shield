@@ -307,7 +307,7 @@ const submitFinal = () => {
                     Posttest ini <strong>bukan ujian</strong> dan tidak ada
                     jawaban benar atau salah. Pilih jawaban yang paling sesuai
                     dengan keyakinan yang kamu rasakan sekarang setelah
-                    menyelesaikan 5 modul dan TTS.
+                    menyelesaikan 6 modul dan TTS.
                 </p>
                 <div
                     class="space-y-1 rounded-xl border border-info-border bg-info-bg p-3.5 text-xs text-info-text"

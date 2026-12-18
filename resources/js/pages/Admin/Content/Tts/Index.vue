@@ -213,12 +213,12 @@ const submitDeleteFact = (id: number) => {
             <h2 class="text-sm font-bold">Tambah Kata TTS Baru</h2>
             <div class="grid gap-3 sm:grid-cols-5">
                 <label class="grid gap-1 text-xs font-semibold">
-                    Modul (1–5)
+                    Modul (1–6)
                     <Input
                         v-model.number="createWordForm.module_number"
                         type="number"
                         min="1"
-                        max="5"
+                        max="6"
                         required
                     />
                 </label>
@@ -362,7 +362,7 @@ const submitDeleteFact = (id: number) => {
                                                 "
                                                 type="number"
                                                 min="1"
-                                                max="5"
+                                                max="6"
                                                 required
                                             />
                                         </label>

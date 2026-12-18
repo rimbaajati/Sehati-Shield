@@ -154,7 +154,7 @@ const handleLogout = () => {
                     <ul class="list-disc space-y-2 pl-5">
                         <li>
                             <strong>Tujuan data:</strong> digunakan untuk
-                            menyimpan progres belajarmu (pretest, 5 modul, TTS,
+                            menyimpan progres belajarmu (pretest, 6 modul, TTS,
                             dan posttest) serta membantu evaluasi pembelajaran.
                         </li>
                         <li>

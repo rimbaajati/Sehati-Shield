@@ -21,7 +21,7 @@ class SetLocalProgressCommand extends Command
 {
     protected $signature = 'sehati:progres
         {username : Username peserta}
-        {langkah : Titik perjalanan (baru|pretest|modul|modul:1..5|tts|posttest)}';
+        {langkah : Titik perjalanan (baru|pretest|modul|modul:1..6|tts|posttest)}';
 
     protected $description = 'Mengatur data progres uji seorang peserta ke titik perjalanan tertentu (khusus lingkungan local)';
 
@@ -57,10 +57,10 @@ class SetLocalProgressCommand extends Command
         }
 
         $targetModule = null;
-        if (preg_match('/^modul:([1-5])$/', $stepArg, $matches) === 1) {
+        if (preg_match('/^modul:([1-6])$/', $stepArg, $matches) === 1) {
             $targetModule = (int) $matches[1];
         } elseif (! in_array($stepArg, ['baru', 'pretest', 'modul', 'tts', 'posttest'], true)) {
-            $this->error('Nilai langkah tidak valid. Gunakan: baru, pretest, modul, modul:1 sampai modul:5, tts, atau posttest.');
+            $this->error('Nilai langkah tidak valid. Gunakan: baru, pretest, modul, modul:1 sampai modul:6, tts, atau posttest.');
 
             return self::FAILURE;
         }

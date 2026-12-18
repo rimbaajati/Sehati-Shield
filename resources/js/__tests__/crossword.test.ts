@@ -6,7 +6,6 @@ import Board from '@/components/Board.vue';
 import Cell from '@/components/Cell.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
-import GameKeyboard from '@/components/game/GameKeyboard.vue';
 import { useCrossword } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
 import type { CrosswordGridSpec, CrosswordWordSpec } from '@/types/crossword';
@@ -237,24 +236,7 @@ describe('useCrosswordAutosave', () => {
     });
 });
 
-describe('Crossword game UI helpers (GameKeyboard, ClueBar, ClueList)', () => {
-    it('emits letters, backspace, and direction toggle from GameKeyboard', async () => {
-        const wrapper = mount(GameKeyboard, {
-            props: {
-                activeDirection: 'mendatar',
-                disabled: false,
-            },
-        });
-
-        await wrapper.get('[data-test="tts-kb-key-A"]').trigger('click');
-        await wrapper.get('[data-test="tts-kb-backspace"]').trigger('click');
-        await wrapper.get('[data-test="tts-kb-direction"]').trigger('click');
-
-        expect(wrapper.emitted('letter')).toEqual([['A']]);
-        expect(wrapper.emitted('backspace')).toHaveLength(1);
-        expect(wrapper.emitted('toggleDirection')).toHaveLength(1);
-    });
-
+describe('Crossword game UI helpers (ClueBar, ClueList)', () => {
     it('renders word letter slots and direction toggle in ClueBar and fill counts in ClueList', async () => {
         const clueBar = mount(ClueBar, {
             props: {

@@ -18,7 +18,7 @@ test('participant can open game hub and all mini-games', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Game/Index')
-            ->where('ttsSummary.totalModules', 5)
+            ->where('ttsSummary.totalModules', 6)
             ->has('stats.myth_fact')
             ->has('stats.memory_match')
             ->has('stats.healthy_shield')

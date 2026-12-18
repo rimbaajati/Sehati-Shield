@@ -20,7 +20,7 @@ test('content pages render for admin with answer keys visible', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Admin/Content/Modules/Index')
-            ->has('modules', 5)
+            ->has('modules', 6)
         );
 
     $this->actingAs($admin)

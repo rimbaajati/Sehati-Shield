@@ -59,6 +59,31 @@ const isLastCard = computed(
     () => totalCards.value > 0 && currentCardNumber.value >= totalCards.value,
 );
 
+interface TextSegment {
+    text: string;
+    bold: boolean;
+}
+
+/**
+ * Mengurai token `**kata**` menjadi fragmen teks aman tanpa `v-html`
+ * agar kata kunci TTS dapat disorot jelas di kartu materi.
+ */
+function parseBoldSegments(input: string): TextSegment[] {
+    return input
+        .split(/(\*\*[^*]+\*\*)/g)
+        .filter((part) => part.length > 0)
+        .map((part) => {
+            if (
+                part.startsWith('**') &&
+                part.endsWith('**') &&
+                part.length > 4
+            ) {
+                return { text: part.slice(2, -2), bold: true };
+            }
+            return { text: part, bold: false };
+        });
+}
+
 const progressPercent = computed(() => {
     if (totalCards.value === 0) {
         return 0;
@@ -257,7 +282,19 @@ const startQuiz = () => {
                 </h2>
 
                 <p class="text-sm leading-relaxed text-text-secondary">
-                    {{ currentCard.body }}
+                    <template
+                        v-for="(seg, sIdx) in parseBoldSegments(
+                            currentCard.body,
+                        )"
+                        :key="sIdx"
+                    >
+                        <strong
+                            v-if="seg.bold"
+                            class="rounded bg-[#fef3c7] px-1 font-extrabold text-[#9a3412]"
+                            >{{ seg.text }}</strong
+                        >
+                        <template v-else>{{ seg.text }}</template>
+                    </template>
                 </p>
 
                 <div
@@ -272,7 +309,17 @@ const startQuiz = () => {
                             v-for="(point, idx) in currentCard.key_points"
                             :key="idx"
                         >
-                            {{ point }}
+                            <template
+                                v-for="(seg, sIdx) in parseBoldSegments(point)"
+                                :key="sIdx"
+                            >
+                                <strong
+                                    v-if="seg.bold"
+                                    class="rounded bg-[#fef3c7] px-1 font-extrabold text-[#9a3412]"
+                                    >{{ seg.text }}</strong
+                                >
+                                <template v-else>{{ seg.text }}</template>
+                            </template>
                         </li>
                     </ul>
                 </div>

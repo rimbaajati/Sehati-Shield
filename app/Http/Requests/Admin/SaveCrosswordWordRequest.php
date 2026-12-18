@@ -25,7 +25,7 @@ class SaveCrosswordWordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'module_number' => ['required', 'integer', 'min:1', 'max:5'],
+            'module_number' => ['required', 'integer', 'min:1', 'max:6'],
             'direction' => ['required', 'in:mendatar,menurun'],
             'answer' => ['required', 'string', 'min:2', 'max:15', 'regex:/^[A-Z]+$/'],
             'clue' => ['required', 'string', 'max:500'],

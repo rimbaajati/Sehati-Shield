@@ -214,15 +214,15 @@ test('module TTS quiz records the passing threshold from settings', function () 
         ->assertJsonPath('quiz.passingPercent', 100);
 });
 
-test('sequential progression across 5 modules unlocks the next module after each TTS quiz', function () {
+test('sequential progression across 6 modules unlocks the next module after each TTS quiz', function () {
     $this->seed(ContentSeeder::class);
     $user = createUserWithSubmittedPretest();
 
     expect(app(JourneyService::class)->forUser($user->fresh())->progressPercent)->toBe(33);
 
-    $expected = [1 => 40, 2 => 47, 3 => 53, 4 => 60, 5 => 67];
+    $expected = [1 => 39, 2 => 44, 3 => 50, 4 => 56, 5 => 61, 6 => 67];
     foreach ($expected as $moduleNo => $percent) {
-        if ($moduleNo < 5) {
+        if ($moduleNo < 6) {
             $this->actingAs($user)->get(route('belajar.show', ['no' => $moduleNo + 1]))
                 ->assertRedirect(route('beranda'));
         }
@@ -241,7 +241,7 @@ test('sequential progression across 5 modules unlocks the next module after each
         expect(app(JourneyService::class)->forUser($user->fresh())->progressPercent)->toBe($percent);
     }
 
-    // Setelah kelima modul selesai, posttest terbuka.
+    // Setelah keenam modul selesai, posttest terbuka.
     $this->actingAs($user)->get(route('posttest.show'))->assertOk();
 });
 

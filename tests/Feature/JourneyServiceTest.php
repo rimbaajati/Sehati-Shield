@@ -44,13 +44,13 @@ test('journey service calculates statuses and progress across all stages', funct
         ->and($status->pretestTerkirim)->toBeTrue()
         ->and($status->step('pretest')?->status)->toBe(JourneyService::STATUS_SELESAI)
         ->and($status->step('modul')?->status)->toBe(JourneyService::STATUS_BERJALAN)
-        ->and($status->step('modul')?->progressText)->toBe('0 dari 5 modul')
+        ->and($status->step('modul')?->progressText)->toBe('0 dari 6 modul')
         ->and($status->module(1)?->status)->toBe(JourneyService::STATUS_BERJALAN)
         ->and($status->module(2)?->status)->toBe(JourneyService::STATUS_TERKUNCI);
 
-    // 3. Modul 1-5 selesai bertahap dengan skor terbaik tercatat dan modul selesai tetap terbuka
-    // Rumus 3 langkah: 33 + 5 modul x (100/3/5) ≈ 39, 46, 52, 59, 66.
-    $expectedPercents = [1 => 40, 2 => 47, 3 => 53, 4 => 60, 5 => 67];
+    // 3. Modul 1-6 selesai bertahap dengan skor terbaik tercatat dan modul selesai tetap terbuka
+    // Rumus 3 langkah: round((1 + selesai / 6) / 3 * 100) => 39, 44, 50, 56, 61, 67.
+    $expectedPercents = [1 => 39, 2 => 44, 3 => 50, 4 => 56, 5 => 61, 6 => 67];
     foreach ($expectedPercents as $moduleNumber => $expectedPercent) {
         ModuleProgress::factory()->create([
             'user_id' => $user->id,
@@ -76,14 +76,14 @@ test('journey service calculates statuses and progress across all stages', funct
             ->and($status->module($moduleNumber)?->bestQuizScore)->toBe(3)
             ->and($service->authorizeStep($user->fresh(), 'modul', $moduleNumber)->allowed)->toBeTrue();
 
-        if ($moduleNumber < 5) {
+        if ($moduleNumber < 6) {
             expect($status->module($moduleNumber + 1)?->status)->toBe(JourneyService::STATUS_BERJALAN);
         }
     }
 
     expect($status->semuaModulSelesai)->toBeTrue()
         ->and($status->step('modul')?->status)->toBe(JourneyService::STATUS_SELESAI)
-        ->and($status->step('modul')?->progressText)->toBe('5 dari 5 modul')
+        ->and($status->step('modul')?->progressText)->toBe('6 dari 6 modul')
         ->and($status->step('posttest')?->status)->toBe(JourneyService::STATUS_BERJALAN);
 
     // 4. Progres TTS per modul tetap tercatat, tetapi tidak lagi menjadi langkah.
@@ -152,7 +152,7 @@ test('beranda request executes within a reasonable query budget', function () {
         'status' => 'submitted',
         'submitted_at' => now(),
     ]);
-    for ($i = 1; $i <= 5; $i++) {
+    for ($i = 1; $i <= 6; $i++) {
         ModuleProgress::factory()->create([
             'user_id' => $user->id,
             'module_number' => $i,

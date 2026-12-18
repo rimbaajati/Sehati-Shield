@@ -75,7 +75,7 @@ class AdminMetricsService
         return [
             ['key' => 'consent', 'label' => 'Menyetujui data', 'jumlah' => $consented, 'persen' => 100.0],
             ['key' => 'pretest', 'label' => 'Pretest terkirim', 'jumlah' => $pretest, 'persen' => $this->percent($pretest, $base)],
-            ['key' => 'modul', 'label' => '5 modul selesai', 'jumlah' => $modul, 'persen' => $this->percent($modul, $base)],
+            ['key' => 'modul', 'label' => JourneyService::TOTAL_MODULES.' modul selesai', 'jumlah' => $modul, 'persen' => $this->percent($modul, $base)],
             ['key' => 'tts', 'label' => 'TTS selesai', 'jumlah' => $tts, 'persen' => $this->percent($tts, $base)],
             ['key' => 'posttest', 'label' => 'Posttest terkirim', 'jumlah' => $posttest, 'persen' => $this->percent($posttest, $base)],
         ];
