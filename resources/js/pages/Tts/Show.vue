@@ -448,6 +448,23 @@ const activeWordLetters = computed<string[]>(() => {
     return letters;
 });
 
+const activeWordPlaceholders = computed<string[]>(() => {
+    const word = crossword?.activeWord.value;
+    const starterClues = boardData?.starterClues;
+    if (!word || !starterClues) {
+        return [];
+    }
+
+    const placeholders: string[] = [];
+    for (let i = 0; i < word.length; i++) {
+        const row = word.direction === 'menurun' ? word.row + i : word.row;
+        const col = word.direction === 'mendatar' ? word.col + i : word.col;
+        placeholders.push(starterClues[toCellKey(row, col)] ?? '');
+    }
+
+    return placeholders;
+});
+
 const canToggleActiveDirection = computed(() => {
     const cellKey = crossword?.selectedCell.value;
     if (!cellKey || !crossword) {
@@ -1270,6 +1287,7 @@ const handleReset = async (asPlayAgain = false) => {
                         <ClueBar
                             :active-word="crossword.activeWord.value"
                             :word-letters="activeWordLetters"
+                            :word-placeholders="activeWordPlaceholders"
                             :can-toggle-direction="canToggleActiveDirection"
                             @prev="handleMoveWord(-1)"
                             @next="handleMoveWord(1)"
@@ -1280,6 +1298,7 @@ const handleReset = async (asPlayAgain = false) => {
                             ref="boardRef"
                             :grid="boardData.grid"
                             :entries="crossword.entries"
+                            :starter-clues="boardData.starterClues ?? {}"
                             :selected-cell="crossword.selectedCell.value"
                             :active-word-cell-set="
                                 crossword.activeWordCellSet.value

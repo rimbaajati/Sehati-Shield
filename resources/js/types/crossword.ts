@@ -37,6 +37,7 @@ export type CrosswordBoardData = {
     grid: CrosswordGridSpec;
     words: CrosswordWordSpec[];
     entries: CrosswordEntriesMap | [];
+    starterClues?: CrosswordEntriesMap;
     status: CrosswordStatus;
     hintsUsed: number;
     hintLimit: number;

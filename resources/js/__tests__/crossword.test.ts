@@ -124,7 +124,7 @@ describe('useCrossword', () => {
 });
 
 describe('Board and Cell accessibility and feedback markers', () => {
-    it('keeps blocked cells unfocusable, provides descriptive labels, and renders non-color correct/wrong icons', () => {
+    it('keeps blocked cells unfocusable, provides descriptive labels, and renders non-color correct/wrong icons', async () => {
         const cw = useCrossword({
             grid: sampleGrid,
             words: sampleWords,
@@ -172,16 +172,29 @@ describe('Board and Cell accessibility and feedback markers', () => {
             wrongCell.find('[data-test="tts-cell-wrong-icon"]').exists(),
         ).toBe(true);
 
-        // Uji Cell langsung untuk atribut roving tabindex
+        // Uji Cell langsung untuk atribut roving tabindex dan placeholder klu awal
         const cellComp = mount(Cell, {
             props: {
                 cell: sampleGrid.cells[1],
                 letter: '',
+                starterClue: 'B',
                 isSelected: false,
                 isInActiveWord: true,
             },
         });
         expect(cellComp.get('button').attributes('tabindex')).toBe('-1');
+        expect(cellComp.get('[data-test="tts-cell-placeholder"]').text()).toBe(
+            'B',
+        );
+        expect(cellComp.get('button').attributes('aria-label')).toContain(
+            'klu awal B',
+        );
+
+        await cellComp.setProps({ letter: 'X' });
+        expect(
+            cellComp.find('[data-test="tts-cell-placeholder"]').exists(),
+        ).toBe(false);
+        expect(cellComp.get('[data-test="tts-cell-letter"]').text()).toBe('X');
     });
 });
 
@@ -242,9 +255,14 @@ describe('Crossword game UI helpers (ClueBar, ClueList)', () => {
             props: {
                 activeWord: sampleWords[0],
                 wordLetters: ['I', '', 'U'],
+                wordPlaceholders: ['', 'B', ''],
                 canToggleDirection: true,
             },
         });
+
+        expect(
+            clueBar.get('[data-test="tts-clue-slot-placeholder"]').text(),
+        ).toBe('B');
 
         expect(
             clueBar.get('[data-test="tts-active-clue-text"]').text(),

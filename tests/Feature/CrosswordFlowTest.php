@@ -483,3 +483,36 @@ test('full 20-word crossword returns allFilled evaluation when last cell is fill
     expect($response->json('incorrectCells'))->toContain($firstKey)
         ->and($response->json('correctWords'))->toBeLessThan(20);
 });
+
+test('starterClues provide valid clue placeholder letters per word without leaking full answers', function () {
+    $this->seed(ContentSeeder::class);
+    $service = app(CrosswordService::class);
+
+    foreach ([0, 1, 2, 3, 4, 5, 6] as $moduleNumber) {
+        $layout = $service->layout($moduleNumber);
+        $answerMap = $layout->answerMap();
+        $starterClues = $layout->starterClues();
+
+        expect($starterClues)->not->toBeEmpty();
+
+        foreach ($starterClues as $cellKey => $letter) {
+            expect($answerMap[$cellKey] ?? null)->toBe($letter);
+        }
+
+        foreach ($layout->wordsWithAnswers() as $word) {
+            $revealedInWord = 0;
+            for ($offset = 0; $offset < $word['length']; $offset++) {
+                $r = $word['direction'] === 'mendatar' ? $word['row'] : $word['row'] + $offset;
+                $c = $word['direction'] === 'mendatar' ? $word['col'] + $offset : $word['col'];
+                $key = CrosswordLayout::cellKey($r, $c);
+                if (isset($starterClues[$key])) {
+                    $revealedInWord++;
+                }
+            }
+
+            $expectedMax = $word['length'] >= 6 ? 2 : 1;
+            expect($revealedInWord)->toBeGreaterThanOrEqual(1)
+                ->and($revealedInWord)->toBeLessThanOrEqual($expectedMax);
+        }
+    }
+});

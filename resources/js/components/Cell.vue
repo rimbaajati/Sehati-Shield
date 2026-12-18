@@ -10,6 +10,7 @@ import type {
 const props = defineProps<{
     cell: CrosswordCellSpec;
     letter: string;
+    starterClue?: string;
     isSelected: boolean;
     isInActiveWord: boolean;
     feedback?: CrosswordCellFeedback;
@@ -46,7 +47,13 @@ const ariaLabel = computed(() => {
         }
     }
 
-    parts.push(props.letter ? `isi ${props.letter}` : 'kosong');
+    parts.push(
+        props.letter
+            ? `isi ${props.letter}`
+            : props.starterClue
+              ? `kosong, klu awal ${props.starterClue}`
+              : 'kosong',
+    );
 
     if (props.feedback === 'correct') {
         parts.push('benar');
@@ -133,11 +140,21 @@ defineExpose({
         </span>
 
         <span
+            v-if="letter || !starterClue"
             aria-hidden="true"
             class="pointer-events-none font-display text-sm leading-none font-bold uppercase sm:text-base"
             data-test="tts-cell-letter"
         >
             {{ letter }}
+        </span>
+
+        <span
+            v-else
+            aria-hidden="true"
+            class="pointer-events-none font-display text-sm leading-none font-semibold text-text-muted/70 uppercase italic sm:text-base"
+            data-test="tts-cell-placeholder"
+        >
+            {{ starterClue }}
         </span>
 
         <span

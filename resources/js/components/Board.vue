@@ -16,6 +16,7 @@ import type {
 const props = defineProps<{
     grid: CrosswordGridSpec;
     entries: CrosswordEntriesMap;
+    starterClues?: CrosswordEntriesMap;
     selectedCell: string | null;
     activeWordCellSet: Set<string>;
     checkMarks: Record<string, CrosswordCellFeedback>;
@@ -268,6 +269,7 @@ defineExpose({
                             :ref="(el) => registerCellRef(cell.key, el)"
                             :cell="cell"
                             :letter="entries[cell.key] ?? ''"
+                            :starter-clue="starterClues?.[cell.key] ?? ''"
                             :is-selected="selectedCell === cell.key"
                             :is-in-active-word="activeWordCellSet.has(cell.key)"
                             :feedback="checkMarks[cell.key]"

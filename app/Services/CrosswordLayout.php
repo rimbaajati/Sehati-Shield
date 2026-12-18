@@ -187,6 +187,104 @@ final class CrosswordLayout
     }
 
     /**
+     * Menghasilkan huruf klu awal deterministik (1-2 huruf per kata, diambil dari kunci jawaban)
+     * sebagai placeholder visual tanpa membocorkan seluruh kata jawaban.
+     *
+     * @return array<string, string>
+     */
+    public function starterClues(): array
+    {
+        /** @var array<string, string> $clues */
+        $clues = [];
+        /** @var array<int, list<string>> $cellsByWordIndex */
+        $cellsByWordIndex = [];
+        /** @var array<string, list<int>> $wordsByCell */
+        $wordsByCell = [];
+        /** @var array<int, int> $maxByWordIndex */
+        $maxByWordIndex = [];
+
+        foreach ($this->words as $idx => $word) {
+            $keys = [];
+            for ($offset = 0; $offset < $word['length']; $offset++) {
+                $r = $word['direction'] === 'mendatar' ? $word['row'] : $word['row'] + $offset;
+                $c = $word['direction'] === 'mendatar' ? $word['col'] + $offset : $word['col'];
+                $key = self::cellKey($r, $c);
+                $keys[] = $key;
+                $wordsByCell[$key][] = $idx;
+            }
+            $cellsByWordIndex[$idx] = $keys;
+            $maxByWordIndex[$idx] = $word['length'] >= 6 ? 2 : 1;
+        }
+
+        foreach ($this->words as $idx => $word) {
+            $target = $maxByWordIndex[$idx];
+            $len = $word['length'];
+            $keys = $cellsByWordIndex[$idx];
+
+            $candidateOffsets = array_values(array_unique([
+                0,
+                intdiv($len, 2),
+                1,
+                max(0, $len - 2),
+                ...range(0, $len - 1),
+            ]));
+
+            foreach ([false, true] as $allowIntersection) {
+                foreach ($candidateOffsets as $offset) {
+                    if ($this->countCluesInCells($keys, $clues) >= $target) {
+                        break 2;
+                    }
+
+                    $key = $keys[$offset];
+                    if (array_key_exists($key, $clues)) {
+                        continue;
+                    }
+
+                    $memberIndices = $wordsByCell[$key] ?? [];
+                    $isIntersection = count($memberIndices) > 1;
+                    if ($isIntersection !== $allowIntersection) {
+                        continue;
+                    }
+
+                    $allowed = true;
+                    foreach ($memberIndices as $memberIdx) {
+                        if ($this->countCluesInCells($cellsByWordIndex[$memberIdx], $clues) >= $maxByWordIndex[$memberIdx]) {
+                            $allowed = false;
+                            break;
+                        }
+                    }
+
+                    if (! $allowed) {
+                        continue;
+                    }
+
+                    $clues[$key] = $this->answersByCell[$key];
+                }
+            }
+        }
+
+        ksort($clues);
+
+        return $clues;
+    }
+
+    /**
+     * @param  list<string>  $cellKeys
+     * @param  array<string, string>  $clues
+     */
+    private function countCluesInCells(array $cellKeys, array $clues): int
+    {
+        $count = 0;
+        foreach ($cellKeys as $key) {
+            if (array_key_exists($key, $clues)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * Daftar kata beserta nomor petunjuk untuk dikirim ke browser (tanpa huruf jawaban).
      *
      * @return list<PublicWord>

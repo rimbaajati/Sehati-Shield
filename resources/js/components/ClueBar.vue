@@ -11,6 +11,7 @@ import type { CrosswordWordSpec } from '@/types/crossword';
 defineProps<{
     activeWord: CrosswordWordSpec | null;
     wordLetters?: string[];
+    wordPlaceholders?: string[];
     canToggleDirection?: boolean;
 }>();
 
@@ -105,10 +106,19 @@ const emit = defineEmits<{
                             'inline-flex size-6 items-center justify-center rounded-md border font-display text-xs font-bold uppercase',
                             char
                                 ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                                : 'border-border bg-secondary/70 text-text-muted',
+                                : wordPlaceholders?.[idx]
+                                  ? 'border-dashed border-warning-border bg-warning-bg/70 text-warning-text/80 italic'
+                                  : 'border-border bg-secondary/70 text-text-muted',
                         ]"
+                        :data-test="
+                            char
+                                ? 'tts-clue-slot-filled'
+                                : wordPlaceholders?.[idx]
+                                  ? 'tts-clue-slot-placeholder'
+                                  : 'tts-clue-slot-empty'
+                        "
                     >
-                        {{ char || '·' }}
+                        {{ char || wordPlaceholders?.[idx] || '·' }}
                     </span>
                 </div>
             </div>
