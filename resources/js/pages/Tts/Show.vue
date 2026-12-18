@@ -23,7 +23,10 @@ import {
     toCellKey,
     useCrossword,
 } from '@/composables/useCrossword';
-import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
+import {
+    type CrosswordAutosaveResponse,
+    useCrosswordAutosave,
+} from '@/composables/useCrosswordAutosave';
 import { beranda } from '@/routes';
 import { show as belajarShow } from '@/routes/belajar';
 import { index as gameIndex } from '@/routes/game';
@@ -180,6 +183,16 @@ const isCompleted = ref<boolean>(props.board.completed);
 const boardSolvedNow = ref<boolean>(props.board.completed);
 const victoryDialogOpen = ref<boolean>(false);
 const isReplaying = ref<boolean>(false);
+
+type CrosswordEvaluation = {
+    passed: boolean;
+    correctWords: number;
+    totalWords: number;
+    percent: number;
+    passingPercent: number;
+};
+
+const lastEvaluation = ref<CrosswordEvaluation | null>(null);
 const facts = ref<CrosswordFactItem[]>(boardData?.facts ?? []);
 const hintsRemaining = ref<number>(boardData?.hintsRemaining ?? 0);
 const hintLimit = ref<number>(boardData?.hintLimit ?? 3);
@@ -210,16 +223,127 @@ const focusCompletionCard = async () => {
     });
 };
 
-const handleCompletionPayload = (payload: {
-    selesai?: boolean;
-    completed?: boolean;
-    facts?: CrosswordFactItem[];
-}) => {
+const dialogPassed = computed(() => lastEvaluation.value?.passed ?? true);
+const dialogBadgeLabel = computed(() =>
+    dialogPassed.value ? 'STAGE CLEAR!' : 'BELUM LOLOS',
+);
+const dialogTitle = computed(() => {
+    if (!dialogPassed.value) {
+        return 'Skor Belum Memenuhi Target';
+    }
+
+    return isFullMode.value
+        ? 'Crossword 20 Soal Selesai!'
+        : `Kuis TTS Modul ${props.moduleNumber} Selesai!`;
+});
+const dialogSubtitle = computed(() => {
+    const evalData = lastEvaluation.value;
+
+    if (!dialogPassed.value) {
+        const percent = evalData?.percent ?? 0;
+        const target = evalData?.passingPercent ?? props.passingPercent;
+        return `Skor kata kamu ${percent}% (minimal ${target}%). Perbaiki kotak yang bertanda salah atau ulangi papan untuk membuka modul berikutnya.`;
+    }
+
+    if (isFullMode.value) {
+        return 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.';
+    }
+
+    const percentText = evalData ? ` dengan skor ${evalData.percent}%` : '';
+
+    return hasNextModule.value
+        ? `Modul ${props.moduleNumber} selesai${percentText} dan Modul ${props.moduleNumber + 1} kini terbuka.`
+        : `Modul ${props.moduleNumber} selesai${percentText}. Seluruh modul belajar telah kamu tuntaskan!`;
+});
+const dialogStars = computed(() => {
+    const evalData = lastEvaluation.value;
+
+    if (evalData && !evalData.passed) {
+        return evalData.percent >= 50 ? 1 : 0;
+    }
+
+    if (evalData && evalData.percent < 100) {
+        return hintsRemaining.value > 0 ? 2 : 1;
+    }
+
+    return hintsRemaining.value === hintLimit.value
+        ? 3
+        : hintsRemaining.value > 0
+          ? 2
+          : 1;
+});
+const dialogMetrics = computed(() => {
+    const evalData = lastEvaluation.value;
+    const totalWords = evalData?.totalWords ?? boardData?.words.length ?? 0;
+    const correctWords = evalData?.correctWords ?? totalWords;
+    const percent = evalData?.percent ?? 100;
+
+    return [
+        {
+            label: 'Kata Benar',
+            value: `${correctWords}/${totalWords}`,
+        },
+        {
+            label: 'Skor',
+            value: `${percent}%`,
+        },
+        {
+            label: isFullMode.value
+                ? 'Sisa Waktu'
+                : dialogPassed.value
+                  ? 'Sisa Hint'
+                  : 'Target Lulus',
+            value: isFullMode.value
+                ? formattedTimer.value
+                : dialogPassed.value
+                  ? `${hintsRemaining.value}/${hintLimit.value}`
+                  : `${evalData?.passingPercent ?? props.passingPercent}%`,
+        },
+    ];
+});
+
+const handleCompletionPayload = (payload: CrosswordAutosaveResponse) => {
     if (typeof payload.completed === 'boolean') {
         isCompleted.value = payload.completed;
     }
 
-    if (payload.selesai) {
+    if (typeof payload.hintsRemaining === 'number') {
+        hintsRemaining.value = payload.hintsRemaining;
+    }
+
+    const passed = payload.passed ?? Boolean(payload.selesai);
+    const allFilled = payload.allFilled ?? Boolean(payload.selesai);
+
+    if (!allFilled) {
+        return;
+    }
+
+    const totalWords = payload.totalWords ?? boardData?.words.length ?? 0;
+    const correctWords = payload.correctWords ?? (passed ? totalWords : 0);
+    const percent =
+        payload.percent ??
+        (totalWords > 0 ? Math.round((correctWords / totalWords) * 100) : 0);
+    const passingPercent = payload.passingPercent ?? props.passingPercent;
+
+    lastEvaluation.value = {
+        passed,
+        correctWords,
+        totalWords,
+        percent,
+        passingPercent,
+    };
+
+    if (
+        (payload.correctCells && payload.correctCells.length > 0) ||
+        (payload.incorrectCells && payload.incorrectCells.length > 0)
+    ) {
+        crossword?.applyCheckResult(
+            payload.correctCells ?? [],
+            payload.incorrectCells ?? [],
+        );
+    }
+
+    if (passed) {
         boardSolvedNow.value = true;
         playSuccess();
         isReplaying.value = false;
@@ -227,9 +351,18 @@ const handleCompletionPayload = (payload: {
         if (payload.facts && payload.facts.length > 0) {
             facts.value = payload.facts;
         }
-        liveAnnouncement.value =
-            'Selamat! Kuis TTS modul ini selesai. Modul berikutnya kini terbuka.';
+        liveAnnouncement.value = isFullMode.value
+            ? 'Selamat! Crossword 20 soal selesai.'
+            : hasNextModule.value
+              ? `Selamat! Kuis TTS Modul ${props.moduleNumber} selesai dengan skor ${percent}%. Modul berikutnya kini terbuka.`
+              : `Selamat! Kuis TTS Modul ${props.moduleNumber} selesai dengan skor ${percent}%.`;
         void focusCompletionCard();
+    } else {
+        boardSolvedNow.value = false;
+        playTone(330, 0.14);
+        victoryDialogOpen.value = true;
+        feedbackMessage.value = `Semua kotak terisi: ${correctWords} dari ${totalWords} kata benar (${percent}%). Target minimal ${passingPercent}% untuk lolos ke modul selanjutnya.`;
+        liveAnnouncement.value = feedbackMessage.value;
     }
 };
 
@@ -572,15 +705,13 @@ const handleHint = async () => {
             return;
         }
 
-        const data = await postTtsAction<{
-            cell?: string;
-            letter?: string;
-            hintsRemaining?: number;
-            hintLimit?: number;
-            selesai?: boolean;
-            completed?: boolean;
-            facts?: CrosswordFactItem[];
-        }>(hintUrl.value, { cell: targetCell });
+        const data = await postTtsAction<
+            CrosswordAutosaveResponse & {
+                cell?: string;
+                letter?: string;
+                hintLimit?: number;
+            }
+        >(hintUrl.value, { cell: targetCell });
 
         if (data.cell && data.letter) {
             playTone(720, 0.1, 'triangle');
@@ -654,6 +785,7 @@ const handleReset = async (asPlayAgain = false) => {
         hintsRemaining.value = data?.hintsRemaining ?? hintLimit.value;
         hintLimit.value = data?.hintLimit ?? hintLimit.value;
         boardSolvedNow.value = false;
+        lastEvaluation.value = null;
         victoryDialogOpen.value = false;
 
         if (asPlayAgain && isCompleted.value) {
@@ -693,39 +825,15 @@ const handleReset = async (asPlayAgain = false) => {
         <GameVictoryDialog
             v-if="boardData"
             v-model:open="victoryDialogOpen"
-            :title="
-                isFullMode
-                    ? 'Crossword 20 Soal Selesai!'
-                    : `Kuis TTS Modul ${moduleNumber} Selesai!`
-            "
-            :subtitle="
-                isFullMode
-                    ? 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.'
-                    : hasNextModule
-                      ? `Modul ${moduleNumber} selesai dan Modul ${moduleNumber + 1} kini terbuka.`
-                      : `Modul ${moduleNumber} selesai. Seluruh modul belajar telah kamu tuntaskan!`
-            "
-            :stars="
-                hintsRemaining === hintLimit ? 3 : hintsRemaining > 0 ? 2 : 1
-            "
-            :metrics="[
-                {
-                    label: 'Kata Benar',
-                    value: `${boardData.words.length}/${boardData.words.length}`,
-                },
-                {
-                    label: 'Poin',
-                    value: `${boardData.words.length}`,
-                },
-                {
-                    label: isFullMode ? 'Sisa Waktu' : 'Sisa Hint',
-                    value: isFullMode
-                        ? formattedTimer
-                        : `${hintsRemaining}/${hintLimit}`,
-                },
-            ]"
+            :passed="dialogPassed"
+            :badge-label="dialogBadgeLabel"
+            :title="dialogTitle"
+            :subtitle="dialogSubtitle"
+            :stars="dialogStars"
+            :metrics="dialogMetrics"
             :primary-label="primaryCompletionLabel"
             :primary-href="primaryCompletionHref"
+            :play-again-label="dialogPassed ? 'Main Lagi' : 'Ulangi Papan'"
             @play-again="handleReset(true)"
         />
 

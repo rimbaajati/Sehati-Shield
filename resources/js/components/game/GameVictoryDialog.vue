@@ -13,6 +13,7 @@ import {
 withDefaults(
     defineProps<{
         open: boolean;
+        passed?: boolean;
         badgeLabel?: string;
         title: string;
         subtitle: string;
@@ -21,13 +22,16 @@ withDefaults(
         metrics: { label: string; value: string }[];
         primaryLabel: string;
         primaryHref: InertiaLinkProps['href'];
+        fixLabel?: string;
         playAgainLabel?: string;
         reviewLabel?: string;
         saving?: boolean;
     }>(),
     {
+        passed: true,
         badgeLabel: 'STAGE CLEAR!',
         isNewRecord: false,
+        fixLabel: 'Perbaiki Jawaban',
         playAgainLabel: 'Main Lagi',
         reviewLabel: 'Lihat Pembahasan',
         saving: false,
@@ -165,6 +169,7 @@ const closeForReview = () => {
 
                 <div class="space-y-2 pt-1">
                     <Link
+                        v-if="passed"
                         :href="primaryHref"
                         class="sehati-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-extrabold tracking-wide sm:text-base"
                         data-test="victory-primary-link"
@@ -172,8 +177,23 @@ const closeForReview = () => {
                         <span>{{ primaryLabel }}</span>
                         <ArrowRight class="size-4" aria-hidden="true" />
                     </Link>
+                    <button
+                        v-else
+                        type="button"
+                        class="sehati-btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-sm font-extrabold tracking-wide sm:text-base"
+                        data-test="victory-fix-btn"
+                        @click="closeForReview"
+                    >
+                        <span>{{ fixLabel }}</span>
+                        <ArrowRight class="size-4" aria-hidden="true" />
+                    </button>
 
-                    <div class="grid grid-cols-2 gap-2">
+                    <div
+                        :class="[
+                            'grid gap-2',
+                            passed ? 'grid-cols-2' : 'grid-cols-1',
+                        ]"
+                    >
                         <button
                             type="button"
                             class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-white px-3 text-xs font-extrabold text-[#2d1409] shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary active:translate-y-0.5 sm:text-sm"
@@ -184,6 +204,7 @@ const closeForReview = () => {
                             <span>{{ playAgainLabel }}</span>
                         </button>
                         <button
+                            v-if="passed"
                             type="button"
                             class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-[#fef3c7] px-3 text-xs font-extrabold text-[#7c2d12] shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-[#fde68a] active:translate-y-0.5 sm:text-sm"
                             data-test="victory-review-btn"

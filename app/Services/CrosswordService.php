@@ -80,6 +80,15 @@ final class CrosswordService
         return max(0, Setting::int(Setting::KEY_TTS_HINT_LIMIT, (int) config('sehati.tts_hint_limit', 3)));
     }
 
+    public function passingPercent(int $moduleNumber): int
+    {
+        if ($moduleNumber === 0) {
+            return 100;
+        }
+
+        return max(1, min(100, Setting::int(Setting::KEY_TTS_PASSING_PERCENT, (int) config('sehati.tts_passing_percent', 80))));
+    }
+
     /**
      * Props papan TTS untuk halaman GET /tts (tanpa huruf jawaban sebelum sah).
      *
@@ -137,6 +146,14 @@ final class CrosswordService
      *     revealed: bool,
      *     hintsUsed: int,
      *     hintsRemaining: int,
+     *     allFilled: bool,
+     *     passed: bool,
+     *     correctWords: int,
+     *     totalWords: int,
+     *     percent: int,
+     *     passingPercent: int,
+     *     correctCells: list<string>,
+     *     incorrectCells: list<string>,
      *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
@@ -182,8 +199,9 @@ final class CrosswordService
             ksort($entries);
             $progress->saved_entries = $entries;
 
-            $boardSolved = $this->isBoardSolved($layout, $entries);
-            if ($boardSolved && ! $progress->is_completed) {
+            $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
+            $boardPassed = $evaluation['passed'];
+            if ($boardPassed && ! $progress->is_completed) {
                 $progress->is_completed = true;
                 $progress->completed_at = now();
             }
@@ -193,12 +211,20 @@ final class CrosswordService
             return [
                 'saved' => true,
                 'entries' => $entries,
-                'selesai' => $boardSolved,
+                'selesai' => $boardPassed,
                 'completed' => (bool) $progress->is_completed,
                 'revealed' => (bool) $progress->revealed,
                 'hintsUsed' => (int) $progress->hints_used,
                 'hintsRemaining' => max(0, $hintLimit - (int) $progress->hints_used),
-                'facts' => $boardSolved ? $this->factsList() : [],
+                'allFilled' => $evaluation['allFilled'],
+                'passed' => $boardPassed,
+                'correctWords' => $evaluation['correctWords'],
+                'totalWords' => $evaluation['totalWords'],
+                'percent' => $evaluation['percent'],
+                'passingPercent' => $evaluation['passingPercent'],
+                'correctCells' => $evaluation['allFilled'] ? $evaluation['correctCells'] : [],
+                'incorrectCells' => $evaluation['allFilled'] ? $evaluation['incorrectCells'] : [],
+                'facts' => $boardPassed ? $this->factsList() : [],
             ];
         });
     }
@@ -211,38 +237,29 @@ final class CrosswordService
      *     incorrectCells: list<string>,
      *     correctWords: int,
      *     totalWords: int,
+     *     allFilled: bool,
+     *     percent: int,
+     *     passingPercent: int,
+     *     passed: bool,
      * }
      */
     public function checkEntries(User $user, int $moduleNumber): array
     {
         $layout = $this->layout($moduleNumber);
-        $answerMap = $layout->answerMap();
-
         $progress = $this->findProgress($user, $moduleNumber);
-
         $entries = $this->sanitizeStoredEntries($layout, $progress?->saved_entries);
 
-        $correctCells = [];
-        $incorrectCells = [];
-
-        foreach ($entries as $cellKey => $letter) {
-            $expected = $answerMap[$cellKey] ?? null;
-            if ($expected === null) {
-                continue;
-            }
-
-            if ($letter === $expected) {
-                $correctCells[] = $cellKey;
-            } else {
-                $incorrectCells[] = $cellKey;
-            }
-        }
+        $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
 
         return [
-            'correctCells' => $correctCells,
-            'incorrectCells' => $incorrectCells,
-            'correctWords' => $layout->countCorrectWords($entries),
-            'totalWords' => $layout->wordCount(),
+            'correctCells' => $evaluation['correctCells'],
+            'incorrectCells' => $evaluation['incorrectCells'],
+            'correctWords' => $evaluation['correctWords'],
+            'totalWords' => $evaluation['totalWords'],
+            'allFilled' => $evaluation['allFilled'],
+            'percent' => $evaluation['percent'],
+            'passingPercent' => $evaluation['passingPercent'],
+            'passed' => $evaluation['passed'],
         ];
     }
 
@@ -258,6 +275,14 @@ final class CrosswordService
      *     hintsRemaining: int,
      *     selesai: bool,
      *     completed: bool,
+     *     allFilled: bool,
+     *     passed: bool,
+     *     correctWords: int,
+     *     totalWords: int,
+     *     percent: int,
+     *     passingPercent: int,
+     *     correctCells: list<string>,
+     *     incorrectCells: list<string>,
      *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
@@ -308,8 +333,9 @@ final class CrosswordService
             $progress->saved_entries = $entries;
             $progress->hints_used = $progress->hints_used + 1;
 
-            $boardSolved = $this->isBoardSolved($layout, $entries);
-            if ($boardSolved && ! $progress->is_completed) {
+            $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
+            $boardPassed = $evaluation['passed'];
+            if ($boardPassed && ! $progress->is_completed) {
                 $progress->is_completed = true;
                 $progress->completed_at = now();
             }
@@ -323,9 +349,17 @@ final class CrosswordService
                 'hintsUsed' => (int) $progress->hints_used,
                 'hintLimit' => $hintLimit,
                 'hintsRemaining' => max(0, $hintLimit - (int) $progress->hints_used),
-                'selesai' => $boardSolved,
+                'selesai' => $boardPassed,
                 'completed' => (bool) $progress->is_completed,
-                'facts' => $boardSolved ? $this->factsList() : [],
+                'allFilled' => $evaluation['allFilled'],
+                'passed' => $boardPassed,
+                'correctWords' => $evaluation['correctWords'],
+                'totalWords' => $evaluation['totalWords'],
+                'percent' => $evaluation['percent'],
+                'passingPercent' => $evaluation['passingPercent'],
+                'correctCells' => $evaluation['allFilled'] ? $evaluation['correctCells'] : [],
+                'incorrectCells' => $evaluation['allFilled'] ? $evaluation['incorrectCells'] : [],
+                'facts' => $boardPassed ? $this->factsList() : [],
             ];
         });
     }
@@ -533,21 +567,55 @@ final class CrosswordService
     }
 
     /**
+     * Mengevaluasi seluruh sel terisi, jumlah kata benar, serta kelulusan ketika seluruh kotak aktif terisi.
+     *
      * @param  array<string, string>  $entries
+     * @return array{
+     *     allFilled: bool,
+     *     passed: bool,
+     *     correctWords: int,
+     *     totalWords: int,
+     *     percent: int,
+     *     passingPercent: int,
+     *     correctCells: list<string>,
+     *     incorrectCells: list<string>,
+     * }
      */
-    private function isBoardSolved(CrosswordLayout $layout, array $entries): bool
+    private function evaluateBoard(CrosswordLayout $layout, array $entries, int $moduleNumber): array
     {
         $answerMap = $layout->answerMap();
-        if (count($entries) !== count($answerMap)) {
-            return false;
-        }
+        $correctCells = [];
+        $incorrectCells = [];
 
-        foreach ($answerMap as $cellKey => $expectedLetter) {
-            if (($entries[$cellKey] ?? null) !== $expectedLetter) {
-                return false;
+        foreach ($entries as $cellKey => $letter) {
+            $expected = $answerMap[$cellKey] ?? null;
+            if ($expected === null) {
+                continue;
+            }
+
+            if ($letter === $expected) {
+                $correctCells[] = $cellKey;
+            } else {
+                $incorrectCells[] = $cellKey;
             }
         }
 
-        return true;
+        $allFilled = count($answerMap) > 0 && count($entries) === count($answerMap);
+        $totalWords = $layout->wordCount();
+        $correctWords = $layout->countCorrectWords($entries);
+        $percent = $totalWords > 0 ? (int) round($correctWords / $totalWords * 100) : 0;
+        $passingPercent = $this->passingPercent($moduleNumber);
+        $passed = $allFilled && $totalWords > 0 && $percent >= $passingPercent;
+
+        return [
+            'allFilled' => $allFilled,
+            'passed' => $passed,
+            'correctWords' => $correctWords,
+            'totalWords' => $totalWords,
+            'percent' => $percent,
+            'passingPercent' => $passingPercent,
+            'correctCells' => $correctCells,
+            'incorrectCells' => $incorrectCells,
+        ];
     }
 }

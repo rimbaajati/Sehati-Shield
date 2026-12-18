@@ -5,6 +5,8 @@ use App\Models\CrosswordWord;
 use App\Models\GameProgress;
 use App\Models\Module;
 use App\Models\ModuleProgress;
+use App\Models\QuizAttempt;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\CrosswordLayout;
 use App\Services\CrosswordService;
@@ -387,4 +389,97 @@ test('crossword progress is isolated per user and per module', function () {
         ->toBeTrue()
         ->and(GameProgress::query()->where('user_id', $userA->id)->where('module_number', 2)->exists())
         ->toBeFalse();
+});
+
+test('filling all crossword cells below passing percent evaluates score without advancing module', function () {
+    $this->seed(ContentSeeder::class);
+
+    $user = createUserReadyForModuleTts('BelowPass01');
+    $layout = app(CrosswordService::class)->layout(1);
+    $answers = $layout->answerMap();
+
+    // Ubah satu huruf di kata terakhir agar hanya sebagian kata benar (< 80%).
+    $firstKey = array_key_first($answers);
+    $wrongEntries = $answers;
+    $wrongEntries[$firstKey] = $answers[$firstKey] === 'Z' ? 'A' : 'Z';
+
+    $response = $this->actingAs($user)
+        ->putJson('/tts/1/isi', ['entries' => $wrongEntries])
+        ->assertOk()
+        ->assertJsonPath('allFilled', true)
+        ->assertJsonPath('passed', false)
+        ->assertJsonPath('selesai', false)
+        ->assertJsonPath('completed', false)
+        ->assertJsonPath('passingPercent', 80)
+        ->assertJsonPath('quiz.passed', false)
+        ->assertJsonPath('quiz.moduleCompleted', false);
+
+    $payload = $response->json();
+    expect($payload['incorrectCells'])->toContain($firstKey)
+        ->and($payload['percent'])->toBeLessThan(80)
+        ->and($payload['correctWords'])->toBeLessThan($payload['totalWords']);
+
+    expect(QuizAttempt::query()->where('user_id', $user->id)->where('module_number', 1)->count())
+        ->toBe(1);
+
+    // Modul 2 tetap terkunci bila skor di bawah target.
+    $this->actingAs($user)
+        ->get('/belajar/2')
+        ->assertRedirect('/beranda');
+});
+
+test('filling all crossword cells meeting configured passing percent completes module and unlocks next module', function () {
+    $this->seed(ContentSeeder::class);
+    Setting::put(Setting::KEY_TTS_PASSING_PERCENT, '50', 'int');
+
+    $user = createUserReadyForModuleTts('PassTarget01');
+    $layout = app(CrosswordService::class)->layout(1);
+    $answers = $layout->answerMap();
+    $words = $layout->wordsWithAnswers();
+
+    // Pastikan tepat 1 huruf dari 1 kata berbeda (sehingga mayoritas kata tetap benar >= 50%).
+    $firstWord = $words[0];
+    $targetKey = CrosswordLayout::cellKey($firstWord['row'], $firstWord['col']);
+    $answers[$targetKey] = $answers[$targetKey] === 'Z' ? 'A' : 'Z';
+
+    $response = $this->actingAs($user)
+        ->putJson('/tts/1/isi', ['entries' => $answers])
+        ->assertOk()
+        ->assertJsonPath('allFilled', true)
+        ->assertJsonPath('passed', true)
+        ->assertJsonPath('selesai', true)
+        ->assertJsonPath('completed', true)
+        ->assertJsonPath('passingPercent', 50)
+        ->assertJsonPath('quiz.passed', true)
+        ->assertJsonPath('quiz.moduleCompleted', true);
+
+    expect($response->json('percent'))->toBeGreaterThanOrEqual(50);
+
+    // Modul 2 langsung terbuka tanpa perlu klik Periksa lagi.
+    $this->actingAs($user)
+        ->get('/belajar/2')
+        ->assertOk();
+});
+
+test('full 20-word crossword returns allFilled evaluation when last cell is filled with wrong letter', function () {
+    $this->seed(ContentSeeder::class);
+
+    $user = createUserReadyForModuleTts('FullEval01');
+    $layout = app(CrosswordService::class)->layout(0);
+    $answers = $layout->answerMap();
+    $firstKey = array_key_first($answers);
+    $answers[$firstKey] = $answers[$firstKey] === 'Z' ? 'A' : 'Z';
+
+    $response = $this->actingAs($user)
+        ->putJson('/game/crossword/isi', ['entries' => $answers])
+        ->assertOk()
+        ->assertJsonPath('allFilled', true)
+        ->assertJsonPath('passed', false)
+        ->assertJsonPath('selesai', false)
+        ->assertJsonPath('completed', false)
+        ->assertJsonPath('passingPercent', 100)
+        ->assertJsonPath('totalWords', 20);
+
+    expect($response->json('incorrectCells'))->toContain($firstKey)
+        ->and($response->json('correctWords'))->toBeLessThan(20);
 });

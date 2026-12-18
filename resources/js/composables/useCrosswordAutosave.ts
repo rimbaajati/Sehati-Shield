@@ -13,6 +13,15 @@ export type CrosswordAutosaveResponse = {
     selesai?: boolean;
     completed?: boolean;
     revealed?: boolean;
+    hintsRemaining?: number;
+    allFilled?: boolean;
+    passed?: boolean;
+    correctWords?: number;
+    totalWords?: number;
+    percent?: number;
+    passingPercent?: number;
+    correctCells?: string[];
+    incorrectCells?: string[];
     facts?: CrosswordFactItem[];
 };
 

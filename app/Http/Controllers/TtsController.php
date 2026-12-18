@@ -78,15 +78,13 @@ class TtsController extends Controller
 
         $result = $this->crosswordService->saveEntries($request->user(), $moduleNumber, $entries);
 
-        // Bila ketikan terakhir melengkapi papan, langsung catat kuis dan buka modul berikutnya.
-        if ($result['selesai']) {
-            $checked = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
-
+        // Bila ketikan terakhir melengkapi seluruh kotak papan, langsung catat skor kuis dan evaluasi kelulusan modul.
+        if ($result['allFilled']) {
             $result['quiz'] = $this->moduleService->recordCrosswordQuiz(
                 $request->user(),
                 $moduleNumber,
-                $checked['correctWords'],
-                $checked['totalWords'],
+                $result['correctWords'],
+                $result['totalWords'],
             );
         }
 
@@ -111,7 +109,7 @@ class TtsController extends Controller
 
         $quiz = null;
 
-        if ($result['correctWords'] === $result['totalWords']) {
+        if ($result['passed']) {
             $quiz = $this->moduleService->recordCrosswordQuiz(
                 $request->user(),
                 $moduleNumber,
@@ -136,15 +134,13 @@ class TtsController extends Controller
 
         $result = $this->crosswordService->useHint($request->user(), $moduleNumber, $cellKey);
 
-        // Hint yang melengkapi papan juga menyelesaikan kuis modul.
-        if ($result['selesai']) {
-            $checked = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
-
+        // Hint yang melengkapi seluruh kotak papan juga langsung dievaluasi dan dicatat.
+        if ($result['allFilled']) {
             $result['quiz'] = $this->moduleService->recordCrosswordQuiz(
                 $request->user(),
                 $moduleNumber,
-                $checked['correctWords'],
-                $checked['totalWords'],
+                $result['correctWords'],
+                $result['totalWords'],
             );
         }
 
