@@ -16,7 +16,7 @@ const from = ref('');
 const to = ref('');
 const classId = ref('');
 
-const downloadUrl = (key: string): string => {
+const buildExportUrl = (path: string): string => {
     const params = new URLSearchParams();
 
     if (from.value) params.set('from', from.value);
@@ -25,8 +25,13 @@ const downloadUrl = (key: string): string => {
 
     const query = params.toString();
 
-    return `/admin/ekspor/${key}${query ? '?' + query : ''}`;
+    return `${path}${query ? '?' + query : ''}`;
 };
+
+const downloadUrl = (key: string): string =>
+    buildExportUrl(`/admin/ekspor/${key}`);
+
+const wordDownloadUrl = (): string => buildExportUrl('/admin/ekspor-word');
 </script>
 
 <template>
@@ -81,6 +86,32 @@ const downloadUrl = (key: string): string => {
                 Filter berlaku untuk unduhan berikutnya.
             </p>
         </form>
+
+        <section
+            class="sehati-card flex flex-wrap items-center justify-between gap-4 border-2 border-cartoon-outline bg-info-bg/40 p-5"
+            data-test="export-word-card"
+        >
+            <div class="max-w-2xl space-y-1">
+                <h2 class="text-base font-bold text-foreground">
+                    Laporan Ringkasan Penelitian (Word / .docx)
+                </h2>
+                <p class="text-xs leading-relaxed text-muted-foreground">
+                    Dokumen Microsoft Word siap cetak berisi ringkasan
+                    kepesertaan, funnel, perbandingan Pretest vs Posttest
+                    Self-Efficacy, rekap modul &amp; TTS, rekap kelas, serta
+                    lampiran data responden anonim (<span class="font-mono"
+                        >P-0001</span
+                    >).
+                </p>
+            </div>
+            <a
+                :href="wordDownloadUrl()"
+                class="sehati-btn-primary inline-flex min-h-[44px] shrink-0 items-center rounded-xl px-5 text-sm font-semibold"
+                data-test="export-word-report"
+            >
+                Unduh Laporan Word (.docx)
+            </a>
+        </section>
 
         <div class="grid gap-3 md:grid-cols-2">
             <article

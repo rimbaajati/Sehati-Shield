@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SchoolClass;
 use App\Services\Admin\AuditLogger;
 use App\Services\Admin\ExportService;
+use App\Services\Admin\ResearchWordReportService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Inertia\Inertia;
@@ -16,6 +17,7 @@ class ExportController extends Controller
 {
     public function __construct(
         private readonly ExportService $exportService,
+        private readonly ResearchWordReportService $wordReportService,
         private readonly AuditLogger $auditLogger,
     ) {}
 
@@ -62,6 +64,30 @@ class ExportController extends Controller
         return Response::make($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+            'Cache-Control' => 'no-store, no-cache',
+        ]);
+    }
+
+    public function downloadWord(Request $request): SymfonyResponse
+    {
+        $filters = [
+            'from' => $request->string('from')->toString() ?: null,
+            'to' => $request->string('to')->toString() ?: null,
+            'class_id' => $request->integer('class_id') ?: null,
+        ];
+
+        $report = $this->wordReportService->generate($filters);
+
+        // Jejak audit ditulis sebelum berkas dikirim (ADM-26).
+        $this->auditLogger->record('export.word_download', null, [
+            'format' => 'docx',
+            'jumlah_responden' => $report['respondentCount'],
+            'filter' => array_filter($filters, fn ($v) => $v !== null),
+        ]);
+
+        return Response::make($report['content'], 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'Content-Disposition' => 'attachment; filename="'.$report['filename'].'"',
             'Cache-Control' => 'no-store, no-cache',
         ]);
     }

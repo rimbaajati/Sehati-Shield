@@ -194,6 +194,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/rekap', [AdminReportController::class, 'index'])->name('reports.index');
 
     Route::get('/ekspor', [AdminExportController::class, 'index'])->name('exports.index');
+    Route::get('/ekspor-word', [AdminExportController::class, 'downloadWord'])
+        ->middleware('throttle:admin-export')
+        ->name('exports.word');
     Route::get('/ekspor/{jenis}', [AdminExportController::class, 'download'])
         ->whereIn('jenis', ['peserta', 'responden', 'butir', 'kuis', 'tts', 'rekap-kelas'])
         ->middleware('throttle:admin-export')

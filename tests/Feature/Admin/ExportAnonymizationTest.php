@@ -3,6 +3,7 @@
 use App\Models\Assessment;
 use App\Models\AssessmentAnswer;
 use App\Models\AuditLog;
+use App\Models\Consent;
 use App\Models\GameProgress;
 use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
@@ -122,4 +123,58 @@ test('export filters by class and records the filter in the audit log', function
 
     expect($log->context['filter']['class_id'])->toBe($class->id)
         ->and($log->context['jumlah_baris'])->toBe(1);
+});
+
+test('admin can download anonymized research summary report in Word docx format', function () {
+    $admin = User::factory()->admin()->create();
+    $guru = User::factory()->guru()->create(['username' => 'GuruRahasia']);
+    $class = SchoolClass::factory()->create(['teacher_id' => $guru->id, 'name' => 'Kelas VIII-A', 'class_code' => 'KODE-RAHASIA']);
+    $student = User::factory()->create([
+        'class_id' => $class->id,
+        'username' => 'SiswiRahasia01',
+        'name' => 'NamaPanggilanRahasia',
+        'hpv_vaccination_history' => 'pernah',
+    ]);
+    Consent::factory()->create(['user_id' => $student->id]);
+    Assessment::factory()->create([
+        'user_id' => $student->id,
+        'type' => 'pre',
+        'status' => 'submitted',
+        'total_score' => 70,
+        'average_score' => 3.04,
+        'submitted_at' => now(),
+    ]);
+
+    // Guru dan peserta ditolak 403
+    $this->actingAs($guru)->get('/admin/ekspor-word')->assertForbidden();
+    $this->actingAs($student)->get('/admin/ekspor-word')->assertForbidden();
+
+    $response = $this->actingAs($admin)->get("/admin/ekspor-word?class_id={$class->id}");
+    $response->assertOk();
+    expect($response->headers->get('content-type'))
+        ->toContain('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+
+    $tmp = tempnam(sys_get_temp_dir(), 'test_docx_');
+    file_put_contents($tmp, $response->getContent());
+
+    $zip = new ZipArchive;
+    $opened = $zip->open($tmp);
+    expect($opened)->toBeTrue();
+    $documentXml = $zip->getFromName('word/document.xml');
+    $zip->close();
+    @unlink($tmp);
+
+    $expectedCode = 'P-'.str_pad((string) $student->id, 4, '0', STR_PAD_LEFT);
+    expect($documentXml)->toBeString()
+        ->and($documentXml)->toContain('LAPORAN RINGKASAN HASIL PENELITIAN SEHATI')
+        ->and($documentXml)->toContain($expectedCode)
+        ->and($documentXml)->not->toContain('SiswiRahasia01')
+        ->and($documentXml)->not->toContain('NamaPanggilanRahasia')
+        ->and($documentXml)->not->toContain('GuruRahasia')
+        ->and($documentXml)->not->toContain('KODE-RAHASIA');
+
+    $log = AuditLog::query()->where('action', 'export.word_download')->latest('id')->first();
+    expect($log)->not->toBeNull()
+        ->and($log->context['format'])->toBe('docx')
+        ->and($log->context['jumlah_responden'])->toBe(1);
 });

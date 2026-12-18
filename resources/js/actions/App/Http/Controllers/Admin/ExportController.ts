@@ -7,7 +7,7 @@ import {
 } from './../../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -40,7 +40,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -50,7 +50,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 const indexForm = (
@@ -62,7 +62,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -71,7 +71,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\Admin\ExportController::index
- * @see app/Http/Controllers/Admin/ExportController.php:22
+ * @see app/Http/Controllers/Admin/ExportController.php:24
  * @route '/admin/ekspor'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -86,8 +86,94 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 index.form = indexForm;
 /**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+export const downloadWord = (
+    options?: RouteQueryOptions,
+): RouteDefinition<'get'> => ({
+    url: downloadWord.url(options),
+    method: 'get',
+});
+
+downloadWord.definition = {
+    methods: ['get', 'head'],
+    url: '/admin/ekspor-word',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+downloadWord.url = (options?: RouteQueryOptions) => {
+    return downloadWord.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+downloadWord.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: downloadWord.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+downloadWord.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: downloadWord.url(options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+const downloadWordForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: downloadWord.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+downloadWordForm.get = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: downloadWord.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ExportController::downloadWord
+ * @see app/Http/Controllers/Admin/ExportController.php:71
+ * @route '/admin/ekspor-word'
+ */
+downloadWordForm.head = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: downloadWord.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+downloadWord.form = downloadWordForm;
+/**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 export const download = (
@@ -109,7 +195,7 @@ download.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 download.url = (
@@ -145,7 +231,7 @@ download.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 download.get = (
@@ -161,7 +247,7 @@ download.get = (
 });
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 download.head = (
@@ -178,7 +264,7 @@ download.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 const downloadForm = (
@@ -195,7 +281,7 @@ const downloadForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 downloadForm.get = (
@@ -211,7 +297,7 @@ downloadForm.get = (
 });
 /**
  * @see \App\Http\Controllers\Admin\ExportController::download
- * @see app/Http/Controllers/Admin/ExportController.php:41
+ * @see app/Http/Controllers/Admin/ExportController.php:43
  * @route '/admin/ekspor/{jenis}'
  */
 downloadForm.head = (
@@ -232,6 +318,6 @@ downloadForm.head = (
 });
 
 download.form = downloadForm;
-const ExportController = { index, download };
+const ExportController = { index, downloadWord, download };
 
 export default ExportController;
