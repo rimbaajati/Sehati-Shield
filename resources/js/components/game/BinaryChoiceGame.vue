@@ -46,6 +46,7 @@ const props = defineProps<{
     leftLabel: string;
     rightLabel: string;
     initialStats: MiniGameStats;
+    backgroundImage?: string;
 }>();
 
 const currentIndex = ref(0);
@@ -231,7 +232,21 @@ function restart(): void {
 <template>
     <Head :title="pageTitle" />
 
-    <div class="space-y-4">
+    <!-- Latar belakang ilustrasi game dengan overlay lembut senada tema -->
+    <div
+        v-if="backgroundImage"
+        class="pointer-events-none fixed inset-0 z-0"
+        aria-hidden="true"
+    >
+        <div class="absolute inset-0 bg-background" />
+        <div
+            class="absolute inset-0 bg-cover bg-center"
+            :style="{ backgroundImage: `url('${backgroundImage}')` }"
+        />
+        <div class="absolute inset-0 bg-background/80 backdrop-blur-[1px]" />
+    </div>
+
+    <div class="relative z-10 space-y-4">
         <GameVictoryDialog
             v-model:open="victoryDialogOpen"
             :title="`${pageTitle} Selesai!`"

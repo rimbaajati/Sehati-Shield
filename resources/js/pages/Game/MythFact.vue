@@ -31,5 +31,6 @@ const cards = computed<BinaryChoiceCard[]>(() =>
         left-label="Mitos"
         right-label="Fakta"
         :initial-stats="stats"
+        background-image="/storage/images/mitosfakta.jpeg"
     />
 </template>
