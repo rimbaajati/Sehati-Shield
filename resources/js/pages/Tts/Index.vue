@@ -20,7 +20,17 @@ const statusLabel: Record<ModuleJourneyItem['status'], string> = {
 <template>
     <Head title="Kuis TTS per Modul" />
 
-    <div class="space-y-5">
+    <!-- Latar belakang ilustrasi crossword dengan overlay lembut senada tema -->
+    <div class="pointer-events-none fixed inset-0 z-0" aria-hidden="true">
+        <div class="absolute inset-0 bg-background" />
+        <div
+            class="absolute inset-0 bg-cover bg-center"
+            style="background-image: url('/storage/images/crossword.jpeg')"
+        />
+        <div class="absolute inset-0 bg-background/80 backdrop-blur-[1px]" />
+    </div>
+
+    <div class="relative z-10 space-y-5">
         <div>
             <Link
                 :href="gameIndex()"
