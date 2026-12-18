@@ -87,7 +87,7 @@ const gameModes: {
             <!-- Kolom Kiri: Title Showcase Game -->
             <div class="contents lg:col-span-7 lg:block lg:space-y-5">
                 <section
-                    class="order-2 space-y-4 text-center lg:order-none lg:text-left"
+                    class="order-1 space-y-4 text-center lg:order-none lg:text-left"
                 >
                     <div
                         class="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#fff9ec] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#2d1409] uppercase shadow-[0_3px_0_#111111] sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs"
@@ -190,7 +190,7 @@ const gameModes: {
 
             <!-- Kolom Kanan: Kartu Lobby / Start Bermain -->
             <div
-                class="order-1 mx-auto w-full max-w-md space-y-3 lg:order-none lg:col-span-5"
+                class="order-2 mx-auto w-full max-w-md space-y-3 lg:order-none lg:col-span-5"
             >
                 <div
                     v-if="flashStatus"
