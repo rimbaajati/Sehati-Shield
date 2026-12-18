@@ -56,7 +56,7 @@ const gameModes: {
     <Head title="Selamat Datang di SEHATI" />
 
     <div
-        class="relative isolate flex min-h-dvh flex-col justify-between overflow-hidden px-4 py-6 text-foreground sm:px-6 sm:py-8"
+        class="relative isolate flex min-h-dvh flex-col justify-between overflow-x-hidden px-4 py-5 text-foreground sm:px-6 sm:py-8"
     >
         <!-- Latar belakang ilustrasi game SEHATI -->
         <div class="absolute inset-0 z-0 bg-[#7c2d12]" aria-hidden="true" />
@@ -82,64 +82,70 @@ const gameModes: {
 
         <!-- Konten Utama -->
         <div
-            class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-6 py-2 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10"
+            class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-5 py-2 lg:grid lg:grid-cols-12 lg:items-center lg:gap-10"
         >
             <!-- Kolom Kiri: Title Showcase Game -->
-            <section class="space-y-5 text-center lg:col-span-7 lg:text-left">
-                <div
-                    class="inline-flex items-center gap-2 rounded-full border-2 border-[#111111] bg-[#fff9ec] px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-[#2d1409] uppercase shadow-[0_3px_0_#111111]"
-                >
-                    <Sparkles
-                        class="size-3.5 text-[#ea580c]"
-                        aria-hidden="true"
-                    />
-                    <span>Game Edukasi Pencegahan Kanker Serviks</span>
-                </div>
-
-                <div
-                    class="flex flex-col items-center gap-4 sm:flex-row lg:items-center"
-                >
+            <div class="contents lg:col-span-7 lg:block lg:space-y-5">
+                <section class="order-1 space-y-4 text-center lg:text-left">
                     <div
-                        class="flex size-24 shrink-0 items-center justify-center rounded-full border-[4px] border-[#111111] bg-[radial-gradient(circle_at_50%_38%,#fff7ed_0%,#ffb347_45%,#f97316_75%,#ea580c_100%)] p-2.5 shadow-[0_5px_0_#111111,0_12px_24px_rgba(0,0,0,0.35)] sm:size-28"
+                        class="inline-flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#fff9ec] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#2d1409] uppercase shadow-[0_3px_0_#111111] sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-xs"
                     >
-                        <AppLogo
-                            variant="mark"
-                            class="sehati-logo-cartoon-outline size-full object-contain"
-                            alt="Logo SEHATI"
+                        <Sparkles
+                            class="size-3.5 shrink-0 text-[#ea580c]"
+                            aria-hidden="true"
                         />
+                        <span>Game Edukasi Pencegahan Kanker Serviks</span>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <h1
-                            class="font-display text-4xl font-extrabold tracking-wide text-white drop-shadow-[0_3px_0_#111111] sm:text-5xl"
+                    <div
+                        class="flex flex-col items-center gap-3 sm:flex-row sm:gap-4 lg:items-center"
+                    >
+                        <div
+                            class="flex size-20 shrink-0 items-center justify-center rounded-full border-[4px] border-[#111111] bg-[radial-gradient(circle_at_50%_38%,#fff7ed_0%,#ffb347_45%,#f97316_75%,#ea580c_100%)] p-2 shadow-[0_5px_0_#111111,0_12px_24px_rgba(0,0,0,0.35)] sm:size-28 sm:p-2.5"
                         >
-                            SEHATI
-                        </h1>
-                        <p
-                            class="text-base font-bold text-[#fef0d5] drop-shadow-[0_1.5px_0_rgba(17,17,17,0.75)] sm:text-lg"
-                        >
-                            Remaja Sehat, Bebas Kanker Serviks, Masa Depan
-                            Cerah!
-                        </p>
-                    </div>
-                </div>
+                            <AppLogo
+                                variant="mark"
+                                class="sehati-logo-cartoon-outline size-full object-contain"
+                                alt="Logo SEHATI"
+                            />
+                        </div>
 
-                <p
-                    class="mx-auto max-w-xl text-sm leading-relaxed font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(17,17,17,0.7)] sm:text-base lg:mx-0"
-                >
-                    Selesaikan petualangan belajar interaktif lewat cerita
-                    bergambar, tantang dirimu di Teka-Teki Silang, dan raih skor
-                    tertinggi di arena mini-game!
-                </p>
+                        <div class="space-y-1 sm:space-y-1.5">
+                            <h1
+                                class="font-display text-3xl font-extrabold tracking-wide text-white drop-shadow-[0_3px_0_#111111] sm:text-5xl"
+                            >
+                                SEHATI
+                            </h1>
+                            <p
+                                class="text-sm font-bold text-[#fef0d5] drop-shadow-[0_1.5px_0_rgba(17,17,17,0.75)] sm:text-lg"
+                            >
+                                Remaja Sehat, Bebas Kanker Serviks, Masa Depan
+                                Cerah!
+                            </p>
+                        </div>
+                    </div>
+
+                    <p
+                        class="mx-auto max-w-xl text-xs leading-relaxed font-medium text-white/95 drop-shadow-[0_1px_2px_rgba(17,17,17,0.7)] sm:text-base lg:mx-0"
+                    >
+                        Selesaikan petualangan belajar interaktif lewat cerita
+                        bergambar, tantang dirimu di Teka-Teki Silang, dan raih
+                        skor tertinggi di arena mini-game!
+                    </p>
+                </section>
 
                 <!-- Kartu Fitur Mode Game -->
-                <div class="grid gap-3 sm:grid-cols-3">
+                <div
+                    class="order-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3 lg:mt-5"
+                >
                     <article
                         v-for="mode in gameModes"
                         :key="mode.title"
                         class="flex items-center gap-3 rounded-2xl border-2 border-[#111111] bg-white/95 p-3 text-left shadow-[0_4px_0_#111111] backdrop-blur-sm transition hover:-translate-y-0.5 sm:flex-col sm:items-start sm:gap-2 sm:p-3.5"
                     >
-                        <div class="flex w-full items-center justify-between">
+                        <div
+                            class="flex shrink-0 items-center justify-between sm:w-full"
+                        >
                             <span
                                 :class="[
                                     'inline-flex size-10 shrink-0 items-center justify-center rounded-xl border-2',
@@ -157,22 +163,33 @@ const gameModes: {
                                 {{ mode.badge }}
                             </span>
                         </div>
-                        <div class="min-w-0">
-                            <h2
-                                class="font-display text-sm font-extrabold text-[#2d1409]"
+                        <div class="min-w-0 flex-1 sm:w-full">
+                            <div
+                                class="flex flex-wrap items-center justify-between gap-1.5"
                             >
-                                {{ mode.title }}
-                            </h2>
+                                <h2
+                                    class="font-display text-sm font-extrabold text-[#2d1409]"
+                                >
+                                    {{ mode.title }}
+                                </h2>
+                                <span
+                                    class="inline-flex rounded-full border border-[#111111] bg-[#fff9ec] px-2 py-0.5 text-[10px] font-extrabold text-[#3f1d0d] sm:hidden"
+                                >
+                                    {{ mode.badge }}
+                                </span>
+                            </div>
                             <p class="text-xs font-medium text-[#6d4735]">
                                 {{ mode.subtitle }}
                             </p>
                         </div>
                     </article>
                 </div>
-            </section>
+            </div>
 
             <!-- Kolom Kanan: Kartu Lobby / Start Bermain -->
-            <div class="mx-auto w-full max-w-md space-y-3 lg:col-span-5">
+            <div
+                class="order-2 mx-auto w-full max-w-md space-y-3 lg:order-none lg:col-span-5"
+            >
                 <div
                     v-if="flashStatus"
                     role="status"
@@ -182,7 +199,7 @@ const gameModes: {
                 </div>
 
                 <main
-                    class="rounded-3xl border-[3px] border-[#111111] bg-white p-6 shadow-[0_8px_0_#111111,0_24px_48px_rgba(17,17,17,0.45)] sm:p-7"
+                    class="rounded-3xl border-[3px] border-[#111111] bg-white p-5 shadow-[0_8px_0_#111111,0_24px_48px_rgba(17,17,17,0.45)] sm:p-7"
                 >
                     <div class="space-y-1.5 text-center sm:text-left">
                         <div
