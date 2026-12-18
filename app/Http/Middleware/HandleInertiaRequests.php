@@ -68,6 +68,7 @@ class HandleInertiaRequests extends Middleware
             'guru' => $isTeacher ? [
                 'nav' => [
                     ['key' => 'dashboard', 'label' => 'Dasbor Kelas', 'href' => '/guru', 'icon' => 'chart'],
+                    ['key' => 'kelas', 'label' => 'Kelas', 'href' => '/guru/kelas', 'icon' => 'home'],
                     ['key' => 'peserta', 'label' => 'Peserta', 'href' => '/guru/peserta', 'icon' => 'user'],
                 ],
             ] : null,

@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Assessment;
+use App\Models\AuditLog;
 use App\Models\Consent;
 use App\Models\SchoolClass;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
 /**
@@ -13,6 +15,7 @@ function guruGetRoutes(): array
 {
     return [
         ['get', '/guru'],
+        ['get', '/guru/kelas'],
         ['get', '/guru/peserta'],
         ['get', '/guru/ekspor/peserta'],
         ['get', '/guru/ekspor/rekap-kelas'],
@@ -158,4 +161,93 @@ test('teacher detail shows aggregate scores but never per-item answers', functio
     );
 
     expect($response->getContent())->not->toContain('item_number');
+});
+
+test('teacher can manage their own classes and is blocked from other teachers classes', function () {
+    $teacher = User::factory()->guru()->create();
+    $otherTeacher = User::factory()->guru()->create();
+
+    // Buat kelas dengan kode otomatis
+    $this->actingAs($teacher)
+        ->post('/guru/kelas', ['name' => 'Kelas IX-A', 'class_code' => ''])
+        ->assertRedirect('/guru/kelas');
+
+    $autoClass = SchoolClass::query()->where('teacher_id', $teacher->id)->where('name', 'Kelas IX-A')->firstOrFail();
+    expect($autoClass->class_code)->toStartWith('KLS');
+
+    // Ubah kelas sendiri
+    $this->actingAs($teacher)
+        ->patch("/guru/kelas/{$autoClass->id}", ['name' => 'Kelas IX-B', 'class_code' => 'sehati9b'])
+        ->assertRedirect('/guru/kelas');
+
+    expect($autoClass->fresh()->name)->toBe('Kelas IX-B')
+        ->and($autoClass->fresh()->class_code)->toBe('SEHATI9B');
+
+    // Tidak bisa mengubah atau menghapus kelas milik guru lain
+    $foreignClass = SchoolClass::factory()->create(['teacher_id' => $otherTeacher->id]);
+    $this->actingAs($teacher)->patch("/guru/kelas/{$foreignClass->id}", ['name' => 'Hack', 'class_code' => 'HACK01'])->assertForbidden();
+    $this->actingAs($teacher)->delete("/guru/kelas/{$foreignClass->id}")->assertForbidden();
+
+    // Hapus kelas sendiri menjaga akun peserta tetap ada
+    $student = User::factory()->create(['class_id' => $autoClass->id]);
+    $this->actingAs($teacher)->delete("/guru/kelas/{$autoClass->id}")->assertRedirect('/guru/kelas');
+
+    expect(SchoolClass::find($autoClass->id))->toBeNull()
+        ->and($student->fresh()->class_id)->toBeNull();
+});
+
+test('teacher can reset password only for participants in their own classes', function () {
+    $teacher = User::factory()->guru()->create();
+    $otherTeacher = User::factory()->guru()->create();
+
+    $ownClass = SchoolClass::factory()->create(['teacher_id' => $teacher->id]);
+    $otherClass = SchoolClass::factory()->create(['teacher_id' => $otherTeacher->id]);
+
+    $ownStudent = User::factory()->create(['class_id' => $ownClass->id]);
+    $foreignStudent = User::factory()->create(['class_id' => $otherClass->id]);
+
+    $this->actingAs($teacher)
+        ->post("/guru/peserta/{$foreignStudent->id}/reset-kata-sandi", [
+            'password' => 'baru123456',
+            'password_confirmation' => 'baru123456',
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($teacher)
+        ->post("/guru/peserta/{$ownStudent->id}/reset-kata-sandi", [
+            'password' => 'baru123456',
+            'password_confirmation' => 'baru123456',
+        ])
+        ->assertRedirect();
+
+    expect(Hash::check('baru123456', $ownStudent->fresh()->password))->toBeTrue();
+    expect(AuditLog::query()->where('action', 'participant.password_reset')->where('subject_id', $ownStudent->id)->exists())->toBeTrue();
+});
+
+test('classless participant can join a class via profile update using class code', function () {
+    $teacher = User::factory()->guru()->create();
+    $classA = SchoolClass::factory()->create(['teacher_id' => $teacher->id, 'class_code' => 'GABUNG01']);
+    $classB = SchoolClass::factory()->create(['teacher_id' => $teacher->id, 'class_code' => 'GABUNG02']);
+
+    $student = User::factory()->create(['class_id' => null, 'name' => 'Sari']);
+    Consent::factory()->create(['user_id' => $student->id]);
+
+    // Kode tidak ditemukan -> gagal validasi
+    $this->actingAs($student)
+        ->patch('/profil', ['name' => 'Sari', 'class_code' => 'TIDAKADA'])
+        ->assertSessionHasErrors('class_code');
+
+    // Gabung dengan kode huruf kecil dinormalisasi -> berhasil masuk classA
+    $this->actingAs($student)
+        ->patch('/profil', ['name' => 'Sari', 'class_code' => 'gabung01'])
+        ->assertRedirect(route('profile.edit'));
+
+    expect($student->fresh()->class_id)->toBe($classA->id);
+
+    // Setelah sudah masuk kelas, tidak bisa menimpa kelas lewat profil
+    $this->actingAs($student)
+        ->patch('/profil', ['name' => 'Sari', 'class_code' => $classB->class_code])
+        ->assertRedirect(route('profile.edit'));
+
+    expect($student->fresh()->class_id)->toBe($classA->id);
 });

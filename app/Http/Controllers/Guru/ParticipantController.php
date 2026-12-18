@@ -8,10 +8,15 @@ use App\Models\ModuleProgress;
 use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
 use App\Models\User;
+use App\Services\Admin\AuditLogger;
+use App\Services\Admin\ExportService;
 use App\Services\Guru\GuruScope;
 use App\Services\JourneyService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,6 +29,7 @@ class ParticipantController extends Controller
     public function __construct(
         private readonly GuruScope $scope,
         private readonly JourneyService $journeyService,
+        private readonly AuditLogger $auditLogger,
     ) {}
 
     public function index(Request $request): Response
@@ -177,6 +183,33 @@ class ParticipantController extends Controller
                 'waktu' => $game?->completed_at?->toDateTimeString(),
             ],
         ]);
+    }
+
+    public function resetPassword(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($this->scope->ownsParticipant($request->user(), $user), 403, 'Peserta ini bukan anggota kelas Anda.');
+
+        /** @var array{password: string} $validated */
+        $validated = $request->validate(
+            [
+                'password' => ['required', 'string', Password::min(8), 'confirmed'],
+            ],
+            [
+                'password.required' => 'Kata sandi baru wajib diisi.',
+                'password.min' => 'Kata sandi baru minimal 8 karakter.',
+                'password.confirmed' => 'Konfirmasi kata sandi tidak sama.',
+            ],
+        );
+
+        $user->forceFill(['password' => Hash::make($validated['password'])])->save();
+
+        // Kata sandi baru tidak pernah dicatat di jejak audit.
+        $this->auditLogger->record('participant.password_reset', $user, [
+            'cakupan' => 'guru',
+            'kode' => ExportService::anonymizedCode((int) $user->id),
+        ]);
+
+        return back()->with('status', "Kata sandi {$user->username} berhasil direset.");
     }
 
     /**

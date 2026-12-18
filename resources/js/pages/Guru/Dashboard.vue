@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { Check, Copy } from '@lucide/vue';
+import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatCard from '@/components/admin/StatCard.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
-import CartoonIcon from '@/components/CartoonIcon.vue';
+import { Input } from '@/components/ui/input';
 import type {
     AdminClassReport,
     AdminFunnelItem,
@@ -11,7 +14,7 @@ import type {
     AdminSelfEfficacy,
 } from '@/types/admin';
 
-defineProps<{
+const props = defineProps<{
     classes: {
         id: number;
         name: string;
@@ -28,6 +31,44 @@ defineProps<{
     filters: { from: string | null; to: string | null };
 }>();
 
+const fromDate = ref(props.filters.from ?? '');
+const toDate = ref(props.filters.to ?? '');
+const copiedClassId = ref<number | null>(null);
+
+const applyDateFilter = () => {
+    router.get(
+        '/guru',
+        {
+            from: fromDate.value || undefined,
+            to: toDate.value || undefined,
+        },
+        { preserveState: true, preserveScroll: true, replace: true },
+    );
+};
+
+const resetDateFilter = () => {
+    fromDate.value = '';
+    toDate.value = '';
+    applyDateFilter();
+};
+
+const copyClassCode = async (id: number, code: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        try {
+            await navigator.clipboard.writeText(code);
+        } catch {
+            // Abaikan bila izin clipboard ditolak browser.
+        }
+    }
+
+    copiedClassId.value = id;
+    window.setTimeout(() => {
+        if (copiedClassId.value === id) {
+            copiedClassId.value = null;
+        }
+    }, 2000);
+};
+
 const formatNumber = (value: number | null): string =>
     value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
 
@@ -41,27 +82,80 @@ const formatDecimal = (value: number | null): string =>
 
 <template>
     <div class="space-y-5">
-        <header class="sehati-card space-y-2 p-5">
-            <div class="flex items-center gap-2.5">
-                <CartoonIcon name="chart" size-class="size-6" />
-                <h1 class="text-xl font-bold text-foreground">Dasbor Kelas</h1>
-            </div>
-            <p class="text-sm text-muted-foreground">
-                Ringkasan {{ classes.length }} kelas yang Anda ajar. Data
-                peserta di luar kelas Anda tidak ditampilkan.
-            </p>
-        </header>
+        <AdminPageHeader
+            title="Dasbor Kelas"
+            icon="chart"
+            :description="`Ringkasan ${classes.length} kelas yang Anda ajar. Data peserta di luar kelas Anda tidak ditampilkan.`"
+        >
+            <template #actions>
+                <Link
+                    href="/guru/kelas"
+                    class="inline-flex min-h-[44px] items-center rounded-xl border border-border bg-secondary px-4 text-xs font-bold text-foreground transition hover:bg-muted"
+                    data-test="guru-manage-classes-link"
+                >
+                    Kelola Kelas
+                </Link>
+            </template>
+        </AdminPageHeader>
 
         <div
             v-if="classes.length === 0"
-            class="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text"
             data-test="guru-no-class"
         >
-            Anda belum ditetapkan sebagai guru pemilik kelas mana pun. Hubungi
-            admin untuk penetapan kelas.
+            <span>
+                Anda belum memiliki kelas. Buat kelas baru terlebih dahulu atau
+                minta admin menetapkan kelas Anda.
+            </span>
+            <Link
+                href="/guru/kelas"
+                class="sehati-btn-primary inline-flex min-h-[40px] items-center rounded-xl px-4 text-xs font-bold"
+            >
+                Buat Kelas
+            </Link>
         </div>
 
         <template v-else>
+            <form
+                class="sehati-card flex flex-wrap items-end gap-3 p-4"
+                data-test="guru-date-filter-form"
+                @submit.prevent="applyDateFilter"
+            >
+                <label class="flex flex-col gap-1 text-xs font-semibold">
+                    Dari tanggal
+                    <Input
+                        v-model="fromDate"
+                        type="date"
+                        class="w-[165px]"
+                        data-test="guru-filter-from"
+                    />
+                </label>
+                <label class="flex flex-col gap-1 text-xs font-semibold">
+                    Sampai tanggal
+                    <Input
+                        v-model="toDate"
+                        type="date"
+                        class="w-[165px]"
+                        data-test="guru-filter-to"
+                    />
+                </label>
+                <button
+                    type="submit"
+                    class="sehati-btn-primary min-h-[44px] rounded-xl px-4 text-xs font-bold"
+                    data-test="guru-filter-apply"
+                >
+                    Terapkan
+                </button>
+                <button
+                    v-if="fromDate || toDate"
+                    type="button"
+                    class="min-h-[44px] rounded-xl border border-border px-4 text-xs font-semibold"
+                    data-test="guru-filter-reset"
+                    @click="resetDateFilter"
+                >
+                    Reset
+                </button>
+            </form>
             <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     label="Total Peserta"
@@ -231,11 +325,56 @@ const formatDecimal = (value: number | null): string =>
                                     {{ row.nama_kelas }}
                                 </td>
                                 <td class="px-4 py-2 font-mono text-xs">
-                                    {{
-                                        classes.find(
-                                            (c) => c.id === row.class_id,
-                                        )?.class_code ?? '-'
-                                    }}
+                                    <div class="flex items-center gap-2">
+                                        <span>
+                                            {{
+                                                classes.find(
+                                                    (c) =>
+                                                        c.id === row.class_id,
+                                                )?.class_code ?? '-'
+                                            }}
+                                        </span>
+                                        <button
+                                            v-if="
+                                                classes.find(
+                                                    (c) =>
+                                                        c.id === row.class_id,
+                                                )?.class_code
+                                            "
+                                            type="button"
+                                            class="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-border bg-card px-2 font-sans text-[11px] font-semibold text-foreground transition hover:bg-secondary"
+                                            :data-test="`guru-dashboard-copy-${row.class_id}`"
+                                            @click="
+                                                copyClassCode(
+                                                    row.class_id,
+                                                    classes.find(
+                                                        (c) =>
+                                                            c.id ===
+                                                            row.class_id,
+                                                    )!.class_code,
+                                                )
+                                            "
+                                        >
+                                            <Check
+                                                v-if="
+                                                    copiedClassId ===
+                                                    row.class_id
+                                                "
+                                                class="size-3 text-status-done-text"
+                                                aria-hidden="true"
+                                            />
+                                            <Copy
+                                                v-else
+                                                class="size-3"
+                                                aria-hidden="true"
+                                            />
+                                            <span>{{
+                                                copiedClassId === row.class_id
+                                                    ? 'Tersalin'
+                                                    : 'Salin'
+                                            }}</span>
+                                        </button>
+                                    </div>
                                 </td>
                                 <td class="px-4 py-2">
                                     {{ row.jumlah_peserta }}

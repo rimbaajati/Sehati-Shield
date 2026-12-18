@@ -7,7 +7,7 @@ import {
 } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -22,7 +22,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -31,7 +31,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -40,7 +40,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -50,7 +50,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 const indexForm = (
@@ -62,7 +62,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -71,7 +71,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::index
- * @see app/Http/Controllers/Guru/ParticipantController.php:29
+ * @see app/Http/Controllers/Guru/ParticipantController.php:35
  * @route '/guru/peserta'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -87,7 +87,7 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm;
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 export const show = (
@@ -109,7 +109,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 show.url = (
@@ -149,7 +149,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 show.get = (
@@ -165,7 +165,7 @@ show.get = (
 });
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 show.head = (
@@ -182,7 +182,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 const showForm = (
@@ -199,7 +199,7 @@ const showForm = (
 
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 showForm.get = (
@@ -215,7 +215,7 @@ showForm.get = (
 });
 /**
  * @see \App\Http\Controllers\Guru\ParticipantController::show
- * @see app/Http/Controllers/Guru/ParticipantController.php:122
+ * @see app/Http/Controllers/Guru/ParticipantController.php:128
  * @route '/guru/peserta/{user}'
  */
 showForm.head = (
@@ -236,9 +236,124 @@ showForm.head = (
 });
 
 show.form = showForm;
+/**
+ * @see \App\Http\Controllers\Guru\ParticipantController::password
+ * @see app/Http/Controllers/Guru/ParticipantController.php:188
+ * @route '/guru/peserta/{user}/reset-kata-sandi'
+ */
+export const password = (
+    args:
+        | { user: number | { id: number } }
+        | [user: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: password.url(args, options),
+    method: 'post',
+});
+
+password.definition = {
+    methods: ['post'],
+    url: '/guru/peserta/{user}/reset-kata-sandi',
+} satisfies RouteDefinition<['post']>;
+
+/**
+ * @see \App\Http\Controllers\Guru\ParticipantController::password
+ * @see app/Http/Controllers/Guru/ParticipantController.php:188
+ * @route '/guru/peserta/{user}/reset-kata-sandi'
+ */
+password.url = (
+    args:
+        | { user: number | { id: number } }
+        | [user: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { user: args };
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { user: args.id };
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            user: args[0],
+        };
+    }
+
+    args = applyUrlDefaults(args);
+
+    const parsedArgs = {
+        user: typeof args.user === 'object' ? args.user.id : args.user,
+    };
+
+    return (
+        password.definition.url
+            .replace('{user}', parsedArgs.user.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+    );
+};
+
+/**
+ * @see \App\Http\Controllers\Guru\ParticipantController::password
+ * @see app/Http/Controllers/Guru/ParticipantController.php:188
+ * @route '/guru/peserta/{user}/reset-kata-sandi'
+ */
+password.post = (
+    args:
+        | { user: number | { id: number } }
+        | [user: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
+    url: password.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\Guru\ParticipantController::password
+ * @see app/Http/Controllers/Guru/ParticipantController.php:188
+ * @route '/guru/peserta/{user}/reset-kata-sandi'
+ */
+const passwordForm = (
+    args:
+        | { user: number | { id: number } }
+        | [user: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: password.url(args, options),
+    method: 'post',
+});
+
+/**
+ * @see \App\Http\Controllers\Guru\ParticipantController::password
+ * @see app/Http/Controllers/Guru/ParticipantController.php:188
+ * @route '/guru/peserta/{user}/reset-kata-sandi'
+ */
+passwordForm.post = (
+    args:
+        | { user: number | { id: number } }
+        | [user: number | { id: number }]
+        | number
+        | { id: number },
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: password.url(args, options),
+    method: 'post',
+});
+
+password.form = passwordForm;
 const participants = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    password: Object.assign(password, password),
 };
 
 export default participants;

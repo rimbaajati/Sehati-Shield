@@ -14,6 +14,7 @@ import { show as showPrivacy } from '@/routes/privacy';
 
 defineProps<{
     className: string | null;
+    canJoinClass?: boolean;
     latestConsent: {
         text_version: string;
         parental_consent_status: string;
@@ -170,6 +171,24 @@ const flashStatus = computed(() => page.props.flash?.status);
                     </div>
                     <InputError :message="errors.hpv_vaccination_history" />
                 </fieldset>
+
+                <div v-if="canJoinClass" class="grid gap-2">
+                    <Label for="class_code">Kode Kelas (Opsional)</Label>
+                    <Input
+                        id="class_code"
+                        name="class_code"
+                        type="text"
+                        maxlength="32"
+                        class="uppercase"
+                        placeholder="Contoh: SEHATI01"
+                        data-test="profile-class-code-input"
+                    />
+                    <p class="text-xs text-muted-foreground">
+                        Masukkan kode kelas dari gurumu untuk bergabung ke kelas
+                        belajar.
+                    </p>
+                    <InputError :message="errors.class_code" />
+                </div>
 
                 <Button
                     type="submit"

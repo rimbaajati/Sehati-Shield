@@ -4,6 +4,7 @@ import {
     type RouteDefinition,
     type RouteFormDefinition,
 } from './../../wayfinder';
+import classes from './classes';
 import participants from './participants';
 import exports from './exports';
 /**
@@ -94,6 +95,7 @@ dashboardForm.head = (
 dashboard.form = dashboardForm;
 const guru = {
     dashboard: Object.assign(dashboard, dashboard),
+    classes: Object.assign(classes, classes),
     participants: Object.assign(participants, participants),
     exports: Object.assign(exports, exports),
 };

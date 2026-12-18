@@ -11,7 +11,7 @@ type GuruNavItem = {
     key: string;
     label: string;
     href: string;
-    icon: 'chart' | 'user';
+    icon: 'chart' | 'user' | 'home';
 };
 
 const nav = computed<GuruNavItem[]>(

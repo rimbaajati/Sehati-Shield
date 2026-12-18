@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import AdminPageHeader from '@/components/admin/AdminPageHeader.vue';
 import StatusBadge from '@/components/admin/StatusBadge.vue';
+import CartoonIcon from '@/components/CartoonIcon.vue';
+import { Input } from '@/components/ui/input';
 import type { JourneyStatus } from '@/types/journey';
 
-defineProps<{
+const props = defineProps<{
     participant: {
         id: number;
         username: string;
@@ -44,29 +48,48 @@ defineProps<{
 
 const formatNumber = (value: number | null): string =>
     value === null ? '-' : new Intl.NumberFormat('id-ID').format(value);
+
+const resetOpen = ref(false);
+const passwordForm = useForm({
+    password: '',
+    password_confirmation: '',
+});
+
+const submitPassword = () => {
+    passwordForm.post(
+        `/guru/peserta/${props.participant.id}/reset-kata-sandi`,
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                passwordForm.reset();
+                resetOpen.value = false;
+            },
+        },
+    );
+};
 </script>
 
 <template>
     <div class="space-y-4">
-        <div>
-            <Link
-                href="/guru/peserta"
-                class="text-xs font-semibold text-primary transition hover:opacity-80"
-            >
-                ← Kembali ke daftar peserta
-            </Link>
-            <h1 class="text-xl font-bold text-foreground">
-                {{ participant.username }}
-                <span class="text-sm font-normal text-muted-foreground"
-                    >({{ participant.nickname }})</span
+        <AdminPageHeader
+            :title="participant.username"
+            icon="user"
+            :description="`${participant.kelas ?? 'Tanpa kelas'} · Terdaftar ${participant.terdaftar ?? '-'} · Consent ${participant.consent ?? 'belum'}`"
+        >
+            <template #titleSuffix>
+                <span class="text-sm font-normal text-muted-foreground">
+                    ({{ participant.nickname }})
+                </span>
+            </template>
+            <template #actions>
+                <Link
+                    href="/guru/peserta"
+                    class="inline-flex min-h-[44px] items-center rounded-xl border border-border bg-secondary px-4 text-xs font-bold text-foreground transition hover:bg-muted"
                 >
-            </h1>
-            <p class="text-xs text-muted-foreground">
-                {{ participant.kelas ?? 'Tanpa kelas' }} · Terdaftar
-                {{ participant.terdaftar ?? '-' }} · Consent
-                {{ participant.consent ?? 'belum' }}
-            </p>
-        </div>
+                    ← Kembali ke daftar
+                </Link>
+            </template>
+        </AdminPageHeader>
 
         <section class="sehati-card space-y-3 p-5">
             <h2 class="text-sm font-bold text-foreground">
@@ -249,6 +272,73 @@ const formatNumber = (value: number | null): string =>
             <p class="text-xs text-muted-foreground">
                 Waktu selesai: {{ crossword.waktu ?? '-' }}
             </p>
+        </section>
+
+        <section class="sehati-card space-y-3 p-5">
+            <h2 class="text-sm font-bold text-foreground">Tindakan Guru</h2>
+            <p class="text-xs text-muted-foreground">
+                Guru tidak dapat mengubah progres atau skor peserta. Hanya
+                membantu reset kata sandi bila peserta lupa.
+            </p>
+
+            <div>
+                <button
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-secondary px-4 text-sm font-semibold"
+                    data-test="guru-open-reset-password"
+                    @click="resetOpen = true"
+                >
+                    <CartoonIcon name="lock" size-class="size-4" />
+                    <span>Reset Kata Sandi</span>
+                </button>
+            </div>
+
+            <form
+                v-if="resetOpen"
+                class="space-y-2 rounded-xl border border-border p-3"
+                @submit.prevent="submitPassword"
+            >
+                <p class="text-sm font-semibold">
+                    Kata sandi baru untuk {{ participant.username }}
+                </p>
+                <Input
+                    v-model="passwordForm.password"
+                    type="password"
+                    placeholder="Minimal 8 karakter"
+                    autocomplete="new-password"
+                    data-test="guru-reset-password-input"
+                />
+                <p
+                    v-if="passwordForm.errors.password"
+                    class="text-xs text-danger-text"
+                >
+                    {{ passwordForm.errors.password }}
+                </p>
+                <Input
+                    v-model="passwordForm.password_confirmation"
+                    type="password"
+                    placeholder="Ulangi kata sandi"
+                    autocomplete="new-password"
+                    data-test="guru-reset-password-confirmation"
+                />
+                <div class="flex gap-2">
+                    <button
+                        type="submit"
+                        class="sehati-btn-primary rounded-xl px-4 text-sm"
+                        :disabled="passwordForm.processing"
+                        data-test="guru-submit-reset-password"
+                    >
+                        Simpan
+                    </button>
+                    <button
+                        type="button"
+                        class="min-h-[44px] rounded-xl border border-border px-4 text-sm"
+                        @click="resetOpen = false"
+                    >
+                        Batal
+                    </button>
+                </div>
+            </form>
         </section>
     </div>
 </template>

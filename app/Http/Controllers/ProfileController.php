@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileDeleteRequest;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\SchoolClass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,7 @@ class ProfileController extends Controller
 
         return Inertia::render('Profile', [
             'className' => $user->schoolClass?->name,
+            'canJoinClass' => $user->isParticipant() && $user->class_id === null,
             'latestConsent' => $user->latestConsent ? [
                 'text_version' => $user->latestConsent->text_version,
                 'parental_consent_status' => $user->latestConsent->parental_consent_status,
@@ -36,10 +38,26 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
-        $request->user()->save();
+        $user = $request->user();
+        $validated = $request->validated();
+        $classCode = $validated['class_code'] ?? null;
+        unset($validated['class_code']);
 
-        return to_route('profile.edit')->with('status', 'Nama panggilan berhasil diperbarui.');
+        $user->fill($validated);
+
+        if ($classCode !== null && $user->isParticipant() && $user->class_id === null) {
+            $classId = SchoolClass::query()
+                ->where('class_code', $classCode)
+                ->value('id');
+
+            if ($classId !== null) {
+                $user->class_id = (int) $classId;
+            }
+        }
+
+        $user->save();
+
+        return to_route('profile.edit')->with('status', 'Profil akun berhasil diperbarui.');
     }
 
     /**

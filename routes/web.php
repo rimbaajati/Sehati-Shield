@@ -19,6 +19,7 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\ExportController as GuruExportController;
 use App\Http\Controllers\Guru\ParticipantController as GuruParticipantController;
+use App\Http\Controllers\Guru\SchoolClassController as GuruSchoolClassController;
 use App\Http\Controllers\HasilController;
 use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\ProfileController;
@@ -151,8 +152,15 @@ Route::middleware(['auth', 'consent'])->group(function () {
 */
 Route::middleware(['auth', 'role:guru'])->prefix('guru')->name('guru.')->group(function () {
     Route::get('/', [GuruDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/kelas', [GuruSchoolClassController::class, 'index'])->name('classes.index');
+    Route::post('/kelas', [GuruSchoolClassController::class, 'store'])->name('classes.store');
+    Route::patch('/kelas/{class}', [GuruSchoolClassController::class, 'update'])->name('classes.update');
+    Route::delete('/kelas/{class}', [GuruSchoolClassController::class, 'destroy'])->name('classes.destroy');
     Route::get('/peserta', [GuruParticipantController::class, 'index'])->name('participants.index');
     Route::get('/peserta/{user}', [GuruParticipantController::class, 'show'])->name('participants.show');
+    Route::post('/peserta/{user}/reset-kata-sandi', [GuruParticipantController::class, 'resetPassword'])
+        ->middleware('throttle:admin-password-reset')
+        ->name('participants.password');
     Route::get('/ekspor/{jenis}', [GuruExportController::class, 'download'])
         ->whereIn('jenis', ['peserta', 'kuis', 'tts', 'rekap-kelas'])
         ->middleware('throttle:admin-export')

@@ -6,7 +6,7 @@ import {
 } from './../../wayfinder';
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 export const edit = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -21,7 +21,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 edit.url = (options?: RouteQueryOptions) => {
@@ -30,7 +30,7 @@ edit.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -39,7 +39,7 @@ edit.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -49,7 +49,7 @@ edit.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -59,7 +59,7 @@ const editForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -68,7 +68,7 @@ editForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\ProfileController::edit
- * @see app/Http/Controllers/ProfileController.php:19
+ * @see app/Http/Controllers/ProfileController.php:20
  * @route '/profil'
  */
 editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -84,7 +84,7 @@ editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 edit.form = editForm;
 /**
  * @see \App\Http\Controllers\ProfileController::update
- * @see app/Http/Controllers/ProfileController.php:37
+ * @see app/Http/Controllers/ProfileController.php:39
  * @route '/profil'
  */
 export const update = (
@@ -101,7 +101,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\ProfileController::update
- * @see app/Http/Controllers/ProfileController.php:37
+ * @see app/Http/Controllers/ProfileController.php:39
  * @route '/profil'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -110,7 +110,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\ProfileController::update
- * @see app/Http/Controllers/ProfileController.php:37
+ * @see app/Http/Controllers/ProfileController.php:39
  * @route '/profil'
  */
 update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -120,7 +120,7 @@ update.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
 
 /**
  * @see \App\Http\Controllers\ProfileController::update
- * @see app/Http/Controllers/ProfileController.php:37
+ * @see app/Http/Controllers/ProfileController.php:39
  * @route '/profil'
  */
 const updateForm = (
@@ -137,7 +137,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\ProfileController::update
- * @see app/Http/Controllers/ProfileController.php:37
+ * @see app/Http/Controllers/ProfileController.php:39
  * @route '/profil'
  */
 updateForm.patch = (
@@ -155,7 +155,7 @@ updateForm.patch = (
 update.form = updateForm;
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:48
+ * @see app/Http/Controllers/ProfileController.php:66
  * @route '/profil'
  */
 export const destroy = (
@@ -172,7 +172,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:48
+ * @see app/Http/Controllers/ProfileController.php:66
  * @route '/profil'
  */
 destroy.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ destroy.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:48
+ * @see app/Http/Controllers/ProfileController.php:66
  * @route '/profil'
  */
 destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -191,7 +191,7 @@ destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:48
+ * @see app/Http/Controllers/ProfileController.php:66
  * @route '/profil'
  */
 const destroyForm = (
@@ -208,7 +208,7 @@ const destroyForm = (
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:48
+ * @see app/Http/Controllers/ProfileController.php:66
  * @route '/profil'
  */
 destroyForm.delete = (
