@@ -1,82 +1,89 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+} from './../../../../../wayfinder';
 /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 
 index.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/persetujuan',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
 index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options)
-}
+    return index.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+/**
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
+const indexForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
 
-            /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+/**
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\ConsentController::index
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\ConsentController::index
  * @see app/Http/Controllers/Admin/ConsentController.php:15
  * @route '/admin/persetujuan'
  */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
-const ConsentController = { index }
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
 
-export default ConsentController
+index.form = indexForm;
+const ConsentController = { index };
+
+export default ConsentController;

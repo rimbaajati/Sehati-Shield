@@ -1,137 +1,148 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+} from './../../../../wayfinder';
 /**
-* @see \App\Http\Controllers\ConsentController::show
+ * @see \App\Http\Controllers\ConsentController::show
  * @see app/Http/Controllers/ConsentController.php:17
  * @route '/persetujuan'
  */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(options),
     method: 'get',
-})
+});
 
 show.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/persetujuan',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\ConsentController::show
+ * @see \App\Http\Controllers\ConsentController::show
  * @see app/Http/Controllers/ConsentController.php:17
  * @route '/persetujuan'
  */
 show.url = (options?: RouteQueryOptions) => {
-    return show.definition.url + queryParams(options)
-}
+    return show.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\ConsentController::show
+ * @see \App\Http\Controllers\ConsentController::show
  * @see app/Http/Controllers/ConsentController.php:17
  * @route '/persetujuan'
  */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\ConsentController::show
+ * @see \App\Http\Controllers\ConsentController::show
  * @see app/Http/Controllers/ConsentController.php:17
  * @route '/persetujuan'
  */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\ConsentController::show
- * @see app/Http/Controllers/ConsentController.php:17
- * @route '/persetujuan'
- */
-    const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: show.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\ConsentController::show
- * @see app/Http/Controllers/ConsentController.php:17
- * @route '/persetujuan'
- */
-        showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\ConsentController::show
- * @see app/Http/Controllers/ConsentController.php:17
- * @route '/persetujuan'
- */
-        showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: show.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    show.form = showForm
 /**
-* @see \App\Http\Controllers\ConsentController::store
+ * @see \App\Http\Controllers\ConsentController::show
+ * @see app/Http/Controllers/ConsentController.php:17
+ * @route '/persetujuan'
+ */
+const showForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\ConsentController::show
+ * @see app/Http/Controllers/ConsentController.php:17
+ * @route '/persetujuan'
+ */
+showForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\ConsentController::show
+ * @see app/Http/Controllers/ConsentController.php:17
+ * @route '/persetujuan'
+ */
+showForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: show.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+show.form = showForm;
+/**
+ * @see \App\Http\Controllers\ConsentController::store
  * @see app/Http/Controllers/ConsentController.php:36
  * @route '/persetujuan'
  */
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (
+    options?: RouteQueryOptions,
+): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-})
+});
 
 store.definition = {
-    methods: ["post"],
+    methods: ['post'],
     url: '/persetujuan',
-} satisfies RouteDefinition<["post"]>
+} satisfies RouteDefinition<['post']>;
 
 /**
-* @see \App\Http\Controllers\ConsentController::store
+ * @see \App\Http\Controllers\ConsentController::store
  * @see app/Http/Controllers/ConsentController.php:36
  * @route '/persetujuan'
  */
 store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
+    return store.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\ConsentController::store
+ * @see \App\Http\Controllers\ConsentController::store
  * @see app/Http/Controllers/ConsentController.php:36
  * @route '/persetujuan'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\ConsentController::store
+/**
+ * @see \App\Http\Controllers\ConsentController::store
  * @see app/Http/Controllers/ConsentController.php:36
  * @route '/persetujuan'
  */
-    const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: store.url(options),
-        method: 'post',
-    })
+const storeForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+});
 
-            /**
-* @see \App\Http\Controllers\ConsentController::store
+/**
+ * @see \App\Http\Controllers\ConsentController::store
  * @see app/Http/Controllers/ConsentController.php:36
  * @route '/persetujuan'
  */
-        storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: store.url(options),
-            method: 'post',
-        })
-    
-    store.form = storeForm
-const ConsentController = { show, store }
+storeForm.post = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'post'> => ({
+    action: store.url(options),
+    method: 'post',
+});
 
-export default ConsentController
+store.form = storeForm;
+const ConsentController = { show, store };
+
+export default ConsentController;

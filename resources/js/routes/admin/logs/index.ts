@@ -1,84 +1,91 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../wayfinder'
+import {
+    queryParams,
+    type RouteQueryOptions,
+    type RouteDefinition,
+    type RouteFormDefinition,
+} from './../../../wayfinder';
 /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 
 index.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/log',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
 index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options)
-}
+    return index.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-})
+});
 /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
-})
+});
 
-    /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+/**
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
-    const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: index.url(options),
-        method: 'get',
-    })
+const indexForm = (
+    options?: RouteQueryOptions,
+): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
 
-            /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+/**
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
-        indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\Admin\AuditLogController::index
+indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url(options),
+    method: 'get',
+});
+/**
+ * @see \App\Http\Controllers\Admin\AuditLogController::index
  * @see app/Http/Controllers/Admin/AuditLogController.php:15
  * @route '/admin/log'
  */
-        indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: index.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    index.form = indexForm
+indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    action: index.url({
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'HEAD',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        },
+    }),
+    method: 'get',
+});
+
+index.form = indexForm;
 const logs = {
     index: Object.assign(index, index),
-}
+};
 
-export default logs
+export default logs;
