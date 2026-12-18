@@ -1,5 +1,6 @@
 import { http } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { parseHttpJson } from '@/lib/utils';
 import type { AutosaveStatus } from '@/types/assessment';
 
 export type ModulePositionPayload = {
@@ -59,7 +60,7 @@ export function useModulePositionAutosave(
                 },
             });
 
-            return (response as { data?: ModulePositionResponse }).data ?? {};
+            return parseHttpJson<ModulePositionResponse>(response);
         });
 
     const hasUnsavedChanges = computed(

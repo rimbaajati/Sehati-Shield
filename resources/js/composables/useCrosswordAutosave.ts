@@ -1,5 +1,6 @@
 import { http } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { parseHttpJson } from '@/lib/utils';
 import type { AutosaveStatus } from '@/types/assessment';
 import type { CrosswordEntriesMap, CrosswordFactItem } from '@/types/crossword';
 
@@ -71,9 +72,7 @@ export function useCrosswordAutosave(options: UseCrosswordAutosaveOptions) {
                 },
             });
 
-            return (
-                (response as { data?: CrosswordAutosaveResponse }).data ?? {}
-            );
+            return parseHttpJson<CrosswordAutosaveResponse>(response);
         });
 
     const hasUnsavedChanges = computed(

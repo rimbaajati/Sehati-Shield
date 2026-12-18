@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { http } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
@@ -246,6 +247,50 @@ describe('useCrosswordAutosave', () => {
         expect(autosave.saveStatus.value).toBe('saved');
         expect(autosave.hasUnsavedChanges.value).toBe(false);
         expect(autosave.canRunServerActions.value).toBe(true);
+    });
+
+    it('parses raw JSON string responses from Inertia XhrHttpClient and invokes onSaved with evaluation flags', async () => {
+        const spy = vi
+            .spyOn(http.getClient(), 'request')
+            .mockResolvedValueOnce({
+                status: 200,
+                data: JSON.stringify({
+                    saved: true,
+                    allFilled: true,
+                    passed: true,
+                    selesai: true,
+                    completed: true,
+                    correctWords: 4,
+                    totalWords: 4,
+                    percent: 100,
+                    passingPercent: 80,
+                }),
+                headers: {},
+            });
+        const onSaved = vi.fn();
+
+        const autosave = useCrosswordAutosave({
+            fillUrl: '/tts/1/isi',
+            onSaved,
+            debounceMs: 100,
+        });
+
+        autosave.queueChange('0,0', 'K');
+        await vi.advanceTimersByTimeAsync(100);
+        await nextTick();
+
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(onSaved).toHaveBeenCalledWith(
+            expect.objectContaining({
+                saved: true,
+                allFilled: true,
+                passed: true,
+                selesai: true,
+                percent: 100,
+            }),
+        );
+
+        spy.mockRestore();
     });
 });
 

@@ -27,6 +27,7 @@ import {
     type CrosswordAutosaveResponse,
     useCrosswordAutosave,
 } from '@/composables/useCrosswordAutosave';
+import { parseHttpJson } from '@/lib/utils';
 import { beranda } from '@/routes';
 import { show as belajarShow } from '@/routes/belajar';
 import { index as gameIndex } from '@/routes/game';
@@ -640,12 +641,7 @@ const postTtsAction = async <T extends object>(
         },
     });
 
-    const raw = (response as unknown as { data?: unknown }).data;
-    if (typeof raw === 'string') {
-        return JSON.parse(raw) as T;
-    }
-
-    return (raw ?? {}) as T;
+    return parseHttpJson<T>(response);
 };
 
 const handleCheck = async () => {
@@ -665,12 +661,14 @@ const handleCheck = async () => {
             return;
         }
 
-        const data = await postTtsAction<{
-            correctCells?: string[];
-            incorrectCells?: string[];
-            correctWords?: number;
-            totalWords?: number;
-        }>(checkUrl.value);
+        const data = await postTtsAction<
+            CrosswordAutosaveResponse & {
+                correctCells?: string[];
+                incorrectCells?: string[];
+                correctWords?: number;
+                totalWords?: number;
+            }
+        >(checkUrl.value);
 
         const correctCells = data.correctCells ?? [];
         playTone((data.incorrectCells ?? []).length > 0 ? 220 : 660, 0.12);
@@ -678,6 +676,10 @@ const handleCheck = async () => {
         const correctWords = data.correctWords ?? 0;
         const totalWords = data.totalWords ?? boardData?.words.length ?? 0;
         crossword.applyCheckResult(correctCells, incorrectCells);
+
+        if (data.allFilled || data.passed) {
+            handleCompletionPayload(data);
+        }
 
         if (correctCells.length === 0 && incorrectCells.length === 0) {
             feedbackMessage.value =
