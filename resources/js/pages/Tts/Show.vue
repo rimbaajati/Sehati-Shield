@@ -5,8 +5,13 @@ import {
     ArrowLeft,
     ArrowRight,
     Clock,
+    Lightbulb,
     Play,
+    Puzzle,
     RotateCcw,
+    Sparkles,
+    Star,
+    Trophy,
     Volume2,
     VolumeX,
 } from '@lucide/vue';
@@ -175,6 +180,9 @@ const startTimerIfFullMode = () => {
 
 onUnmounted(() => {
     stopTimer();
+    if (wordNoticeTimer !== null) {
+        clearTimeout(wordNoticeTimer);
+    }
 });
 
 const boardData = props.board;
@@ -202,6 +210,49 @@ const actionBusy = ref<boolean>(false);
 const feedbackMessage = ref<string | null>(null);
 const actionError = ref<string | null>(null);
 const liveAnnouncement = ref<string>('');
+const wordCompletedNotice = ref<string | null>(null);
+let wordNoticeTimer: ReturnType<typeof setTimeout> | null = null;
+
+const triggerWordNotice = (word: CrosswordWordSpec) => {
+    if (wordNoticeTimer !== null) {
+        clearTimeout(wordNoticeTimer);
+    }
+    const dirLabel = word.direction === 'mendatar' ? 'Mendatar' : 'Menurun';
+    wordCompletedNotice.value = `Mantap! Kata ${word.number} ${dirLabel} sudah penuh.`;
+    wordNoticeTimer = setTimeout(() => {
+        wordCompletedNotice.value = null;
+        wordNoticeTimer = null;
+    }, 2400);
+};
+
+const previewGrid: (string | null)[][] = [
+    ['H', 'P', 'V', null],
+    ['I', null, 'A', 'S'],
+    ['D', 'U', 'K', 'E'],
+    ['U', null, 'S', 'H'],
+];
+
+const introSteps = computed(() => {
+    const steps = [
+        'Isi kotak mendatar dan menurun tanpa spasi sesuai petunjuk.',
+        'Ketuk kotak untuk mengetik huruf; ketuk dua kali di persimpangan untuk memutar arah.',
+        `Gunakan Periksa kapan saja atau Hint (maks. ${hintLimit.value} huruf) bila buntu.`,
+    ];
+
+    if (!isFullMode.value) {
+        steps.push(
+            `Raih minimal ${passingPercentLabel.value} kata benar (tanpa Tampilkan Jawaban) untuk lanjut ke modul berikutnya.`,
+        );
+    } else {
+        steps.push(
+            'Isi seluruh 20 kata resmi dalam batas waktu santai 10 menit untuk meraih bintang maksimal.',
+        );
+    }
+
+    return steps;
+});
+
+const passingPercentLabel = computed(() => `${props.passingPercent}%`);
 
 const boardRef = ref<InstanceType<typeof Board> | null>(null);
 const completionCardRef = ref<HTMLElement | null>(null);
@@ -605,8 +656,9 @@ const handleTypeLetter = (letter: string) => {
         const nowFilled = activeBefore
             ? isWordCompletelyFilled(activeBefore)
             : false;
-        if (!wasFilled && nowFilled) {
+        if (!wasFilled && nowFilled && activeBefore) {
             playWordFilled();
+            triggerWordNotice(activeBefore);
         } else {
             playTone(440, 0.045, 'triangle');
         }
@@ -866,19 +918,115 @@ const handleReset = async (asPlayAgain = false) => {
             @play-again="handleReset(true)"
         />
 
-        <header class="sehati-card space-y-2 p-5 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <CartoonIcon name="puzzle" size-class="size-6" />
-                    <div>
-                        <p class="text-xs font-semibold text-primary">
-                            {{
-                                isFullMode
-                                    ? 'Pencegahan Kanker Serviks pada Remaja'
-                                    : `Kuis Modul ${moduleNumber}`
-                            }}
-                        </p>
-                        <h1 class="text-xl font-bold text-foreground">
+        <!-- Bar Navigasi & Kontrol Cepat Game -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <Link
+                :href="isFullMode ? gameIndex() : ttsIndex()"
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary sm:text-sm"
+                data-test="tts-back-link"
+            >
+                <ArrowLeft class="size-4" aria-hidden="true" />
+                <span>{{ isFullMode ? 'Pusat Game' : 'Daftar Kuis TTS' }}</span>
+            </Link>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <span
+                    v-if="isFullMode && started && !isCompleted"
+                    :class="[
+                        'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline px-3 text-xs font-extrabold shadow-[0_3px_0_var(--color-cartoon-outline)] sm:text-sm',
+                        secondsLeft <= 60
+                            ? 'bg-warning-bg text-warning-text'
+                            : 'bg-info-bg text-info-text',
+                    ]"
+                    data-test="tts-full-timer"
+                >
+                    <Clock class="size-4" aria-hidden="true" />
+                    <span>{{ formattedTimer }}</span>
+                </span>
+
+                <span
+                    v-if="isCompleted"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-status-done-bg px-3 text-xs font-extrabold text-status-done-text shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                    data-test="tts-completed-badge"
+                >
+                    <CartoonIcon name="check" size-class="size-4" />
+                    <span>{{
+                        isFullMode ? '20/20 Selesai' : 'Stage Clear!'
+                    }}</span>
+                </span>
+
+                <button
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-bg-soft px-3 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary"
+                    :aria-label="
+                        soundEnabled
+                            ? 'Matikan suara game'
+                            : 'Nyalakan suara game'
+                    "
+                    :title="
+                        soundEnabled
+                            ? 'Matikan suara game'
+                            : 'Nyalakan suara game'
+                    "
+                    data-test="tts-sound-toggle"
+                    @click="toggleSound"
+                >
+                    <Volume2
+                        v-if="soundEnabled"
+                        class="size-4 text-primary"
+                        aria-hidden="true"
+                    />
+                    <VolumeX
+                        v-else
+                        class="size-4 text-text-muted"
+                        aria-hidden="true"
+                    />
+                    <span class="hidden sm:inline">{{
+                        soundEnabled ? 'Suara On' : 'Senyap'
+                    }}</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner Game Header Arcade -->
+        <header
+            class="sehati-header-gradient relative overflow-hidden rounded-[var(--radius-card)] border-[3px] border-cartoon-outline p-4 shadow-[0_6px_0_var(--color-cartoon-outline)] sm:p-5"
+        >
+            <div
+                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div class="flex items-center gap-3.5">
+                    <span
+                        class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-bg-soft shadow-[0_3px_0_var(--color-cartoon-outline)] sm:size-14"
+                        aria-hidden="true"
+                    >
+                        <CartoonIcon name="puzzle" size-class="size-8" />
+                    </span>
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span
+                                class="inline-flex items-center gap-1 rounded-full border-2 border-cartoon-outline bg-cell-active-bg px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-cell-text uppercase [text-shadow:none]"
+                            >
+                                <Sparkles class="size-3" aria-hidden="true" />
+                                {{
+                                    isFullMode
+                                        ? 'ARENA 20 SOAL'
+                                        : `STAGE MODUL ${moduleNumber}`
+                                }}
+                            </span>
+                            <span
+                                class="inline-flex items-center rounded-full border-2 border-cartoon-outline bg-bg-soft px-2.5 py-0.5 text-[10px] font-extrabold text-foreground [text-shadow:none]"
+                            >
+                                {{
+                                    isFullMode
+                                        ? '1 Poin / Kata'
+                                        : `Target Lulus ${passingPercent}%`
+                                }}
+                            </span>
+                        </div>
+                        <h1
+                            class="font-display text-xl font-extrabold tracking-wide text-brand-on-gradient sm:text-2xl"
+                        >
                             {{
                                 isFullMode
                                     ? 'Crossword Puzzle (20 Soal)'
@@ -887,192 +1035,257 @@ const handleReset = async (asPlayAgain = false) => {
                         </h1>
                     </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <span
-                        v-if="isFullMode && started && !isCompleted"
-                        :class="[
-                            'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold',
-                            secondsLeft <= 60
-                                ? 'border-warning-border bg-warning-bg text-warning-text'
-                                : 'border-info-border bg-info-bg text-info-text',
-                        ]"
-                        data-test="tts-full-timer"
-                    >
-                        <Clock class="size-3.5" aria-hidden="true" />
-                        <span>{{ formattedTimer }}</span>
-                    </span>
-                    <button
-                        type="button"
-                        class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-card px-3 text-xs font-bold text-foreground shadow-[0_2px_0_var(--color-card-lip)] transition hover:-translate-y-0.5"
-                        :aria-label="
-                            soundEnabled
-                                ? 'Matikan suara game'
-                                : 'Nyalakan suara game'
-                        "
-                        :title="
-                            soundEnabled
-                                ? 'Matikan suara game'
-                                : 'Nyalakan suara game'
-                        "
-                        data-test="tts-sound-toggle"
-                        @click="toggleSound"
-                    >
-                        <Volume2
-                            v-if="soundEnabled"
-                            class="size-4"
-                            aria-hidden="true"
+
+                <!-- Indikator Bintang & Progres Mini pada Header -->
+                <div
+                    class="flex items-center justify-between gap-3 rounded-2xl border-2 border-cartoon-outline bg-bg-soft/95 px-3.5 py-2 text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] sm:justify-end"
+                >
+                    <div class="flex items-center gap-1" aria-hidden="true">
+                        <Star
+                            v-for="n in 3"
+                            :key="n"
+                            :class="[
+                                'size-4',
+                                (isCompleted && n <= 3) ||
+                                (!isCompleted && boardProgressPercent >= n * 33)
+                                    ? 'fill-warning-border text-cartoon-outline'
+                                    : 'fill-bg-muted text-status-locked-border',
+                            ]"
                         />
-                        <VolumeX v-else class="size-4" aria-hidden="true" />
-                        <span class="hidden sm:inline">{{
-                            soundEnabled ? 'Suara' : 'Senyap'
-                        }}</span>
-                    </button>
-                    <span
-                        v-if="isCompleted"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-status-done-border bg-status-done-bg px-3 py-1 text-xs font-semibold text-status-done-text"
-                        data-test="tts-completed-badge"
-                    >
-                        <CartoonIcon name="check" size-class="size-4" />
-                        <span>{{
-                            isFullMode ? '20/20 Kata Selesai' : 'Kuis Selesai'
-                        }}</span>
-                    </span>
+                    </div>
+                    <div class="text-right [text-shadow:none]">
+                        <p
+                            class="text-[10px] font-extrabold tracking-wide text-text-muted uppercase"
+                        >
+                            Progres Papan
+                        </p>
+                        <p
+                            class="font-display text-sm font-extrabold text-foreground"
+                        >
+                            {{ filledWordsCount }}/{{
+                                boardData.words.length
+                            }}
+                            Kata ({{ boardProgressPercent }}%)
+                        </p>
+                    </div>
                 </div>
             </div>
-            <p class="text-sm leading-relaxed text-text-secondary">
-                <template v-if="isFullMode">
-                    Isilah seluruh <strong>20 kata</strong> (mendatar dan
-                    menurun) secara mandiri. Tiap jawaban benar bernilai
-                    <strong>1 poin</strong> (waktu pencocokan 10 menit).
-                </template>
-                <template v-else>
-                    Selesaikan minimal
-                    <strong>{{ passingPercent }}% kata benar</strong> agar Modul
-                    {{ moduleNumber }} dinyatakan selesai.
-                </template>
-            </p>
-            <Link
-                :href="isFullMode ? gameIndex() : ttsIndex()"
-                class="inline-flex text-xs font-semibold text-primary transition hover:opacity-80"
-            >
-                {{
-                    isFullMode
-                        ? '← Kembali ke Pusat Game'
-                        : '← Semua kuis TTS modul'
-                }}
-            </Link>
         </header>
 
         <template v-if="crossword && autosave">
-            <!-- Layar pembuka (F-15) -->
+            <!-- Layar pembuka / Game Lobby (F-15) -->
             <section
                 v-if="!started && !isCompleted"
-                class="sehati-card space-y-5 p-5 sm:p-6"
+                class="sehati-card overflow-hidden border-[3px] border-cartoon-outline shadow-[0_8px_0_var(--color-cartoon-outline)]"
                 data-test="tts-intro-screen"
             >
-                <div class="grid gap-2.5 sm:grid-cols-3">
-                    <div
-                        class="rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
-                    >
-                        <span
-                            class="block text-[10px] font-bold tracking-wide text-status-active-text uppercase"
-                        >
-                            Tantangan
-                        </span>
-                        <strong class="font-display text-lg text-foreground">
-                            {{ boardData.words.length }} Kata
-                        </strong>
-                    </div>
-                    <div
-                        class="rounded-2xl border-2 border-cartoon-outline bg-warning-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
-                    >
-                        <span
-                            class="block text-[10px] font-bold tracking-wide text-warning-text uppercase"
-                        >
-                            Bantuan Hint
-                        </span>
-                        <strong class="font-display text-lg text-warning-text">
-                            {{ hintLimit }} Huruf
-                        </strong>
-                    </div>
-                    <div
-                        class="rounded-2xl border-2 border-cartoon-outline bg-info-bg p-3 text-center shadow-[0_3px_0_var(--color-card-lip)]"
-                    >
-                        <span
-                            class="block text-[10px] font-bold tracking-wide text-info-text uppercase"
-                        >
-                            {{ isFullMode ? 'Batas Waktu' : 'Target Selesai' }}
-                        </span>
-                        <strong class="font-display text-lg text-info-text">
-                            {{ isFullMode ? '10 Menit' : `${passingPercent}%` }}
-                        </strong>
-                    </div>
-                </div>
-
                 <div
-                    class="space-y-2 text-sm leading-relaxed text-text-secondary"
+                    class="border-b-2 border-cartoon-outline bg-info-bg/45 p-5 sm:p-6"
                 >
-                    <h2
-                        class="flex items-center gap-2 text-base font-bold text-foreground"
+                    <div
+                        class="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between"
                     >
-                        <CartoonIcon name="sparkles" size-class="size-5" />
-                        <span>Cara Bermain</span>
-                    </h2>
-                    <ul class="list-disc space-y-1.5 pl-5">
-                        <li>
-                            Isilah kotak teka-teki silang (mendatar &amp;
-                            menurun) sesuai petunjuk yang tersedia, tulis
-                            <strong>satu kata tanpa spasi</strong>.
-                        </li>
-                        <li>
-                            Ketik huruf langsung lewat keyboard atau papan ketik
-                            ponsel pada kotak yang dipilih.
-                        </li>
-                        <li>
-                            Mengetuk kotak persimpangan yang sama atau menekan
-                            Enter/Spasi akan memutar arah mendatar atau menurun.
-                        </li>
-                        <li>
-                            Gunakan <strong>Periksa</strong> kapan saja untuk
-                            mengecek kotak benar, atau
-                            <strong>Hint</strong> (maksimal
-                            {{ hintLimit }} huruf per percobaan).
-                        </li>
-                        <li v-if="!isFullMode">
-                            Capai minimal
-                            <strong>{{ passingPercent }}% kata benar</strong>
-                            tanpa memakai <strong>Tampilkan Jawaban</strong>
-                            untuk membuka modul berikutnya.
-                        </li>
-                    </ul>
+                        <div class="space-y-2 text-center sm:text-left">
+                            <span
+                                class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-warning-bg px-3 py-1 text-[11px] font-extrabold tracking-wide text-warning-text uppercase shadow-[0_2px_0_var(--color-cartoon-outline)]"
+                            >
+                                <Trophy class="size-3.5" aria-hidden="true" />
+                                <span>{{
+                                    boardData.status === 'berjalan'
+                                        ? 'PERMAINAN TERSIMPAN'
+                                        : 'SIAP TANTANG DIRIMU!'
+                                }}</span>
+                            </span>
+                            <h2
+                                class="font-display text-xl font-extrabold text-foreground sm:text-2xl"
+                            >
+                                {{
+                                    isFullMode
+                                        ? 'Taklukkan 20 Kata Rahasia!'
+                                        : `Misi Kuis TTS Modul ${moduleNumber}`
+                                }}
+                            </h2>
+                            <p
+                                class="max-w-xl text-sm leading-relaxed text-text-secondary"
+                            >
+                                <template v-if="isFullMode">
+                                    Isilah seluruh <strong>20 kata</strong>
+                                    (mendatar dan menurun) secara mandiri untuk
+                                    membuktikan penguasaan materi SEHATI.
+                                </template>
+                                <template v-else>
+                                    Lengkapi seluruh kotak dan capai minimal
+                                    <strong
+                                        >{{ passingPercent }}% kata
+                                        benar</strong
+                                    >
+                                    untuk meraih bintang dan membuka modul
+                                    berikutnya!
+                                </template>
+                            </p>
+                        </div>
+
+                        <!-- Mini Papan TTS Visual -->
+                        <div
+                            class="grid w-fit shrink-0 grid-cols-4 gap-1 rounded-2xl border-2 border-cartoon-outline bg-card p-2.5 shadow-[0_4px_0_var(--color-cartoon-outline)]"
+                            aria-hidden="true"
+                        >
+                            <template
+                                v-for="(row, rIdx) in previewGrid"
+                                :key="`intro-row-${rIdx}`"
+                            >
+                                <span
+                                    v-for="(letter, cIdx) in row"
+                                    :key="`intro-cell-${rIdx}-${cIdx}`"
+                                    :class="[
+                                        'flex size-7 items-center justify-center rounded-md border font-display text-xs font-extrabold',
+                                        letter
+                                            ? 'border-cartoon-outline bg-cell-active-bg text-cell-text'
+                                            : 'border-cell-block-border bg-cell-block-bg',
+                                    ]"
+                                >
+                                    {{ letter ?? '' }}
+                                </span>
+                            </template>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="pt-1">
-                    <button
-                        type="button"
-                        class="sehati-btn-primary inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold"
-                        data-test="tts-start-btn"
-                        @click="
-                            startOrResumeGame();
-                            startTimerIfFullMode();
-                        "
-                    >
-                        <Play class="size-4" aria-hidden="true" />
-                        <span>
-                            {{
-                                boardData.status === 'berjalan'
-                                    ? 'Lanjutkan Permainan'
-                                    : 'Mulai Bermain!'
-                            }}
-                        </span>
-                    </button>
+                <div class="space-y-5 p-5 sm:p-6">
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div
+                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                        >
+                            <span
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                                aria-hidden="true"
+                            >
+                                <Puzzle
+                                    class="size-5 text-status-active-text"
+                                />
+                            </span>
+                            <div>
+                                <span
+                                    class="block text-[10px] font-extrabold tracking-wide text-status-active-text uppercase"
+                                >
+                                    Tantangan
+                                </span>
+                                <strong
+                                    class="font-display text-lg text-foreground"
+                                >
+                                    {{ boardData.words.length }} Kata
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-warning-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                        >
+                            <span
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                                aria-hidden="true"
+                            >
+                                <Lightbulb class="size-5 text-warning-text" />
+                            </span>
+                            <div>
+                                <span
+                                    class="block text-[10px] font-extrabold tracking-wide text-warning-text uppercase"
+                                >
+                                    Bantuan Hint
+                                </span>
+                                <strong
+                                    class="font-display text-lg text-warning-text"
+                                >
+                                    {{ hintLimit }} Huruf
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div
+                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-info-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                        >
+                            <span
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                                aria-hidden="true"
+                            >
+                                <CartoonIcon name="award" size-class="size-6" />
+                            </span>
+                            <div>
+                                <span
+                                    class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
+                                >
+                                    {{
+                                        isFullMode
+                                            ? 'Batas Waktu'
+                                            : 'Target Selesai'
+                                    }}
+                                </span>
+                                <strong
+                                    class="font-display text-lg text-info-text"
+                                >
+                                    {{
+                                        isFullMode
+                                            ? '10 Menit'
+                                            : `${passingPercent}%`
+                                    }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <h3
+                            class="flex items-center gap-2 text-sm font-extrabold tracking-wide text-foreground uppercase"
+                        >
+                            <CartoonIcon name="sparkles" size-class="size-5" />
+                            <span>Cara Bermain</span>
+                        </h3>
+                        <ol class="grid gap-2 sm:grid-cols-2">
+                            <li
+                                v-for="(step, idx) in introSteps"
+                                :key="idx"
+                                class="flex items-start gap-2.5 rounded-2xl border-2 border-cartoon-outline/25 bg-bg-soft p-3 text-xs leading-relaxed font-medium text-text-secondary sm:text-sm"
+                            >
+                                <span
+                                    class="flex size-6 shrink-0 items-center justify-center rounded-lg border-2 border-cartoon-outline bg-cell-active-bg font-display text-xs font-extrabold text-cell-text"
+                                >
+                                    {{ idx + 1 }}
+                                </span>
+                                <span>{{ step }}</span>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="flex justify-center pt-1 sm:justify-start">
+                        <button
+                            type="button"
+                            class="sehati-btn-primary inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-8 py-3 text-base font-extrabold tracking-wide sm:w-auto"
+                            data-test="tts-start-btn"
+                            @click="
+                                startOrResumeGame();
+                                startTimerIfFullMode();
+                            "
+                        >
+                            <Play
+                                class="size-5 fill-current"
+                                aria-hidden="true"
+                            />
+                            <span>
+                                {{
+                                    boardData.status === 'berjalan'
+                                        ? 'Lanjutkan Permainan'
+                                        : 'Mulai Bermain!'
+                                }}
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </section>
 
             <!-- Area permainan TTS nyata -->
             <section
                 v-else
-                class="tts-game-area space-y-4 rounded-[var(--radius-card)] border-2 border-cartoon-outline bg-info-bg/35 p-3 shadow-[var(--shadow-card)] sm:p-5"
+                class="tts-game-area space-y-4 rounded-[var(--radius-card)] border-[3px] border-cartoon-outline bg-card/85 p-3 shadow-[0_8px_0_var(--color-cartoon-outline)] backdrop-blur-xs sm:p-5"
                 data-test="tts-game-area"
             >
                 <p
@@ -1221,21 +1434,32 @@ const handleReset = async (asPlayAgain = false) => {
                     {{ feedbackMessage }}
                 </div>
 
+                <!-- Toast Pop Saat Kata Terisi Penuh -->
                 <div
-                    class="tts-game-hud space-y-2.5 rounded-2xl border-2 border-cartoon-outline bg-card p-3 shadow-[0_4px_0_var(--color-card-lip)] sm:p-4"
+                    v-if="wordCompletedNotice"
+                    role="status"
+                    class="flex items-center gap-2 rounded-2xl border-2 border-cartoon-outline bg-status-done-bg px-4 py-2.5 text-xs font-extrabold text-status-done-text shadow-[0_3px_0_var(--color-cartoon-outline)] sm:text-sm"
+                    data-test="tts-word-filled-toast"
+                >
+                    <CartoonIcon name="sparkles" size-class="size-4 shrink-0" />
+                    <span>{{ wordCompletedNotice }}</span>
+                </div>
+
+                <div
+                    class="tts-game-hud space-y-3 rounded-2xl border-2 border-cartoon-outline bg-bg-soft p-3 shadow-[0_4px_0_var(--color-card-lip)] sm:p-4"
                     data-test="tts-game-hud"
                 >
-                    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                         <div
-                            class="rounded-xl border-2 border-cartoon-outline bg-status-done-bg p-2.5 text-center"
+                            class="rounded-xl border-2 border-cartoon-outline bg-status-done-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
                         >
                             <span
-                                class="block text-[10px] font-bold tracking-wide text-status-done-text uppercase"
+                                class="block text-[10px] font-extrabold tracking-wide text-status-done-text uppercase"
                             >
                                 Kata Terisi
                             </span>
                             <strong
-                                class="font-display text-lg text-status-done-text"
+                                class="font-display text-lg font-extrabold text-status-done-text"
                             >
                                 {{ filledWordsCount }}/{{
                                     boardData.words.length
@@ -1243,42 +1467,44 @@ const handleReset = async (asPlayAgain = false) => {
                             </strong>
                         </div>
                         <div
-                            class="rounded-xl border-2 border-cartoon-outline bg-status-active-bg p-2.5 text-center"
+                            class="rounded-xl border-2 border-cartoon-outline bg-status-active-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
                         >
                             <span
-                                class="block text-[10px] font-bold tracking-wide text-status-active-text uppercase"
+                                class="block text-[10px] font-extrabold tracking-wide text-status-active-text uppercase"
                             >
                                 Kotak Huruf
                             </span>
                             <strong
-                                class="font-display text-lg text-status-active-text"
+                                class="font-display text-lg font-extrabold text-status-active-text"
                             >
                                 {{ filledCellsCount }}/{{ totalCellsCount }}
                             </strong>
                         </div>
                         <div
-                            class="rounded-xl border-2 border-cartoon-outline bg-warning-bg p-2.5 text-center"
+                            class="rounded-xl border-2 border-cartoon-outline bg-warning-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
                         >
                             <span
-                                class="block text-[10px] font-bold tracking-wide text-warning-text uppercase"
+                                class="block text-[10px] font-extrabold tracking-wide text-warning-text uppercase"
                             >
                                 Sisa Hint
                             </span>
                             <strong
-                                class="font-display text-lg text-warning-text"
+                                class="font-display text-lg font-extrabold text-warning-text"
                             >
                                 {{ hintsRemaining }}/{{ hintLimit }}
                             </strong>
                         </div>
                         <div
-                            class="rounded-xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center"
+                            class="rounded-xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
                         >
                             <span
-                                class="block text-[10px] font-bold tracking-wide text-info-text uppercase"
+                                class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
                             >
                                 {{ isFullMode ? 'Sisa Waktu' : 'Target Lulus' }}
                             </span>
-                            <strong class="font-display text-lg text-info-text">
+                            <strong
+                                class="font-display text-lg font-extrabold text-info-text"
+                            >
                                 {{
                                     isFullMode
                                         ? formattedTimer
@@ -1349,6 +1575,37 @@ const handleReset = async (asPlayAgain = false) => {
                             @reset="handleReset(false)"
                             @retry-save="autosave.retryNow"
                         />
+
+                        <!-- Legenda Gaya Kotak Game -->
+                        <div
+                            class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-2xl border border-cartoon-outline/25 bg-bg-soft px-3 py-2 text-[11px] font-semibold text-text-secondary"
+                            aria-hidden="true"
+                        >
+                            <span class="inline-flex items-center gap-1.5">
+                                <span
+                                    class="size-3.5 rounded border border-cell-active-ring bg-cell-active-bg"
+                                />
+                                Kotak aktif
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span
+                                    class="size-3.5 rounded border border-info-border bg-cell-word-highlight"
+                                />
+                                Kata dipilih
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span
+                                    class="size-3.5 rounded border border-dashed border-warning-border bg-warning-bg"
+                                />
+                                Klu awal
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <span
+                                    class="size-3.5 rounded border border-dotted border-cell-hint-border bg-cell-hint-bg"
+                                />
+                                Bantuan Hint
+                            </span>
+                        </div>
                     </div>
 
                     <div class="min-w-0 lg:col-span-5">
@@ -1369,23 +1626,31 @@ const handleReset = async (asPlayAgain = false) => {
         <section
             v-if="!isFullMode"
             aria-labelledby="extra-modes-heading"
-            class="sehati-card flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"
+            class="sehati-card flex flex-wrap items-center justify-between gap-3 bg-info-bg/35 p-4 sm:p-5"
         >
-            <div class="space-y-0.5">
-                <h2
-                    id="extra-modes-heading"
-                    class="text-sm font-bold text-foreground"
+            <div class="flex items-center gap-3">
+                <span
+                    class="flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-card shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                    aria-hidden="true"
                 >
-                    Ingin Tantangan TTS Lengkap 20 Soal atau Mini-Game Lain?
-                </h2>
-                <p class="text-xs text-text-muted">
-                    Buka Pusat Game Edukasi untuk memainkan Crossword Puzzle 20
-                    soal, Mitos vs Fakta, Cocokkan Kartu, dan Perisai Sehat.
-                </p>
+                    <CartoonIcon name="gamepad" size-class="size-6" />
+                </span>
+                <div class="space-y-0.5">
+                    <h2
+                        id="extra-modes-heading"
+                        class="font-display text-sm font-extrabold text-foreground sm:text-base"
+                    >
+                        Arena Mini-Game &amp; TTS 20 Soal
+                    </h2>
+                    <p class="text-xs text-text-muted">
+                        Coba mode Crossword 20 soal, Mitos vs Fakta, Cocokkan
+                        Kartu, dan Perisai Sehat di Pusat Game.
+                    </p>
+                </div>
             </div>
             <Link
                 :href="gameIndex()"
-                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-4 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-muted"
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-warning-bg px-4 py-2 text-xs font-extrabold text-warning-text shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5"
             >
                 <span>Buka Pusat Game</span>
                 <ArrowRight class="size-4" aria-hidden="true" />
