@@ -4,20 +4,25 @@ import {
     ArrowLeft,
     ArrowRight,
     Check,
-    CheckCircle2,
     ChevronLeft,
     ChevronRight,
+    Flame,
     Lightbulb,
     RotateCcw,
+    ShieldAlert,
+    ShieldCheck,
     Sparkles,
+    Star,
+    Trophy,
+    Volume2,
+    VolumeX,
     X,
 } from '@lucide/vue';
-import { computed, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import CartoonIcon, {
     type CartoonIconName,
 } from '@/components/CartoonIcon.vue';
 import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
-import ProgressBar from '@/components/ProgressBar.vue';
 import { useMiniGameStats } from '@/composables/useMiniGameStats';
 import { index as gameIndex } from '@/routes/game';
 import type { MiniGameStats } from '@/types/game';
@@ -37,17 +42,32 @@ type CardAnswerRecord = {
 
 const HINT_LIMIT = 3;
 
-const props = defineProps<{
-    gameType: string;
-    pageTitle: string;
-    subtitle: string;
-    icon: CartoonIconName;
-    cards: BinaryChoiceCard[];
-    leftLabel: string;
-    rightLabel: string;
-    initialStats: MiniGameStats;
-    backgroundImage?: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        gameType: string;
+        pageTitle: string;
+        subtitle: string;
+        icon: CartoonIconName;
+        cards: BinaryChoiceCard[];
+        leftLabel: string;
+        rightLabel: string;
+        leftDescription?: string;
+        rightDescription?: string;
+        leftIcon?: CartoonIconName;
+        rightIcon?: CartoonIconName;
+        stageBadge?: string;
+        initialStats: MiniGameStats;
+        backgroundImage?: string;
+    }>(),
+    {
+        leftDescription: undefined,
+        rightDescription: undefined,
+        leftIcon: 'check',
+        rightIcon: 'sparkles',
+        stageBadge: 'MINI-GAME ARENA',
+        backgroundImage: undefined,
+    },
+);
 
 const currentIndex = ref(0);
 const answers = ref<Record<number, CardAnswerRecord>>({});
@@ -58,24 +78,71 @@ const bestStreak = ref(0);
 const finished = ref(false);
 const victoryDialogOpen = ref(false);
 const achievedNewRecord = ref(false);
+const soundEnabled = ref(true);
+
+let audioContext: AudioContext | null = null;
+
+const playTone = (
+    frequency: number,
+    duration = 0.09,
+    type: OscillatorType = 'triangle',
+) => {
+    if (!soundEnabled.value || typeof window === 'undefined') return;
+    try {
+        const AudioCtx =
+            window.AudioContext ??
+            (window as unknown as { webkitAudioContext?: typeof AudioContext })
+                .webkitAudioContext;
+        if (!AudioCtx) return;
+        audioContext ??= new AudioCtx();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = type;
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.12,
+            audioContext.currentTime + 0.01,
+        );
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime + duration,
+        );
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration + 0.02);
+    } catch {
+        // Abaikan bila AudioContext tidak tersedia pada peramban/lingkungan uji.
+    }
+};
+
+const playCorrect = () => {
+    playTone(587, 0.08);
+    window.setTimeout(() => playTone(880, 0.12), 75);
+};
+
+const playWrong = () => {
+    playTone(260, 0.12, 'sawtooth');
+    window.setTimeout(() => playTone(210, 0.14, 'sawtooth'), 95);
+};
+
+const playVictory = () => {
+    playTone(523, 0.1);
+    window.setTimeout(() => playTone(659, 0.12), 95);
+    window.setTimeout(() => playTone(784, 0.2), 195);
+};
+
+onUnmounted(() => {
+    if (audioContext) {
+        void audioContext.close().catch(() => {});
+        audioContext = null;
+    }
+});
 
 const { stats, saving, recordCompletion } = useMiniGameStats(
     props.gameType,
     props.initialStats,
-);
-
-const victoryStars = computed(() => {
-    if (totalCards.value === 0) return 1;
-    const pct = (score.value / totalCards.value) * 100;
-    if (pct >= 90) return 3;
-    if (pct >= 60) return 2;
-    return 1;
-});
-
-const accuracyPercent = computed(() =>
-    totalCards.value > 0
-        ? Math.round((score.value / totalCards.value) * 100)
-        : 0,
 );
 
 const totalCards = computed(() => props.cards.length);
@@ -87,6 +154,29 @@ const answeredCount = computed(() => Object.keys(answers.value).length);
 const score = computed(
     () => Object.values(answers.value).filter((a) => a.correct).length,
 );
+
+const victoryStars = computed(() => {
+    if (totalCards.value === 0) return 1;
+    const pct = (score.value / totalCards.value) * 100;
+    if (pct >= 90) return 3;
+    if (pct >= 60) return 2;
+    return 1;
+});
+
+const liveStars = computed(() => {
+    if (answeredCount.value === 0 || totalCards.value === 0) return 0;
+    const pct = (score.value / totalCards.value) * 100;
+    if (pct >= 85) return 3;
+    if (pct >= 50) return 2;
+    return score.value > 0 ? 1 : 0;
+});
+
+const accuracyPercent = computed(() =>
+    totalCards.value > 0
+        ? Math.round((score.value / totalCards.value) * 100)
+        : 0,
+);
+
 const progressPercent = computed(() => {
     if (totalCards.value === 0) {
         return 0;
@@ -110,22 +200,22 @@ function tileStateClass(card: BinaryChoiceCard, index: number): string {
     const record = answers.value[card.id];
 
     if (isCurrent) {
-        return 'bg-cell-active-bg border-2 border-cell-active-ring ring-2 ring-cell-active-ring ring-inset text-cell-text z-10';
+        return 'scale-[1.06] bg-cell-active-bg border-2 border-cell-active-ring ring-2 ring-cell-active-ring ring-inset text-cell-text shadow-[0_3px_0_var(--color-cell-active-ring)] z-10';
     }
 
     if (record?.correct) {
-        return 'bg-cell-correct-bg border-2 border-cell-correct-border text-cell-correct-text';
+        return 'bg-cell-correct-bg border-2 border-cell-correct-border text-cell-correct-text shadow-[0_2px_0_var(--color-cell-correct-border)]';
     }
 
     if (record && !record.correct) {
-        return 'bg-cell-wrong-bg border-2 border-dashed border-cell-wrong-border text-cell-wrong-text';
+        return 'bg-cell-wrong-bg border-2 border-dashed border-cell-wrong-border text-cell-wrong-text shadow-[0_2px_0_var(--color-cell-wrong-border)]';
     }
 
     if (hintedCards.value[card.id]) {
-        return 'bg-cell-hint-bg border-2 border-dotted border-cell-hint-border text-cell-hint-text';
+        return 'bg-cell-hint-bg border-2 border-dotted border-cell-hint-border text-cell-hint-text shadow-[0_2px_0_var(--color-cell-hint-border)]';
     }
 
-    return 'bg-cell-bg border border-cell-border text-cell-text hover:bg-cell-word-highlight';
+    return 'bg-cell-bg border-2 border-cell-border text-cell-text shadow-[0_2px_0_var(--color-card-lip)] hover:-translate-y-0.5 hover:bg-cell-word-highlight';
 }
 
 function selectCard(index: number): void {
@@ -164,13 +254,16 @@ async function chooseSide(side: 'left' | 'right'): Promise<void> {
     if (correct) {
         streak.value += 1;
         bestStreak.value = Math.max(bestStreak.value, streak.value);
+        playCorrect();
     } else {
         streak.value = 0;
+        playWrong();
     }
 
     if (Object.keys(answers.value).length === totalCards.value) {
         const prevBest = stats.value.bestScore;
         achievedNewRecord.value = prevBest === null || score.value > prevBest;
+        playVictory();
         await recordCompletion({
             score: score.value,
             total: totalCards.value,
@@ -193,6 +286,7 @@ function useHint(): void {
         ...hintedCards.value,
         [currentCard.value.id]: true,
     };
+    playTone(720, 0.1);
 }
 
 async function nextOrFinish(): Promise<void> {
@@ -264,63 +358,231 @@ function restart(): void {
             @play-again="restart"
         />
 
-        <div>
+        <!-- Bar Kontrol Cepat Game -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <Link
                 :href="gameIndex()"
-                class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-sm font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-secondary"
+                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-3.5 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary sm:text-sm"
             >
                 <ArrowLeft class="size-4" aria-hidden="true" />
-                <span>Kembali ke Pusat Game</span>
+                <span>Pusat Game</span>
             </Link>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-bg-soft px-3 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary"
+                    :aria-label="
+                        soundEnabled
+                            ? 'Matikan efek suara'
+                            : 'Nyalakan efek suara'
+                    "
+                    @click="soundEnabled = !soundEnabled"
+                >
+                    <Volume2
+                        v-if="soundEnabled"
+                        class="size-4 text-primary"
+                        aria-hidden="true"
+                    />
+                    <VolumeX
+                        v-else
+                        class="size-4 text-text-muted"
+                        aria-hidden="true"
+                    />
+                    <span class="hidden sm:inline">{{
+                        soundEnabled ? 'Suara On' : 'Senyap'
+                    }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    :disabled="
+                        finished ||
+                        currentAnswer !== undefined ||
+                        hintsRemaining <= 0 ||
+                        isCurrentHinted
+                    "
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-warning-bg px-3 text-xs font-extrabold text-warning-text shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                    @click="useHint"
+                >
+                    <Lightbulb class="size-4" aria-hidden="true" />
+                    <span>Hint {{ hintsRemaining }}/{{ HINT_LIMIT }}</span>
+                </button>
+
+                <button
+                    type="button"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-3 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:-translate-y-0.5 hover:bg-secondary"
+                    @click="restart"
+                >
+                    <RotateCcw class="size-4" aria-hidden="true" />
+                    <span class="hidden sm:inline">Ulangi</span>
+                </button>
+            </div>
         </div>
 
-        <!-- Header ala Tts/Show.vue -->
-        <header class="sehati-card space-y-3 p-5 sm:p-6">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                    <CartoonIcon :name="icon" size-class="size-6" />
-                    <div>
-                        <p class="text-xs font-semibold text-primary">
-                            Mini-Game Edukasi SEHATI
-                        </p>
-                        <h1 class="text-xl font-bold text-foreground">
+        <!-- Arcade Game Header Banner -->
+        <header
+            class="sehati-header-gradient rounded-[var(--radius-card)] border-[3px] border-cartoon-outline p-4 shadow-[0_6px_0_var(--color-cartoon-outline)] sm:p-5"
+        >
+            <div
+                class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div class="flex items-center gap-3.5">
+                    <span
+                        class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-bg-soft shadow-[0_3px_0_var(--color-cartoon-outline)] sm:size-14"
+                        aria-hidden="true"
+                    >
+                        <CartoonIcon :name="icon" size-class="size-8" />
+                    </span>
+
+                    <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span
+                                class="inline-flex items-center gap-1 rounded-full border-2 border-cartoon-outline bg-cell-active-bg px-2.5 py-0.5 text-[10px] font-extrabold tracking-wide text-cell-text uppercase [text-shadow:none]"
+                            >
+                                <Sparkles class="size-3" aria-hidden="true" />
+                                {{ stageBadge }}
+                            </span>
+
+                            <span
+                                v-if="streak >= 2"
+                                class="inline-flex animate-bounce items-center gap-1 rounded-full border-2 border-cartoon-outline bg-warning-bg px-2.5 py-0.5 text-[10px] font-extrabold text-warning-text [text-shadow:none]"
+                            >
+                                <Flame class="size-3" aria-hidden="true" />
+                                COMBO ×{{ streak }}
+                            </span>
+
+                            <span
+                                v-if="allAnswered"
+                                class="inline-flex items-center rounded-full border-2 border-cartoon-outline bg-status-done-bg px-2.5 py-0.5 text-[10px] font-extrabold text-status-done-text [text-shadow:none]"
+                            >
+                                STAGE CLEAR!
+                            </span>
+                        </div>
+
+                        <h1
+                            class="font-display text-xl font-extrabold tracking-wide text-brand-on-gradient sm:text-2xl"
+                        >
                             {{ pageTitle }}
                         </h1>
+                        <p
+                            class="text-xs leading-snug font-semibold text-brand-on-gradient/95 sm:text-sm"
+                        >
+                            {{ subtitle }}
+                        </p>
                     </div>
                 </div>
 
-                <span
-                    :class="[
-                        'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
-                        allAnswered
-                            ? 'border-status-done-border bg-status-done-bg text-status-done-text'
-                            : 'border-status-active-border bg-status-active-bg text-status-active-text',
-                    ]"
+                <!-- Indikator Bintang & Progres Mini -->
+                <div
+                    class="flex items-center justify-between gap-3 rounded-2xl border-2 border-cartoon-outline bg-bg-soft/95 px-3.5 py-2 text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] sm:shrink-0 sm:justify-end"
                 >
-                    {{ allAnswered ? 'Selesai' : 'Berjalan' }}
-                </span>
+                    <div class="flex items-center gap-1" aria-hidden="true">
+                        <Star
+                            v-for="n in 3"
+                            :key="n"
+                            :class="[
+                                'size-4',
+                                n <= liveStars
+                                    ? 'fill-warning-border text-cartoon-outline'
+                                    : 'fill-bg-muted text-status-locked-border',
+                            ]"
+                        />
+                    </div>
+                    <div class="text-right [text-shadow:none]">
+                        <p
+                            class="text-[10px] font-extrabold tracking-wide text-text-muted uppercase"
+                        >
+                            Progres Arena
+                        </p>
+                        <p
+                            class="font-display text-sm font-extrabold text-foreground"
+                        >
+                            {{ answeredCount }}/{{ totalCards }} Kartu ({{
+                                progressPercent
+                            }}%)
+                        </p>
+                    </div>
+                </div>
             </div>
-
-            <p class="text-sm text-text-secondary">
-                {{ subtitle }}
-            </p>
-
-            <ProgressBar
-                :value="progressPercent"
-                :label="`Progres ${pageTitle}`"
-            />
         </header>
 
-        <!-- Kartu ucapan selamat & ringkasan fakta (ala Tts/Show.vue) -->
+        <!-- HUD 4 Ubin Statistik Game -->
+        <div
+            class="grid grid-cols-2 gap-2.5 rounded-2xl border-2 border-cartoon-outline bg-bg-soft/95 p-3 shadow-[0_4px_0_var(--color-card-lip)] sm:grid-cols-4 sm:p-3.5"
+        >
+            <div
+                class="rounded-xl border-2 border-cartoon-outline bg-status-done-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
+            >
+                <span
+                    class="block text-[10px] font-extrabold tracking-wide text-status-done-text uppercase"
+                >
+                    Skor Benar
+                </span>
+                <strong
+                    class="font-display text-lg font-extrabold text-status-done-text"
+                >
+                    {{ score }}/{{ totalCards }}
+                </strong>
+            </div>
+            <div
+                class="rounded-xl border-2 border-cartoon-outline bg-status-active-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
+            >
+                <span
+                    class="block text-[10px] font-extrabold tracking-wide text-status-active-text uppercase"
+                >
+                    Streak Aktif
+                </span>
+                <strong
+                    class="font-display text-lg font-extrabold text-status-active-text"
+                >
+                    {{ streak }}×
+                </strong>
+            </div>
+            <div
+                class="rounded-xl border-2 border-cartoon-outline bg-warning-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
+            >
+                <span
+                    class="block text-[10px] font-extrabold tracking-wide text-warning-text uppercase"
+                >
+                    Rekor Terbaik
+                </span>
+                <strong
+                    class="font-display text-lg font-extrabold text-warning-text"
+                >
+                    {{
+                        stats.bestScore !== null
+                            ? `${stats.bestScore}/${stats.total ?? totalCards}`
+                            : '-'
+                    }}
+                </strong>
+            </div>
+            <div
+                class="rounded-xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
+            >
+                <span
+                    class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
+                >
+                    Akurasi
+                </span>
+                <strong
+                    class="font-display text-lg font-extrabold text-info-text"
+                >
+                    {{ accuracyPercent }}%
+                </strong>
+            </div>
+        </div>
+
+        <!-- Kartu ringkasan saat permainan tuntas -->
         <section
             v-if="finished"
             aria-labelledby="game-completion-heading"
-            class="sehati-card space-y-4 border-status-done-border bg-status-done-bg/90 p-5 sm:p-6"
+            class="sehati-card space-y-4 border-[3px] border-cartoon-outline bg-status-done-bg/95 p-5 shadow-[0_8px_0_var(--color-cartoon-outline)] sm:p-6"
             data-test="binary-game-summary"
         >
-            <div class="flex items-start gap-3">
+            <div class="flex items-start gap-3.5">
                 <div
-                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-card"
+                    class="flex size-12 shrink-0 items-center justify-center rounded-2xl border-2 border-cartoon-outline bg-card shadow-[0_3px_0_var(--color-cartoon-outline)]"
                     aria-hidden="true"
                 >
                     <CartoonIcon name="award" size-class="size-7" />
@@ -328,7 +590,7 @@ function restart(): void {
                 <div class="space-y-1">
                     <h2
                         id="game-completion-heading"
-                        class="text-lg font-bold text-status-done-text"
+                        class="font-display text-xl font-extrabold text-status-done-text"
                     >
                         Hebat! {{ pageTitle }} Selesai
                     </h2>
@@ -336,7 +598,7 @@ function restart(): void {
                         Kamu menjawab tepat
                         <strong>{{ score }} dari {{ totalCards }}</strong>
                         kartu (streak terbaik
-                        <strong>{{ bestStreak }}x</strong>).
+                        <strong>{{ bestStreak }}×</strong>).
                         <span v-if="saving"> Menyimpan capaian...</span>
                     </p>
                 </div>
@@ -344,19 +606,19 @@ function restart(): void {
 
             <div class="space-y-2.5">
                 <h3
-                    class="flex items-center gap-1.5 text-sm font-bold text-foreground"
+                    class="flex items-center gap-1.5 text-sm font-extrabold text-foreground"
                 >
                     <CartoonIcon name="sparkles" size-class="size-4" />
-                    <span>Kartu Penjelasan Singkat</span>
+                    <span>Pembahasan Setiap Kartu</span>
                 </h3>
                 <ul class="space-y-2">
                     <li
                         v-for="(card, idx) in cards"
                         :key="card.id"
-                        class="rounded-xl border border-status-done-border bg-card p-3 text-sm leading-relaxed text-text-secondary"
+                        class="rounded-xl border-2 border-cartoon-outline/30 bg-card p-3 text-sm leading-relaxed text-text-secondary"
                     >
-                        <span class="font-semibold text-foreground">
-                            {{ idx + 1 }}.
+                        <span class="font-bold text-foreground">
+                            {{ idx + 1 }}. {{ card.prompt }} —
                         </span>
                         {{ card.explanation }}
                     </li>
@@ -373,7 +635,7 @@ function restart(): void {
                 </Link>
                 <button
                     type="button"
-                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-secondary"
+                    class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-cartoon-outline bg-card px-4 py-2.5 text-sm font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:bg-secondary"
                     data-test="binary-game-restart"
                     @click="restart"
                 >
@@ -384,98 +646,63 @@ function restart(): void {
         </section>
 
         <template v-else-if="currentCard">
-            <!-- ClueBar ala TTS -->
+            <!-- Peta Level / Stage Nodes & Kontrol Navigasi -->
             <section
-                aria-label="Petunjuk kartu aktif"
-                class="sehati-card p-3.5 sm:p-4"
+                aria-label="Peta tahapan kartu"
+                class="sehati-card space-y-3 border-[3px] border-cartoon-outline bg-card/95 p-4 shadow-[0_6px_0_var(--color-cartoon-outline)] sm:p-5"
             >
-                <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center justify-between gap-2">
                     <button
                         type="button"
                         aria-label="Kartu sebelumnya"
-                        class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-foreground transition hover:bg-muted"
+                        class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-secondary text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:bg-muted active:translate-y-0.5"
                         @click="moveCard(-1)"
                     >
                         <ChevronLeft class="size-5" aria-hidden="true" />
                     </button>
 
-                    <div
-                        class="min-w-0 flex-1 space-y-1 text-center sm:text-left"
-                    >
-                        <div
-                            class="flex flex-wrap items-center justify-center gap-1.5 sm:justify-start"
+                    <div class="min-w-0 text-center">
+                        <span
+                            class="inline-flex items-center gap-1 rounded-full border-2 border-cartoon-outline bg-clue-across-bg px-3 py-0.5 text-xs font-extrabold text-clue-across-text"
                         >
-                            <span
-                                class="inline-flex items-center gap-1 rounded-full border border-clue-across-border bg-clue-across-bg px-2.5 py-0.5 text-xs font-semibold text-clue-across-text"
-                            >
-                                <span>
-                                    {{ currentIndex + 1 }}
-                                    {{ currentCard.badge ?? pageTitle }}
-                                </span>
+                            <Trophy class="size-3.5" aria-hidden="true" />
+                            <span>
+                                Tantangan {{ currentIndex + 1 }} dari
+                                {{ totalCards }}
                             </span>
-                            <span class="text-xs font-medium text-text-muted">
-                                (Kartu {{ currentIndex + 1 }} dari
-                                {{ totalCards }})
-                            </span>
-                        </div>
-                        <p
-                            class="text-sm leading-snug font-medium text-foreground"
-                        >
-                            Pilih jawaban paling tepat pada papan di bawah ini.
-                        </p>
+                        </span>
                     </div>
 
                     <button
                         type="button"
                         aria-label="Kartu berikutnya"
-                        class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-border bg-secondary text-foreground transition hover:bg-muted"
+                        class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-secondary text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:bg-muted active:translate-y-0.5"
                         @click="moveCard(1)"
                     >
                         <ChevronRight class="size-5" aria-hidden="true" />
                     </button>
                 </div>
-            </section>
 
-            <!-- Papan kotak bernomor ala Board.vue & Cell.vue -->
-            <section
-                aria-label="Papan permainan"
-                class="space-y-4 rounded-2xl border-2 border-cartoon-outline bg-card p-3 shadow-[var(--shadow-card)] sm:p-4"
-                data-test="binary-game-card"
-            >
-                <!-- Strip kotak bernomor mirip Cell.vue -->
                 <div
                     role="grid"
                     aria-label="Peta nomor kartu"
-                    class="grid grid-cols-4 gap-1.5 sm:grid-cols-8 sm:gap-2"
+                    class="grid grid-cols-4 gap-2 sm:grid-cols-8"
                 >
                     <button
                         v-for="(card, idx) in cards"
                         :key="card.id"
                         type="button"
-                        @click="selectCard(idx)"
                         :aria-label="`Kartu nomor ${idx + 1}`"
                         :aria-current="
                             idx === currentIndex ? 'true' : undefined
                         "
                         :class="[
-                            'relative flex h-11 w-full items-center justify-center rounded-md transition select-none focus:outline-none',
+                            'relative flex h-11 w-full items-center justify-center rounded-xl font-display text-sm font-extrabold transition select-none focus:outline-none',
                             tileStateClass(card, idx),
                         ]"
+                        @click="selectCard(idx)"
                     >
-                        <span
-                            class="pointer-events-none absolute top-0.5 left-1 text-[10px] leading-none font-bold"
-                        >
-                            {{ idx + 1 }}
-                        </span>
-                        <span class="text-xs font-extrabold uppercase">
-                            {{
-                                answers[card.id]?.selectedSide === 'left'
-                                    ? 'A'
-                                    : answers[card.id]?.selectedSide === 'right'
-                                      ? 'B'
-                                      : '?'
-                            }}
-                        </span>
+                        <span>{{ idx + 1 }}</span>
                         <span
                             v-if="answers[card.id]?.correct"
                             aria-hidden="true"
@@ -501,84 +728,155 @@ function restart(): void {
                         </span>
                     </button>
                 </div>
+            </section>
 
-                <!-- Kotak pernyataan dengan sorotan cyan TTS -->
+            <!-- Arena Kartu Tantangan & Tombol Pilihan -->
+            <section
+                aria-label="Arena pilihan kartu"
+                class="space-y-4 rounded-[var(--radius-card)] border-[3px] border-cartoon-outline bg-card/95 p-4 shadow-[0_8px_0_var(--color-cartoon-outline)] sm:p-6"
+                data-test="binary-game-card"
+            >
+                <!-- Kartu Tantangan Utama -->
                 <div
-                    class="rounded-xl border border-cell-border bg-cell-word-highlight/55 p-4 text-center sm:p-5"
+                    class="relative overflow-hidden rounded-2xl border-2 border-cartoon-outline bg-cell-word-highlight/55 p-5 text-center shadow-[inset_0_2px_0_var(--color-card),0_4px_0_var(--color-card-lip)] sm:p-7"
                 >
+                    <div
+                        v-if="currentCard.badge"
+                        class="mb-2.5 flex justify-center"
+                    >
+                        <span
+                            class="rounded-full border-2 border-cartoon-outline bg-card px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-foreground uppercase"
+                        >
+                            {{ currentCard.badge }}
+                        </span>
+                    </div>
                     <p
-                        class="font-display text-base leading-relaxed font-bold text-cell-text sm:text-lg"
+                        class="font-display text-lg leading-relaxed font-extrabold text-cell-text sm:text-xl"
                     >
                         {{ currentCard.prompt }}
                     </p>
                 </div>
 
-                <!-- Pilihan jawaban gaya tombol kotak TTS -->
-                <div class="grid gap-3 sm:grid-cols-2">
+                <!-- Pilihan Aksi Bergaya Kartu Game -->
+                <div class="grid gap-3.5 sm:grid-cols-2">
                     <button
                         type="button"
                         :disabled="currentAnswer !== undefined"
-                        @click="chooseSide('left')"
                         :class="[
-                            'relative flex min-h-[56px] items-center justify-center rounded-xl border-2 px-4 py-3 text-base font-extrabold transition',
+                            'group relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 py-3.5 text-left transition active:translate-y-0.5',
                             currentAnswer === undefined
                                 ? isCurrentHinted &&
                                   currentCard.correctSide === 'left'
-                                    ? 'border-dotted border-cell-hint-border bg-cell-hint-bg text-cell-hint-text shadow-[0_3px_0_var(--color-warning-border)]'
-                                    : 'border-clue-across-border bg-clue-across-bg text-clue-across-text shadow-[0_3px_0_var(--color-card-lip)] hover:-translate-y-0.5'
+                                    ? 'border-dotted border-cell-hint-border bg-cell-hint-bg text-cell-hint-text shadow-[0_5px_0_var(--color-warning-border)]'
+                                    : 'border-cartoon-outline bg-status-done-bg text-status-done-text shadow-[0_5px_0_var(--color-cartoon-outline)] hover:-translate-y-0.5'
                                 : currentAnswer.selectedSide === 'left'
                                   ? currentAnswer.correct
-                                      ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text'
-                                      : 'border-dashed border-cell-wrong-border bg-cell-wrong-bg text-cell-wrong-text'
+                                      ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text shadow-[0_3px_0_var(--color-cell-correct-border)]'
+                                      : 'border-dashed border-cell-wrong-border bg-cell-wrong-bg text-cell-wrong-text shadow-[0_3px_0_var(--color-cell-wrong-border)]'
                                   : currentCard.correctSide === 'left'
-                                    ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text opacity-90'
+                                    ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text opacity-95'
                                     : 'border-border bg-secondary text-text-muted opacity-55',
                         ]"
                         data-test="binary-choice-left"
+                        @click="chooseSide('left')"
                     >
                         <span
-                            class="absolute top-1.5 left-2.5 text-[10px] font-bold opacity-75"
+                            class="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card shadow-[0_2px_0_var(--color-cartoon-outline)]"
+                            aria-hidden="true"
+                        >
+                            <ShieldCheck
+                                v-if="gameType === 'healthy_shield'"
+                                class="size-6 text-status-done-text"
+                            />
+                            <CartoonIcon
+                                v-else
+                                :name="leftIcon"
+                                size-class="size-7"
+                            />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span
+                                class="block font-display text-base font-extrabold sm:text-lg"
+                            >
+                                {{ leftLabel }}
+                            </span>
+                            <span
+                                v-if="leftDescription"
+                                class="block text-xs font-semibold opacity-85"
+                            >
+                                {{ leftDescription }}
+                            </span>
+                        </span>
+                        <span
+                            class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-cartoon-outline bg-card font-display text-xs font-extrabold text-foreground"
+                            aria-hidden="true"
                         >
                             A
                         </span>
-                        <span>{{ leftLabel }}</span>
                     </button>
 
                     <button
                         type="button"
                         :disabled="currentAnswer !== undefined"
-                        @click="chooseSide('right')"
                         :class="[
-                            'relative flex min-h-[56px] items-center justify-center rounded-xl border-2 px-4 py-3 text-base font-extrabold transition',
+                            'group relative flex min-h-[76px] items-center gap-3.5 rounded-2xl border-[2.5px] px-4 py-3.5 text-left transition active:translate-y-0.5',
                             currentAnswer === undefined
                                 ? isCurrentHinted &&
                                   currentCard.correctSide === 'right'
-                                    ? 'border-dotted border-cell-hint-border bg-cell-hint-bg text-cell-hint-text shadow-[0_3px_0_var(--color-warning-border)]'
-                                    : 'border-clue-down-border bg-clue-down-bg text-clue-down-text shadow-[0_3px_0_var(--color-card-lip)] hover:-translate-y-0.5'
+                                    ? 'border-dotted border-cell-hint-border bg-cell-hint-bg text-cell-hint-text shadow-[0_5px_0_var(--color-warning-border)]'
+                                    : 'border-cartoon-outline bg-warning-bg text-warning-text shadow-[0_5px_0_var(--color-cartoon-outline)] hover:-translate-y-0.5'
                                 : currentAnswer.selectedSide === 'right'
                                   ? currentAnswer.correct
-                                      ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text'
-                                      : 'border-dashed border-cell-wrong-border bg-cell-wrong-bg text-cell-wrong-text'
+                                      ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text shadow-[0_3px_0_var(--color-cell-correct-border)]'
+                                      : 'border-dashed border-cell-wrong-border bg-cell-wrong-bg text-cell-wrong-text shadow-[0_3px_0_var(--color-cell-wrong-border)]'
                                   : currentCard.correctSide === 'right'
-                                    ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text opacity-90'
+                                    ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text opacity-95'
                                     : 'border-border bg-secondary text-text-muted opacity-55',
                         ]"
                         data-test="binary-choice-right"
+                        @click="chooseSide('right')"
                     >
                         <span
-                            class="absolute top-1.5 left-2.5 text-[10px] font-bold opacity-75"
+                            class="flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card shadow-[0_2px_0_var(--color-cartoon-outline)]"
+                            aria-hidden="true"
+                        >
+                            <ShieldAlert
+                                v-if="gameType === 'healthy_shield'"
+                                class="size-6 text-warning-text"
+                            />
+                            <CartoonIcon
+                                v-else
+                                :name="rightIcon"
+                                size-class="size-7"
+                            />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span
+                                class="block font-display text-base font-extrabold sm:text-lg"
+                            >
+                                {{ rightLabel }}
+                            </span>
+                            <span
+                                v-if="rightDescription"
+                                class="block text-xs font-semibold opacity-85"
+                            >
+                                {{ rightDescription }}
+                            </span>
+                        </span>
+                        <span
+                            class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-cartoon-outline bg-card font-display text-xs font-extrabold text-foreground"
+                            aria-hidden="true"
                         >
                             B
                         </span>
-                        <span>{{ rightLabel }}</span>
                     </button>
                 </div>
 
-                <!-- Banner penjelasan setelah menjawab -->
+                <!-- Banner Umpan Balik Setelah Memilih -->
                 <div
                     v-if="currentAnswer"
                     :class="[
-                        'space-y-3 rounded-xl border p-3.5 text-sm',
+                        'space-y-3 rounded-2xl border-2 p-4 text-sm shadow-[0_4px_0_var(--color-card-lip)]',
                         currentAnswer.correct
                             ? 'border-cell-correct-border bg-cell-correct-bg text-cell-correct-text'
                             : 'border-warning-border bg-warning-bg text-warning-text',
@@ -586,95 +884,46 @@ function restart(): void {
                     role="status"
                     data-test="binary-choice-feedback"
                 >
-                    <p class="font-bold">
-                        {{
-                            currentAnswer.correct
-                                ? `Benar! Streak ${streak}x`
-                                : 'Belum tepat - simak penjelasannya:'
-                        }}
-                    </p>
-                    <p class="leading-relaxed">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2"
+                    >
+                        <p class="font-display text-base font-extrabold">
+                            {{
+                                currentAnswer.correct
+                                    ? streak >= 2
+                                        ? `Tepat Sekali! Combo ×${streak}`
+                                        : 'Tepat Sekali! +1 Poin'
+                                    : 'Belum Tepat — Yuk Simak Penjelasannya!'
+                            }}
+                        </p>
+                    </div>
+                    <p class="leading-relaxed font-medium">
                         {{ currentCard.explanation }}
                     </p>
                     <button
                         type="button"
-                        @click="nextOrFinish"
-                        class="sehati-btn-primary inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 text-sm font-semibold"
+                        class="sehati-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-xl px-5 text-sm font-extrabold"
                         data-test="binary-choice-next"
+                        @click="nextOrFinish"
                     >
                         <span>
                             {{
                                 allAnswered
                                     ? 'Lihat Ringkasan Hasil'
-                                    : 'Kartu Berikutnya'
+                                    : 'Lanjut Kartu Berikutnya'
                             }}
                         </span>
                         <ArrowRight class="size-4" aria-hidden="true" />
                     </button>
                 </div>
-            </section>
 
-            <!-- Toolbar ala Toolbar.vue -->
-            <section
-                aria-label="Alat bantu permainan"
-                class="sehati-card space-y-3 p-3.5 sm:p-4"
-            >
-                <div
-                    class="flex flex-wrap items-center justify-between gap-2 text-xs"
-                >
-                    <div class="flex items-center gap-1.5">
-                        <CheckCircle2
-                            class="size-3.5 text-status-done-text"
-                            aria-hidden="true"
-                        />
-                        <span class="font-medium text-status-done-text">
-                            Skor saat ini: {{ score }}/{{ totalCards }} ·
-                            Terjawab {{ answeredCount }}/{{ totalCards }}
-                        </span>
-                    </div>
-                    <span
-                        v-if="stats.bestScore !== null"
-                        class="font-semibold text-text-muted"
-                    >
-                        Rekor terbaik: {{ stats.bestScore }}/{{
-                            stats.total ?? totalCards
-                        }}
-                    </span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div v-else-if="allAnswered" class="flex justify-center pt-1">
                     <button
                         type="button"
-                        :disabled="
-                            currentAnswer !== undefined ||
-                            hintsRemaining <= 0 ||
-                            isCurrentHinted
-                        "
-                        @click="useHint"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-warning-bg px-3 py-2 text-xs font-bold text-warning-text shadow-[0_3px_0_var(--color-warning-border)] transition hover:opacity-90 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
-                    >
-                        <Lightbulb class="size-4" aria-hidden="true" />
-                        <span
-                            >Hint ({{ hintsRemaining }}/{{ HINT_LIMIT }})</span
-                        >
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="restart"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-secondary px-3 py-2 text-xs font-bold text-foreground shadow-[0_3px_0_var(--color-card-lip)] transition hover:bg-muted active:translate-y-0.5 sm:text-sm"
-                    >
-                        <RotateCcw class="size-4" aria-hidden="true" />
-                        <span>Ulangi</span>
-                    </button>
-
-                    <button
-                        v-if="allAnswered"
-                        type="button"
+                        class="sehati-btn-primary inline-flex min-h-[46px] items-center gap-2 rounded-xl px-6 text-sm font-extrabold"
                         @click="finished = true"
-                        class="sehati-btn-primary col-span-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold sm:col-span-1 sm:text-sm"
                     >
-                        <span>Lihat Hasil</span>
+                        <span>Lihat Ringkasan Hasil</span>
                         <ArrowRight class="size-4" aria-hidden="true" />
                     </button>
                 </div>

@@ -24,11 +24,14 @@ const cards = computed<BinaryChoiceCard[]>(() =>
     <BinaryChoiceGame
         game-type="healthy_shield"
         page-title="Perisai Sehat"
-        subtitle="Pilah apakah kebiasaan ini termasuk Perisai Sehat atau Faktor Risiko."
+        subtitle="Pilah apakah kebiasaan ini memperkuat Perisai Sehat atau termasuk Faktor Risiko!"
         icon="shield"
+        stage-badge="ARENA PERTAHANAN"
         :cards="cards"
         left-label="Perisai Sehat"
+        left-description="Kebiasaan baik pelindung tubuh"
         right-label="Faktor Risiko"
+        right-description="Hal yang perlu dihindari"
         :initial-stats="stats"
         background-image="/storage/images/perisaisehat.jpeg"
     />

@@ -25,11 +25,14 @@ const cards = computed<BinaryChoiceCard[]>(() =>
     <BinaryChoiceGame
         game-type="myth_fact"
         page-title="Mitos vs Fakta"
-        subtitle="Tentukan apakah pernyataan berikut termasuk Mitos atau Fakta."
+        subtitle="Uji kejelianmu membedakan mana Mitos keliru dan mana Fakta medis!"
         icon="sparkles"
+        stage-badge="ARENA MITOS VS FAKTA"
         :cards="cards"
         left-label="Mitos"
+        left-description="Anggapan keliru / tidak tepat"
         right-label="Fakta"
+        right-description="Informasi medis yang benar"
         :initial-stats="stats"
         background-image="/storage/images/mitosfakta.jpeg"
     />
