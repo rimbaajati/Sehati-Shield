@@ -89,6 +89,18 @@ final class CrosswordService
         return max(1, min(100, Setting::int(Setting::KEY_TTS_PASSING_PERCENT, (int) config('sehati.tts_passing_percent', 80))));
     }
 
+    public function durationSeconds(int $moduleNumber): int
+    {
+        if ($moduleNumber === 0) {
+            return 600;
+        }
+
+        return max(30, min(3600, Setting::int(
+            Setting::KEY_TTS_MODULE_DURATION_SECONDS,
+            (int) config('sehati.tts_module_duration_seconds', 180),
+        )));
+    }
+
     /**
      * Props papan TTS untuk halaman GET /tts (tanpa huruf jawaban sebelum sah).
      *
@@ -101,6 +113,7 @@ final class CrosswordService
      *     hintsUsed: int,
      *     hintLimit: int,
      *     hintsRemaining: int,
+     *     durationSeconds: int,
      *     revealed: bool,
      *     completed: bool,
      *     facts: list<array{id: int, urutan: int, teks: string}>,
@@ -130,6 +143,7 @@ final class CrosswordService
             'hintsUsed' => $hintsUsed,
             'hintLimit' => $hintLimit,
             'hintsRemaining' => max(0, $hintLimit - $hintsUsed),
+            'durationSeconds' => $this->durationSeconds($moduleNumber),
             'revealed' => $revealed,
             'completed' => $completed,
             'facts' => $completed ? $this->factsList() : [],
@@ -243,26 +257,67 @@ final class CrosswordService
      *     percent: int,
      *     passingPercent: int,
      *     passed: bool,
+     *     selesai: bool,
+     *     completed: bool,
+     *     timedOut: bool,
+     *     facts: list<array{id: int, urutan: int, teks: string}>,
      * }
      */
-    public function checkEntries(User $user, int $moduleNumber): array
+    public function checkEntries(User $user, int $moduleNumber, bool $fromTimeout = false): array
     {
         $layout = $this->layout($moduleNumber);
-        $progress = $this->findProgress($user, $moduleNumber);
-        $entries = $this->sanitizeStoredEntries($layout, $progress?->saved_entries);
 
-        $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
+        if (! $fromTimeout) {
+            $progress = $this->findProgress($user, $moduleNumber);
+            $entries = $this->sanitizeStoredEntries($layout, $progress?->saved_entries);
+            $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
 
-        return [
-            'correctCells' => $evaluation['correctCells'],
-            'incorrectCells' => $evaluation['incorrectCells'],
-            'correctWords' => $evaluation['correctWords'],
-            'totalWords' => $evaluation['totalWords'],
-            'allFilled' => $evaluation['allFilled'],
-            'percent' => $evaluation['percent'],
-            'passingPercent' => $evaluation['passingPercent'],
-            'passed' => $evaluation['passed'],
-        ];
+            return [
+                'correctCells' => $evaluation['correctCells'],
+                'incorrectCells' => $evaluation['incorrectCells'],
+                'correctWords' => $evaluation['correctWords'],
+                'totalWords' => $evaluation['totalWords'],
+                'allFilled' => $evaluation['allFilled'],
+                'percent' => $evaluation['percent'],
+                'passingPercent' => $evaluation['passingPercent'],
+                'passed' => $evaluation['passed'],
+                'selesai' => $evaluation['passed'],
+                'completed' => (bool) ($progress->is_completed ?? false),
+                'timedOut' => false,
+                'facts' => $evaluation['passed'] ? $this->factsList() : [],
+            ];
+        }
+
+        return DB::transaction(function () use ($user, $moduleNumber, $layout): array {
+            $progress = $this->lockOrCreateProgress($user, $moduleNumber);
+            $entries = $this->sanitizeStoredEntries($layout, $progress->saved_entries);
+            $evaluation = $this->evaluateBoard($layout, $entries, $moduleNumber);
+
+            $passed = ! $progress->revealed
+                && $evaluation['totalWords'] > 0
+                && $evaluation['percent'] >= $evaluation['passingPercent'];
+
+            if ($passed && ! $progress->is_completed) {
+                $progress->is_completed = true;
+                $progress->completed_at = now();
+                $progress->save();
+            }
+
+            return [
+                'correctCells' => $evaluation['correctCells'],
+                'incorrectCells' => $evaluation['incorrectCells'],
+                'correctWords' => $evaluation['correctWords'],
+                'totalWords' => $evaluation['totalWords'],
+                'allFilled' => $evaluation['allFilled'],
+                'percent' => $evaluation['percent'],
+                'passingPercent' => $evaluation['passingPercent'],
+                'passed' => $passed,
+                'selesai' => $passed,
+                'completed' => (bool) $progress->is_completed,
+                'timedOut' => true,
+                'facts' => $passed ? $this->factsList() : [],
+            ];
+        });
     }
 
     /**

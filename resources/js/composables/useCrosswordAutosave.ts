@@ -17,6 +17,7 @@ export type CrosswordAutosaveResponse = {
     hintsRemaining?: number;
     allFilled?: boolean;
     passed?: boolean;
+    timedOut?: boolean;
     correctWords?: number;
     totalWords?: number;
     percent?: number;

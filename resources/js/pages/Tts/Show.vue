@@ -32,6 +32,7 @@ import {
     type CrosswordAutosaveResponse,
     useCrosswordAutosave,
 } from '@/composables/useCrosswordAutosave';
+import { useCrosswordCountdown } from '@/composables/useCrosswordCountdown';
 import { parseHttpJson } from '@/lib/utils';
 import { beranda } from '@/routes';
 import { show as belajarShow } from '@/routes/belajar';
@@ -49,6 +50,7 @@ const props = withDefaults(
         moduleNumber: number;
         totalModules?: number;
         passingPercent: number;
+        durationSeconds?: number;
         board: CrosswordBoardData;
         isFullPuzzle?: boolean;
     }>(),
@@ -94,8 +96,21 @@ const hintUrl = computed(() => `${basePath.value}/hint`);
 const revealUrl = computed(() => `${basePath.value}/ungkap`);
 const resetUrl = computed(() => `${basePath.value}/ulangi`);
 
-const TEN_MINUTES_SECONDS = 600;
-const secondsLeft = ref<number>(TEN_MINUTES_SECONDS);
+const timerTotalSeconds = computed(
+    () =>
+        props.board.durationSeconds ??
+        props.durationSeconds ??
+        (isFullMode.value ? 600 : 180),
+);
+const formattedDurationLabel = computed(() => {
+    const secs = timerTotalSeconds.value;
+    if (secs % 60 === 0) {
+        return `${secs / 60} Menit`;
+    }
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return mins > 0 ? `${mins}m ${rem}d` : `${rem} Detik`;
+});
 const soundEnabled = ref(true);
 let audioContext: AudioContext | null = null;
 
@@ -149,37 +164,8 @@ const toggleSound = () => {
     soundEnabled.value = !soundEnabled.value;
     if (soundEnabled.value) playTone(659, 0.1);
 };
-let timerHandle: ReturnType<typeof setInterval> | null = null;
-
-const formattedTimer = computed(() => {
-    const mins = Math.floor(secondsLeft.value / 60);
-    const secs = secondsLeft.value % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-});
-
-const stopTimer = () => {
-    if (timerHandle !== null) {
-        clearInterval(timerHandle);
-        timerHandle = null;
-    }
-};
-
-const startTimerIfFullMode = () => {
-    if (!isFullMode.value || isCompleted.value || timerHandle !== null) {
-        return;
-    }
-
-    timerHandle = setInterval(() => {
-        if (secondsLeft.value > 0) {
-            secondsLeft.value -= 1;
-        } else {
-            stopTimer();
-        }
-    }, 1000);
-};
 
 onUnmounted(() => {
-    stopTimer();
     if (wordNoticeTimer !== null) {
         clearTimeout(wordNoticeTimer);
     }
@@ -195,6 +181,7 @@ const isReplaying = ref<boolean>(false);
 
 type CrosswordEvaluation = {
     passed: boolean;
+    timedOut?: boolean;
     correctWords: number;
     totalWords: number;
     percent: number;
@@ -241,11 +228,11 @@ const introSteps = computed(() => {
 
     if (!isFullMode.value) {
         steps.push(
-            `Raih minimal ${passingPercentLabel.value} kata benar (tanpa Tampilkan Jawaban) untuk lanjut ke modul berikutnya.`,
+            `Selesaikan dalam ${formattedDurationLabel.value.toLowerCase()} dengan minimal ${passingPercentLabel.value} kata benar (tanpa Tampilkan Jawaban) untuk lanjut ke modul berikutnya.`,
         );
     } else {
         steps.push(
-            'Isi seluruh 20 kata resmi dalam batas waktu santai 10 menit untuk meraih bintang maksimal.',
+            `Isi seluruh 20 kata resmi dalam batas waktu ${formattedDurationLabel.value.toLowerCase()} untuk meraih bintang maksimal.`,
         );
     }
 
@@ -276,10 +263,19 @@ const focusCompletionCard = async () => {
 };
 
 const dialogPassed = computed(() => lastEvaluation.value?.passed ?? true);
-const dialogBadgeLabel = computed(() =>
-    dialogPassed.value ? 'STAGE CLEAR!' : 'BELUM LOLOS',
-);
+const dialogBadgeLabel = computed(() => {
+    if (lastEvaluation.value?.timedOut) {
+        return dialogPassed.value ? 'WAKTU HABIS • LOLOS' : 'WAKTU HABIS';
+    }
+    return dialogPassed.value ? 'STAGE CLEAR!' : 'BELUM LOLOS';
+});
 const dialogTitle = computed(() => {
+    if (lastEvaluation.value?.timedOut) {
+        return dialogPassed.value
+            ? 'Waktu Habis, Kamu Lolos!'
+            : 'Waktu Habis! Skor Belum Cukup';
+    }
+
     if (!dialogPassed.value) {
         return 'Skor Belum Memenuhi Target';
     }
@@ -294,11 +290,16 @@ const dialogSubtitle = computed(() => {
     if (!dialogPassed.value) {
         const percent = evalData?.percent ?? 0;
         const target = evalData?.passingPercent ?? props.passingPercent;
+        if (evalData?.timedOut) {
+            return `Batas waktu ${formattedDurationLabel.value.toLowerCase()} sudah berakhir. Skor kata kamu ${percent}% (minimal ${target}%). Perbaiki kotak yang bertanda salah atau ulangi papan untuk mencoba lagi.`;
+        }
         return `Skor kata kamu ${percent}% (minimal ${target}%). Perbaiki kotak yang bertanda salah atau ulangi papan untuk membuka modul berikutnya.`;
     }
 
     if (isFullMode.value) {
-        return 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.';
+        return evalData?.timedOut
+            ? 'Waktu berakhir dan seluruh 20 kata resmi berhasil kamu selesaikan!'
+            : 'Seluruh 20 kata teka-teki silang resmi berhasil kamu lengkapi.';
     }
 
     const percentText = evalData ? ` dengan skor ${evalData.percent}%` : '';
@@ -340,16 +341,18 @@ const dialogMetrics = computed(() => {
             value: `${percent}%`,
         },
         {
-            label: isFullMode.value
-                ? 'Sisa Waktu'
-                : dialogPassed.value
-                  ? 'Sisa Hint'
-                  : 'Target Lulus',
-            value: isFullMode.value
-                ? formattedTimer.value
-                : dialogPassed.value
-                  ? `${hintsRemaining.value}/${hintLimit.value}`
-                  : `${evalData?.passingPercent ?? props.passingPercent}%`,
+            label:
+                isFullMode.value || lastEvaluation.value?.timedOut
+                    ? 'Sisa Waktu'
+                    : dialogPassed.value
+                      ? 'Sisa Hint'
+                      : 'Target Lulus',
+            value:
+                isFullMode.value || lastEvaluation.value?.timedOut
+                    ? countdown.formattedTimer.value
+                    : dialogPassed.value
+                      ? `${hintsRemaining.value}/${hintLimit.value}`
+                      : `${evalData?.passingPercent ?? props.passingPercent}%`,
         },
     ];
 });
@@ -365,8 +368,9 @@ const handleCompletionPayload = (payload: CrosswordAutosaveResponse) => {
 
     const passed = payload.passed ?? Boolean(payload.selesai);
     const allFilled = payload.allFilled ?? Boolean(payload.selesai);
+    const timedOut = Boolean(payload.timedOut);
 
-    if (!allFilled) {
+    if (!allFilled && !timedOut) {
         return;
     }
 
@@ -379,6 +383,7 @@ const handleCompletionPayload = (payload: CrosswordAutosaveResponse) => {
 
     lastEvaluation.value = {
         passed,
+        timedOut,
         correctWords,
         totalWords,
         percent,
@@ -396,6 +401,7 @@ const handleCompletionPayload = (payload: CrosswordAutosaveResponse) => {
     }
 
     if (passed) {
+        countdown.stop();
         boardSolvedNow.value = true;
         playSuccess();
         isReplaying.value = false;
@@ -413,7 +419,9 @@ const handleCompletionPayload = (payload: CrosswordAutosaveResponse) => {
         boardSolvedNow.value = false;
         playTone(330, 0.14);
         victoryDialogOpen.value = true;
-        feedbackMessage.value = `Semua kotak terisi: ${correctWords} dari ${totalWords} kata benar (${percent}%). Target minimal ${passingPercent}% untuk lolos ke modul selanjutnya.`;
+        feedbackMessage.value = timedOut
+            ? `Waktu habis: ${correctWords} dari ${totalWords} kata benar (${percent}%). Target minimal ${passingPercent}%.`
+            : `Semua kotak terisi: ${correctWords} dari ${totalWords} kata benar (${percent}%). Target minimal ${passingPercent}% untuk lolos ke modul selanjutnya.`;
         liveAnnouncement.value = feedbackMessage.value;
     }
 };
@@ -561,7 +569,7 @@ if (crossword) {
         () => isCompleted.value,
         (done) => {
             if (done) {
-                stopTimer();
+                countdown.stop();
             }
         },
     );
@@ -695,6 +703,56 @@ const postTtsAction = async <T extends object>(
 
     return parseHttpJson<T>(response);
 };
+
+const handleTimeUp = async () => {
+    if (
+        !crossword ||
+        !autosave ||
+        isCompleted.value ||
+        victoryDialogOpen.value
+    ) {
+        return;
+    }
+
+    actionError.value = null;
+    feedbackMessage.value = null;
+    actionBusy.value = true;
+
+    try {
+        await autosave.flushPending();
+
+        const data = await postTtsAction<
+            CrosswordAutosaveResponse & {
+                correctCells?: string[];
+                incorrectCells?: string[];
+                correctWords?: number;
+                totalWords?: number;
+            }
+        >(checkUrl.value, { timeout: true });
+
+        const correctCells = data.correctCells ?? [];
+        const incorrectCells = data.incorrectCells ?? [];
+        crossword.applyCheckResult(correctCells, incorrectCells);
+
+        handleCompletionPayload({
+            ...data,
+            timedOut: true,
+        });
+    } catch (err) {
+        actionError.value = extractHttpError(
+            err,
+            'Waktu habis, namun gagal memeriksa jawaban ke server. Tekan Periksa untuk mencoba ulang.',
+        );
+    } finally {
+        actionBusy.value = false;
+    }
+};
+
+const countdown = useCrosswordCountdown({
+    initialSeconds: timerTotalSeconds.value,
+    onFiveSecondTick: () => playTone(880, 0.05),
+    onTimeout: handleTimeUp,
+});
 
 const handleCheck = async () => {
     if (!crossword || !autosave || actionBusy.value) {
@@ -864,10 +922,9 @@ const handleReset = async (asPlayAgain = false) => {
             started.value = true;
         }
 
-        if (isFullMode.value) {
-            stopTimer();
-            secondsLeft.value = TEN_MINUTES_SECONDS;
-            startTimerIfFullMode();
+        countdown.reset(timerTotalSeconds.value);
+        if (started.value && !isCompleted.value) {
+            countdown.start();
         }
 
         feedbackMessage.value = 'Papan dikosongkan. Selamat mengisi kembali.';
@@ -931,17 +988,17 @@ const handleReset = async (asPlayAgain = false) => {
 
             <div class="flex flex-wrap items-center gap-2">
                 <span
-                    v-if="isFullMode && started && !isCompleted"
+                    v-if="started && !isCompleted"
                     :class="[
                         'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline px-3 text-xs font-extrabold shadow-[0_3px_0_var(--color-cartoon-outline)] sm:text-sm',
-                        secondsLeft <= 60
+                        countdown.isLowTime.value
                             ? 'bg-warning-bg text-warning-text'
                             : 'bg-info-bg text-info-text',
                     ]"
-                    data-test="tts-full-timer"
+                    :data-test="isFullMode ? 'tts-full-timer' : 'tts-timer'"
                 >
                     <Clock class="size-4" aria-hidden="true" />
-                    <span>{{ formattedTimer }}</span>
+                    <span>{{ countdown.formattedTimer.value }}</span>
                 </span>
 
                 <span
@@ -1214,20 +1271,12 @@ const handleReset = async (asPlayAgain = false) => {
                                 <span
                                     class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
                                 >
-                                    {{
-                                        isFullMode
-                                            ? 'Batas Waktu'
-                                            : 'Target Selesai'
-                                    }}
+                                    Batas Waktu
                                 </span>
                                 <strong
                                     class="font-display text-lg text-info-text"
                                 >
-                                    {{
-                                        isFullMode
-                                            ? '10 Menit'
-                                            : `${passingPercent}%`
-                                    }}
+                                    {{ formattedDurationLabel }}
                                 </strong>
                             </div>
                         </div>
@@ -1263,7 +1312,7 @@ const handleReset = async (asPlayAgain = false) => {
                             data-test="tts-start-btn"
                             @click="
                                 startOrResumeGame();
-                                startTimerIfFullMode();
+                                countdown.start();
                             "
                         >
                             <Play
@@ -1495,21 +1544,38 @@ const handleReset = async (asPlayAgain = false) => {
                             </strong>
                         </div>
                         <div
-                            class="rounded-xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                            :class="[
+                                'rounded-xl border-2 border-cartoon-outline p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]',
+                                countdown.isLowTime.value &&
+                                started &&
+                                !isCompleted
+                                    ? 'bg-warning-bg'
+                                    : 'bg-info-bg',
+                            ]"
                         >
                             <span
-                                class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
+                                :class="[
+                                    'block text-[10px] font-extrabold tracking-wide uppercase',
+                                    countdown.isLowTime.value &&
+                                    started &&
+                                    !isCompleted
+                                        ? 'text-warning-text'
+                                        : 'text-info-text',
+                                ]"
                             >
-                                {{ isFullMode ? 'Sisa Waktu' : 'Target Lulus' }}
+                                Sisa Waktu
                             </span>
                             <strong
-                                class="font-display text-lg font-extrabold text-info-text"
+                                :class="[
+                                    'font-display text-lg font-extrabold',
+                                    countdown.isLowTime.value &&
+                                    started &&
+                                    !isCompleted
+                                        ? 'text-warning-text'
+                                        : 'text-info-text',
+                                ]"
                             >
-                                {{
-                                    isFullMode
-                                        ? formattedTimer
-                                        : `${passingPercent}%`
-                                }}
+                                {{ countdown.formattedTimer.value }}
                             </strong>
                         </div>
                     </div>

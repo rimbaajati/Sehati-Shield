@@ -11,6 +11,7 @@ const props = defineProps<{
         modules_sequential: boolean;
         tts_hint_limit: number;
         tts_passing_percent: number;
+        tts_module_duration_seconds: number;
         posttest_min_days: number;
         posttest_open_at: string;
     };
@@ -36,6 +37,8 @@ const form = useForm({
     modules_sequential: props.settings.modules_sequential,
     tts_hint_limit: props.settings.tts_hint_limit,
     tts_passing_percent: props.settings.tts_passing_percent,
+    tts_module_duration_seconds:
+        props.settings.tts_module_duration_seconds ?? 180,
     posttest_min_days: props.settings.posttest_min_days ?? 0,
     posttest_open_at: props.settings.posttest_open_at ?? '',
 });
@@ -191,6 +194,31 @@ const formatContext = (context: Record<string, unknown> | null): string =>
                         class="block text-xs text-danger-text"
                     >
                         {{ form.errors.tts_passing_percent }}
+                    </span>
+                </label>
+
+                <label class="block space-y-1">
+                    <span class="block text-sm font-semibold text-foreground">
+                        Durasi kuis TTS per modul (detik)
+                    </span>
+                    <input
+                        v-model.number="form.tts_module_duration_seconds"
+                        type="number"
+                        min="30"
+                        max="3600"
+                        class="min-h-11 w-32 rounded-md border border-input bg-card px-3 text-sm"
+                        data-test="setting-tts-duration"
+                    />
+                    <span class="block text-xs text-muted-foreground">
+                        Batas hitung mundur setiap kuis TTS modul dalam detik.
+                        Bawaan 180 detik (3 menit); saat habis jawaban otomatis
+                        dikirim dan diperiksa.
+                    </span>
+                    <span
+                        v-if="form.errors.tts_module_duration_seconds"
+                        class="block text-xs text-danger-text"
+                    >
+                        {{ form.errors.tts_module_duration_seconds }}
                     </span>
                 </label>
 

@@ -66,6 +66,7 @@ class TtsController extends Controller
             'moduleNumber' => $moduleNumber,
             'totalModules' => JourneyService::TOTAL_MODULES,
             'passingPercent' => $this->moduleService->passingPercent(),
+            'durationSeconds' => $board['durationSeconds'],
             'board' => $board,
         ]);
     }
@@ -105,11 +106,12 @@ class TtsController extends Controller
         }
 
         $moduleNumber = (int) $no;
-        $result = $this->crosswordService->checkEntries($request->user(), $moduleNumber);
+        $fromTimeout = $request->boolean('timeout');
+        $result = $this->crosswordService->checkEntries($request->user(), $moduleNumber, $fromTimeout);
 
         $quiz = null;
 
-        if ($result['passed']) {
+        if ($result['passed'] || $fromTimeout) {
             $quiz = $this->moduleService->recordCrosswordQuiz(
                 $request->user(),
                 $moduleNumber,

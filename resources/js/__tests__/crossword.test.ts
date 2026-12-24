@@ -2,13 +2,14 @@
 import { http } from '@inertiajs/vue3';
 import { mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { nextTick } from 'vue';
+import { defineComponent, nextTick } from 'vue';
 import Board from '@/components/Board.vue';
 import Cell from '@/components/Cell.vue';
 import ClueBar from '@/components/ClueBar.vue';
 import ClueList from '@/components/ClueList.vue';
 import { useCrossword } from '@/composables/useCrossword';
 import { useCrosswordAutosave } from '@/composables/useCrosswordAutosave';
+import { useCrosswordCountdown } from '@/composables/useCrosswordCountdown';
 import type { CrosswordGridSpec, CrosswordWordSpec } from '@/types/crossword';
 
 const sampleWords: CrosswordWordSpec[] = [
@@ -336,5 +337,73 @@ describe('Crossword game UI helpers (ClueBar, ClueList)', () => {
                 .get(`[data-test="tts-clue-item-${sampleWords[2].id}"]`)
                 .text(),
         ).toContain('0/3');
+    });
+});
+
+describe('useCrosswordCountdown', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('counts down 3 minutes, flags last 30s and 5s ticks, then flushes and triggers timeout at 00:00', async () => {
+        const events: string[] = [];
+        const fiveSecondTicks: number[] = [];
+
+        const autosave = useCrosswordAutosave({
+            fillUrl: '/tts/1/isi',
+            transport: async () => {
+                events.push('flush');
+                return { saved: true };
+            },
+        });
+
+        let countdownRef!: ReturnType<typeof useCrosswordCountdown>;
+        const Host = defineComponent({
+            setup() {
+                countdownRef = useCrosswordCountdown({
+                    initialSeconds: 180,
+                    onFiveSecondTick: (sec) => fiveSecondTicks.push(sec),
+                    onTimeout: async () => {
+                        await autosave.flushPending();
+                        events.push('periksa');
+                    },
+                });
+                return {};
+            },
+            template: '<div />',
+        });
+
+        mount(Host);
+
+        expect(countdownRef.formattedTimer.value).toBe('03:00');
+        expect(countdownRef.isLowTime.value).toBe(false);
+
+        countdownRef.start();
+
+        await vi.advanceTimersByTimeAsync(150_000);
+        expect(countdownRef.formattedTimer.value).toBe('00:30');
+        expect(countdownRef.isLowTime.value).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(29_000);
+        expect(countdownRef.formattedTimer.value).toBe('00:01');
+        expect(fiveSecondTicks).toEqual([5, 4, 3, 2, 1]);
+
+        // Simulasikan ketikan tepat sebelum 00:00 (masih di dalam debounce 280ms)
+        await vi.advanceTimersByTimeAsync(900);
+        autosave.queueChange('0,0', 'V');
+        expect(events).toEqual([]);
+
+        await vi.advanceTimersByTimeAsync(100);
+        await Promise.resolve();
+        expect(countdownRef.formattedTimer.value).toBe('00:00');
+        expect(countdownRef.isRunning.value).toBe(false);
+        expect(events).toEqual(['flush', 'periksa']);
+
+        countdownRef.reset();
+        expect(countdownRef.formattedTimer.value).toBe('03:00');
     });
 });

@@ -516,3 +516,92 @@ test('starterClues provide valid clue placeholder letters per word without leaki
         }
     }
 });
+
+test('module TTS provides 180s default duration and honors admin duration setting', function () {
+    $this->seed(ContentSeeder::class);
+    $user = createUserReadyForModuleTts('TimerUser01', 1);
+
+    $this->actingAs($user)
+        ->get('/tts/1')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('durationSeconds', 180)
+            ->where('board.durationSeconds', 180)
+        );
+
+    Setting::put(Setting::KEY_TTS_MODULE_DURATION_SECONDS, '240', 'int');
+
+    $this->actingAs($user)
+        ->get('/tts/1')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('durationSeconds', 240)
+            ->where('board.durationSeconds', 240)
+        );
+
+    $this->actingAs($user)
+        ->get('/game/crossword')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('durationSeconds', 600)
+            ->where('board.durationSeconds', 600)
+        );
+});
+
+test('POST /tts/{no}/periksa with timeout records quiz attempt and passes when >= passingPercent even if incomplete', function () {
+    $this->seed(ContentSeeder::class);
+    Setting::put(Setting::KEY_TTS_PASSING_PERCENT, '75', 'int');
+    $user = createUserReadyForModuleTts('TimeoutPass01', 1);
+
+    $layout = app(CrosswordService::class)->layout(1);
+    $answerMap = $layout->answerMap();
+    $firstKey = array_key_first($answerMap);
+
+    // Kosongkan 1 sel sehingga allFilled = false, namun 3 dari 4 kata = 75% >= passingPercent 75%.
+    $partialCorrect = $answerMap;
+    unset($partialCorrect[$firstKey]);
+
+    $this->actingAs($user)
+        ->putJson('/tts/1/isi', ['entries' => $partialCorrect])
+        ->assertOk()
+        ->assertJsonPath('allFilled', false)
+        ->assertJsonPath('passed', false);
+
+    $this->actingAs($user)
+        ->postJson('/tts/1/periksa', ['timeout' => true])
+        ->assertOk()
+        ->assertJsonPath('timedOut', true)
+        ->assertJsonPath('allFilled', false)
+        ->assertJsonPath('correctWords', 3)
+        ->assertJsonPath('totalWords', 4)
+        ->assertJsonPath('percent', 75)
+        ->assertJsonPath('passed', true)
+        ->assertJsonPath('selesai', true)
+        ->assertJsonPath('completed', true)
+        ->assertJsonPath('quiz.passed', true)
+        ->assertJsonPath('quiz.moduleCompleted', true);
+
+    expect(ModuleProgress::query()->where('user_id', $user->id)->where('module_number', 1)->firstOrFail()->status)
+        ->toBe('completed');
+
+    // Timeout kedua tetap idempoten, sementara percobaan baru bila skor rendah tidak menyelesaikan modul baru.
+    $lowUser = createUserReadyForModuleTts('TimeoutFail01', 1);
+    $this->actingAs($lowUser)
+        ->putJson('/tts/1/isi', ['entries' => [$firstKey => $answerMap[$firstKey]]])
+        ->assertOk();
+
+    $this->actingAs($lowUser)
+        ->postJson('/tts/1/periksa', ['timeout' => true])
+        ->assertOk()
+        ->assertJsonPath('timedOut', true)
+        ->assertJsonPath('passed', false)
+        ->assertJsonPath('selesai', false)
+        ->assertJsonPath('completed', false)
+        ->assertJsonPath('quiz.passed', false)
+        ->assertJsonPath('quiz.moduleCompleted', false);
+
+    expect(QuizAttempt::query()->where('user_id', $lowUser->id)->where('module_number', 1)->count())
+        ->toBe(1)
+        ->and(ModuleProgress::query()->where('user_id', $lowUser->id)->where('module_number', 1)->firstOrFail()->status)
+        ->not->toBe('completed');
+});

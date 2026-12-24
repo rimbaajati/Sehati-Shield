@@ -42,6 +42,7 @@ export type CrosswordBoardData = {
     hintsUsed: number;
     hintLimit: number;
     hintsRemaining: number;
+    durationSeconds?: number;
     revealed: boolean;
     completed: boolean;
     facts: CrosswordFactItem[];

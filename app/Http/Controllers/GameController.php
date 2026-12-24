@@ -96,11 +96,14 @@ class GameController extends Controller
             return redirect()->route('beranda');
         }
 
+        $board = $this->crosswordService->getBoardData($user, 0);
+
         return Inertia::render('Tts/Show', [
             'moduleNumber' => 0,
             'isFullPuzzle' => true,
             'passingPercent' => 100,
-            'board' => $this->crosswordService->getBoardData($user, 0),
+            'durationSeconds' => $board['durationSeconds'],
+            'board' => $board,
         ]);
     }
 
@@ -123,7 +126,11 @@ class GameController extends Controller
             abort(403);
         }
 
-        $result = $this->crosswordService->checkEntries($request->user(), 0);
+        $result = $this->crosswordService->checkEntries(
+            $request->user(),
+            0,
+            $request->boolean('timeout'),
+        );
         $result['quiz'] = null;
 
         if ($request->expectsJson()) {

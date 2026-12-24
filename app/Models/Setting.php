@@ -24,6 +24,8 @@ class Setting extends Model
 
     public const KEY_TTS_PASSING_PERCENT = 'tts_passing_percent';
 
+    public const KEY_TTS_MODULE_DURATION_SECONDS = 'tts_module_duration_seconds';
+
     public const KEY_POSTTEST_MIN_DAYS = 'posttest_min_days';
 
     public const KEY_POSTTEST_OPEN_AT = 'posttest_open_at';
@@ -47,6 +49,7 @@ class Setting extends Model
             self::KEY_MODULES_SEQUENTIAL => ['value' => '1', 'type' => 'bool'],
             self::KEY_TTS_HINT_LIMIT => ['value' => (string) config('sehati.tts_hint_limit', 3), 'type' => 'int'],
             self::KEY_TTS_PASSING_PERCENT => ['value' => '80', 'type' => 'int'],
+            self::KEY_TTS_MODULE_DURATION_SECONDS => ['value' => (string) config('sehati.tts_module_duration_seconds', 180), 'type' => 'int'],
             self::KEY_POSTTEST_MIN_DAYS => ['value' => '0', 'type' => 'int'],
             self::KEY_POSTTEST_OPEN_AT => ['value' => '', 'type' => 'string'],
             self::KEY_INSTRUMENT_VERSION => ['value' => (string) config('sehati.instrument_version', 'lismidiati-2022-v1'), 'type' => 'string'],

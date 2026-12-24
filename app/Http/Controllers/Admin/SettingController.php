@@ -40,6 +40,7 @@ class SettingController extends Controller
                 Setting::KEY_MODULES_SEQUENTIAL => Setting::bool(Setting::KEY_MODULES_SEQUENTIAL, true),
                 Setting::KEY_TTS_HINT_LIMIT => Setting::int(Setting::KEY_TTS_HINT_LIMIT, (int) config('sehati.tts_hint_limit', 3)),
                 Setting::KEY_TTS_PASSING_PERCENT => Setting::int(Setting::KEY_TTS_PASSING_PERCENT, 80),
+                Setting::KEY_TTS_MODULE_DURATION_SECONDS => Setting::int(Setting::KEY_TTS_MODULE_DURATION_SECONDS, (int) config('sehati.tts_module_duration_seconds', 180)),
                 Setting::KEY_POSTTEST_MIN_DAYS => Setting::int(Setting::KEY_POSTTEST_MIN_DAYS, 0),
                 Setting::KEY_POSTTEST_OPEN_AT => Setting::str(Setting::KEY_POSTTEST_OPEN_AT, ''),
             ],
@@ -99,6 +100,16 @@ class SettingController extends Controller
             'tts_hint_limit' => (int) $data[Setting::KEY_TTS_HINT_LIMIT],
             'tts_passing_percent' => (int) $data[Setting::KEY_TTS_PASSING_PERCENT],
         ];
+
+        if (array_key_exists(Setting::KEY_TTS_MODULE_DURATION_SECONDS, $data) && $data[Setting::KEY_TTS_MODULE_DURATION_SECONDS] !== null) {
+            Setting::put(
+                Setting::KEY_TTS_MODULE_DURATION_SECONDS,
+                (string) $data[Setting::KEY_TTS_MODULE_DURATION_SECONDS],
+                'int',
+                $request->user()->id,
+            );
+            $auditContext[Setting::KEY_TTS_MODULE_DURATION_SECONDS] = (int) $data[Setting::KEY_TTS_MODULE_DURATION_SECONDS];
+        }
 
         if (array_key_exists(Setting::KEY_POSTTEST_MIN_DAYS, $data) && $data[Setting::KEY_POSTTEST_MIN_DAYS] !== null) {
             Setting::put(
