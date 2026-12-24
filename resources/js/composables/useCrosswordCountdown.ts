@@ -21,6 +21,12 @@ export function useCrosswordCountdown(options: UseCrosswordCountdownOptions) {
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     });
 
+    const formattedVerboseTimer = computed(() => {
+        const mins = Math.floor(secondsLeft.value / 60);
+        const secs = secondsLeft.value % 60;
+        return `${mins} menit ${String(secs).padStart(2, '0')} detik`;
+    });
+
     const isLowTime = computed(() => secondsLeft.value <= 30);
 
     const stop = () => {
@@ -74,6 +80,7 @@ export function useCrosswordCountdown(options: UseCrosswordCountdownOptions) {
         durationSeconds,
         secondsLeft,
         formattedTimer,
+        formattedVerboseTimer,
         isRunning,
         isLowTime,
         isTimingOut,

@@ -104,12 +104,9 @@ const timerTotalSeconds = computed(
 );
 const formattedDurationLabel = computed(() => {
     const secs = timerTotalSeconds.value;
-    if (secs % 60 === 0) {
-        return `${secs / 60} Menit`;
-    }
     const mins = Math.floor(secs / 60);
     const rem = secs % 60;
-    return mins > 0 ? `${mins}m ${rem}d` : `${rem} Detik`;
+    return `${mins} menit ${String(rem).padStart(2, '0')} detik`;
 });
 const soundEnabled = ref(true);
 let audioContext: AudioContext | null = null;
@@ -349,7 +346,7 @@ const dialogMetrics = computed(() => {
                       : 'Target Lulus',
             value:
                 isFullMode.value || lastEvaluation.value?.timedOut
-                    ? countdown.formattedTimer.value
+                    ? countdown.formattedVerboseTimer.value
                     : dialogPassed.value
                       ? `${hintsRemaining.value}/${hintLimit.value}`
                       : `${evalData?.passingPercent ?? props.passingPercent}%`,
@@ -998,7 +995,9 @@ const handleReset = async (asPlayAgain = false) => {
                     :data-test="isFullMode ? 'tts-full-timer' : 'tts-timer'"
                 >
                     <Clock class="size-4" aria-hidden="true" />
-                    <span>{{ countdown.formattedTimer.value }}</span>
+                    <span class="tabular-nums">{{
+                        countdown.formattedVerboseTimer.value
+                    }}</span>
                 </span>
 
                 <span
@@ -1567,7 +1566,7 @@ const handleReset = async (asPlayAgain = false) => {
                             </span>
                             <strong
                                 :class="[
-                                    'font-display text-lg font-extrabold',
+                                    'block font-display text-lg font-extrabold tabular-nums',
                                     countdown.isLowTime.value &&
                                     started &&
                                     !isCompleted
@@ -1577,6 +1576,18 @@ const handleReset = async (asPlayAgain = false) => {
                             >
                                 {{ countdown.formattedTimer.value }}
                             </strong>
+                            <span
+                                :class="[
+                                    'block text-[11px] font-bold tabular-nums',
+                                    countdown.isLowTime.value &&
+                                    started &&
+                                    !isCompleted
+                                        ? 'text-warning-text'
+                                        : 'text-info-text',
+                                ]"
+                            >
+                                {{ countdown.formattedVerboseTimer.value }}
+                            </span>
                         </div>
                     </div>
 

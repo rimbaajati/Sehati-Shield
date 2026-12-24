@@ -380,16 +380,25 @@ describe('useCrosswordCountdown', () => {
         mount(Host);
 
         expect(countdownRef.formattedTimer.value).toBe('03:00');
+        expect(countdownRef.formattedVerboseTimer.value).toBe(
+            '3 menit 00 detik',
+        );
         expect(countdownRef.isLowTime.value).toBe(false);
 
         countdownRef.start();
 
         await vi.advanceTimersByTimeAsync(150_000);
         expect(countdownRef.formattedTimer.value).toBe('00:30');
+        expect(countdownRef.formattedVerboseTimer.value).toBe(
+            '0 menit 30 detik',
+        );
         expect(countdownRef.isLowTime.value).toBe(true);
 
         await vi.advanceTimersByTimeAsync(29_000);
         expect(countdownRef.formattedTimer.value).toBe('00:01');
+        expect(countdownRef.formattedVerboseTimer.value).toBe(
+            '0 menit 01 detik',
+        );
         expect(fiveSecondTicks).toEqual([5, 4, 3, 2, 1]);
 
         // Simulasikan ketikan tepat sebelum 00:00 (masih di dalam debounce 280ms)
@@ -400,6 +409,9 @@ describe('useCrosswordCountdown', () => {
         await vi.advanceTimersByTimeAsync(100);
         await Promise.resolve();
         expect(countdownRef.formattedTimer.value).toBe('00:00');
+        expect(countdownRef.formattedVerboseTimer.value).toBe(
+            '0 menit 00 detik',
+        );
         expect(countdownRef.isRunning.value).toBe(false);
         expect(events).toEqual(['flush', 'periksa']);
 
