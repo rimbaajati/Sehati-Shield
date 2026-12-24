@@ -46,12 +46,10 @@ class ProfileController extends Controller
         $user->fill($validated);
 
         if ($classCode !== null && $user->isParticipant() && $user->class_id === null) {
-            $classId = SchoolClass::query()
-                ->where('class_code', $classCode)
-                ->value('id');
+            $matchedClass = SchoolClass::findByCodeInput($classCode);
 
-            if ($classId !== null) {
-                $user->class_id = (int) $classId;
+            if ($matchedClass !== null) {
+                $user->class_id = $matchedClass->id;
             }
         }
 

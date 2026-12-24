@@ -15,7 +15,7 @@ class SchoolClassFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => 'Kelas '.fake()->randomElement(['VIII-A', 'VIII-B', 'IX-A', 'X-1', 'XI-2']),
+            'name' => 'Kelas '.fake()->randomElement(['VII-A', 'VII-B', 'VIII-A', 'VIII-B', 'IX-A', 'IX-B']),
             'class_code' => strtoupper(Str::random(6)),
             'teacher_id' => User::factory()->guru(),
         ];

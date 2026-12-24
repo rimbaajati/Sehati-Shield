@@ -57,9 +57,9 @@ defineOptions({
                 name="class_code"
                 :tabindex="2"
                 maxlength="32"
-                placeholder="Kode Kelas (Opsional)"
+                placeholder="Kode Kelas (mis. KELAS7 / KELAS8 / KELAS9)"
                 help-id="class-code-help"
-                help-text="Isi jika guru memberikan kode kelas, atau kosongkan jika belajar mandiri."
+                help-text="Untuk kelas 7–9: isi kode dari guru atau pakai KELAS7, KELAS8, KELAS9 (kosongkan jika mandiri)."
                 :error="errors.class_code"
             >
                 <template #icon>

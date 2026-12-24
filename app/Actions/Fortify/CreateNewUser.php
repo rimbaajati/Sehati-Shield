@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\SchoolClass;
 use App\Models\User;
+use Closure;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -26,40 +27,43 @@ class CreateNewUser implements CreatesNewUsers
             'name' => preg_replace('/\s+/', ' ', trim((string) ($input['name'] ?? ''))) ?? '',
             'password' => $input['password'] ?? '',
             'password_confirmation' => $input['password_confirmation'] ?? '',
-            'class_code' => isset($input['class_code']) && trim((string) $input['class_code']) !== ''
-                ? Str::upper(trim((string) $input['class_code']))
+            'class_code' => isset($input['class_code'])
+                ? SchoolClass::normalizeCodeInput((string) $input['class_code'])
                 : null,
         ];
+
+        $matchedClass = $normalized['class_code'] !== null
+            ? SchoolClass::findByCodeInput($normalized['class_code'])
+            : null;
 
         Validator::make(
             $normalized,
             [
                 'name' => $this->nicknameRules(),
                 'password' => $this->passwordRules(),
-                'class_code' => ['nullable', 'string', 'max:32', 'exists:classes,class_code'],
+                'class_code' => [
+                    'nullable',
+                    'string',
+                    'max:32',
+                    function (string $attribute, mixed $value, Closure $fail) use ($matchedClass): void {
+                        if ($value !== null && $matchedClass === null) {
+                            $fail('Kode kelas tidak ditemukan. Untuk kelas 7–9 gunakan KELAS7, KELAS8, KELAS9, atau kode dari guru (kosongkan jika mandiri).');
+                        }
+                    },
+                ],
             ],
             [
                 'name.regex' => 'Nama panggilan hanya boleh berisi huruf, angka, dan spasi.',
                 'name.min' => 'Nama panggilan minimal 2 karakter.',
                 'name.max' => 'Nama panggilan maksimal 24 karakter.',
-                'class_code.exists' => 'Kode kelas tidak ditemukan. Periksa kembali atau kosongkan jika tidak punya.',
             ],
         )->validate();
 
-        $classId = null;
-        if ($normalized['class_code'] !== null) {
-            $classId = SchoolClass::query()
-                ->where('class_code', $normalized['class_code'])
-                ->value('id');
-        }
-
-        $username = $this->generateUniqueUsername($normalized['name']);
-
         return User::create([
             'name' => $normalized['name'],
-            'username' => $username,
+            'username' => $this->generateUniqueUsername($normalized['name']),
             'role' => User::ROLE_PESERTA,
-            'class_id' => $classId,
+            'class_id' => $matchedClass?->id,
             'email' => null,
             'password' => $normalized['password'],
         ]);

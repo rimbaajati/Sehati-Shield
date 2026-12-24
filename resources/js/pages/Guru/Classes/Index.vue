@@ -255,7 +255,7 @@ const destroy = (id: number) => {
                     Nama kelas
                     <Input
                         v-model="createForm.name"
-                        placeholder="mis. Kelas VIII-B"
+                        placeholder="mis. Kelas VII-A"
                         data-test="guru-create-class-name"
                     />
                 </label>
@@ -263,7 +263,7 @@ const destroy = (id: number) => {
                     Kode kelas (opsional)
                     <Input
                         v-model="createForm.class_code"
-                        placeholder="Otomatis bila kosong"
+                        placeholder="mis. KELAS7A atau kosongkan"
                         class="uppercase"
                         data-test="guru-create-class-code"
                     />

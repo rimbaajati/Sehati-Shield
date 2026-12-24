@@ -112,6 +112,9 @@ test('server user seeder creates admin, guru, and peserta accounts with default 
     $peserta = User::query()->where('username', 'peserta')->firstOrFail();
     $nadia = User::query()->where('username', 'nadia')->firstOrFail();
     $schoolClass = SchoolClass::query()->where('class_code', 'SEHATI01')->firstOrFail();
+    $kelas7 = SchoolClass::query()->where('class_code', 'KELAS7')->firstOrFail();
+    $kelas8 = SchoolClass::query()->where('class_code', 'KELAS8')->firstOrFail();
+    $kelas9 = SchoolClass::query()->where('class_code', 'KELAS9')->firstOrFail();
 
     expect($admin->role)->toBe(User::ROLE_ADMIN)
         ->and(Hash::check('sehatisejiwa', $admin->password))->toBeTrue()
@@ -125,5 +128,8 @@ test('server user seeder creates admin, guru, and peserta accounts with default 
         ->and($nadia->class_id)->toBe($schoolClass->id)
         ->and($nadia->hasRecordedConsent())->toBeTrue()
         ->and(Hash::check('sehatisejiwa', $nadia->password))->toBeTrue()
-        ->and($schoolClass->teacher_id)->toBe($guru->id);
+        ->and($schoolClass->teacher_id)->toBe($guru->id)
+        ->and($kelas7->teacher_id)->toBe($guru->id)
+        ->and($kelas8->teacher_id)->toBe($guru->id)
+        ->and($kelas9->teacher_id)->toBe($guru->id);
 });

@@ -47,24 +47,24 @@ class SchoolClassController extends Controller
     {
         $this->authorize('create', SchoolClass::class);
 
-        $rawCode = trim((string) $request->input('class_code', ''));
+        $normalizedCode = SchoolClass::normalizeCodeInput((string) $request->input('class_code', ''));
         $request->merge([
             'name' => trim((string) $request->input('name', '')),
-            'class_code' => $rawCode !== '' ? Str::upper($rawCode) : $this->generateUniqueCode(),
+            'class_code' => $normalizedCode ?? $this->generateUniqueCode(),
         ]);
 
         /** @var array{name: string, class_code: string} $validated */
         $validated = $request->validate(
             [
                 'name' => ['required', 'string', 'max:100'],
-                'class_code' => ['required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9-]+$/', Rule::unique('classes', 'class_code')],
+                'class_code' => ['required', 'string', 'min:1', 'max:32', 'regex:/^[A-Z0-9-]+$/', Rule::unique('classes', 'class_code')],
             ],
             [
                 'name.required' => 'Nama kelas wajib diisi.',
                 'name.max' => 'Nama kelas maksimal 100 karakter.',
                 'class_code.regex' => 'Kode kelas hanya boleh berisi huruf, angka, dan tanda hubung.',
                 'class_code.unique' => 'Kode kelas sudah dipakai kelas lain.',
-                'class_code.min' => 'Kode kelas minimal 3 karakter.',
+                'class_code.min' => 'Kode kelas minimal 1 karakter.',
             ],
         );
 
@@ -90,7 +90,7 @@ class SchoolClassController extends Controller
 
         $request->merge([
             'name' => trim((string) $request->input('name', '')),
-            'class_code' => Str::upper(trim((string) $request->input('class_code', ''))),
+            'class_code' => SchoolClass::normalizeCodeInput((string) $request->input('class_code', '')) ?? '',
         ]);
 
         /** @var array{name: string, class_code: string} $validated */
@@ -98,7 +98,7 @@ class SchoolClassController extends Controller
             [
                 'name' => ['required', 'string', 'max:100'],
                 'class_code' => [
-                    'required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9-]+$/',
+                    'required', 'string', 'min:1', 'max:32', 'regex:/^[A-Z0-9-]+$/',
                     Rule::unique('classes', 'class_code')->ignore($class),
                 ],
             ],
@@ -108,7 +108,7 @@ class SchoolClassController extends Controller
                 'class_code.required' => 'Kode kelas wajib diisi.',
                 'class_code.regex' => 'Kode kelas hanya boleh berisi huruf, angka, dan tanda hubung.',
                 'class_code.unique' => 'Kode kelas sudah dipakai kelas lain.',
-                'class_code.min' => 'Kode kelas minimal 3 karakter.',
+                'class_code.min' => 'Kode kelas minimal 1 karakter.',
             ],
         );
 

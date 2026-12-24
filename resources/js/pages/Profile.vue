@@ -180,12 +180,12 @@ const flashStatus = computed(() => page.props.flash?.status);
                         type="text"
                         maxlength="32"
                         class="uppercase"
-                        placeholder="Contoh: SEHATI01"
+                        placeholder="Contoh: KELAS7"
                         data-test="profile-class-code-input"
                     />
                     <p class="text-xs text-muted-foreground">
-                        Masukkan kode kelas dari gurumu untuk bergabung ke kelas
-                        belajar.
+                        Untuk kelas 7–9: masukkan kode dari gurumu atau gunakan
+                        KELAS7, KELAS8, atau KELAS9.
                     </p>
                     <InputError :message="errors.class_code" />
                 </div>

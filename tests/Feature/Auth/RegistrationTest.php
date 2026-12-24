@@ -98,3 +98,46 @@ test('registration retries on username collision and still generates unique user
     $response->assertRedirect(route('consent.show'));
     expect(User::query()->where('name', 'Test')->count())->toBe(11);
 });
+
+test('registration supports grade 7 to 9 class codes including spaced and alias inputs', function () {
+    $teacher = User::factory()->guru()->create();
+    $kelas7 = SchoolClass::factory()->create([
+        'name' => 'Kelas VII',
+        'class_code' => 'KELAS7',
+        'teacher_id' => $teacher->id,
+    ]);
+    $kelas9 = SchoolClass::factory()->create([
+        'name' => 'Kelas IX',
+        'class_code' => 'KELAS9',
+        'teacher_id' => $teacher->id,
+    ]);
+
+    $this->post(route('register.store'), [
+        'name' => 'Alya',
+        'class_code' => 'kls 7',
+        'password' => 'rahasia123',
+        'password_confirmation' => 'rahasia123',
+    ])->assertRedirect(route('consent.show'));
+
+    $this->post(route('logout'));
+
+    $this->post(route('register.store'), [
+        'name' => 'Dina',
+        'class_code' => '7',
+        'password' => 'rahasia123',
+        'password_confirmation' => 'rahasia123',
+    ])->assertRedirect(route('consent.show'));
+
+    $this->post(route('logout'));
+
+    $this->post(route('register.store'), [
+        'name' => 'Rara',
+        'class_code' => 'kelas 9',
+        'password' => 'rahasia123',
+        'password_confirmation' => 'rahasia123',
+    ])->assertRedirect(route('consent.show'));
+
+    expect(User::query()->where('name', 'Alya')->first()?->class_id)->toBe($kelas7->id)
+        ->and(User::query()->where('name', 'Dina')->first()?->class_id)->toBe($kelas7->id)
+        ->and(User::query()->where('name', 'Rara')->first()?->class_id)->toBe($kelas9->id);
+});

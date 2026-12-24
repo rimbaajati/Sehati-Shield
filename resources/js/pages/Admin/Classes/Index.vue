@@ -241,14 +241,14 @@ const destroy = (id: number) => {
                     Nama kelas
                     <Input
                         v-model="createForm.name"
-                        placeholder="mis. Kelas VIII-B"
+                        placeholder="mis. Kelas VII-A"
                     />
                 </label>
                 <label class="flex flex-col gap-1 text-xs font-semibold">
                     Kode kelas
                     <Input
                         v-model="createForm.class_code"
-                        placeholder="mis. SEHATI02"
+                        placeholder="mis. KELAS7A"
                         class="uppercase"
                     />
                 </label>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\SchoolClass;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class StoreSchoolClassRequest extends FormRequest
     {
         if ($this->has('class_code')) {
             $this->merge([
-                'class_code' => strtoupper(trim((string) $this->input('class_code'))),
+                'class_code' => SchoolClass::normalizeCodeInput((string) $this->input('class_code')) ?? '',
             ]);
         }
 
@@ -35,7 +36,7 @@ class StoreSchoolClassRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:100'],
             'class_code' => [
-                'required', 'string', 'min:3', 'max:32', 'regex:/^[A-Z0-9-]+$/',
+                'required', 'string', 'min:1', 'max:32', 'regex:/^[A-Z0-9-]+$/',
                 Rule::unique('classes', 'class_code')->ignore($this->route('class')),
             ],
             'teacher_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', 'guru')],
@@ -53,7 +54,7 @@ class StoreSchoolClassRequest extends FormRequest
             'class_code.required' => 'Kode kelas wajib diisi.',
             'class_code.regex' => 'Kode kelas hanya boleh berisi huruf, angka, dan tanda hubung.',
             'class_code.unique' => 'Kode kelas sudah dipakai kelas lain.',
-            'class_code.min' => 'Kode kelas minimal 3 karakter.',
+            'class_code.min' => 'Kode kelas minimal 1 karakter.',
             'teacher_id.required' => 'Pilih guru pemilik kelas.',
             'teacher_id.exists' => 'Guru pemilik tidak ditemukan atau bukan berperan guru.',
         ];

@@ -3,9 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Concerns\ProfileValidationRules;
+use App\Models\SchoolClass;
 use App\Models\User;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
@@ -26,9 +27,8 @@ class ProfileUpdateRequest extends FormRequest
         }
 
         if ($this->has('class_code')) {
-            $trimmedCode = trim((string) $this->input('class_code'));
             $this->merge([
-                'class_code' => $trimmedCode !== '' ? Str::upper($trimmedCode) : null,
+                'class_code' => SchoolClass::normalizeCodeInput((string) $this->input('class_code')),
             ]);
         }
     }
@@ -45,7 +45,16 @@ class ProfileUpdateRequest extends FormRequest
                 'string',
                 Rule::in([User::HPV_VACCINATION_PERNAH, User::HPV_VACCINATION_BELUM]),
             ],
-            'class_code' => ['nullable', 'string', 'max:32', 'exists:classes,class_code'],
+            'class_code' => [
+                'nullable',
+                'string',
+                'max:32',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && $value !== '' && SchoolClass::findByCodeInput($value) === null) {
+                        $fail('Kode kelas tidak ditemukan. Untuk kelas 7–9 gunakan KELAS7, KELAS8, KELAS9, atau kode dari guru.');
+                    }
+                },
+            ],
         ];
     }
 
@@ -59,7 +68,6 @@ class ProfileUpdateRequest extends FormRequest
             'name.min' => 'Nama panggilan minimal 2 karakter.',
             'name.max' => 'Nama panggilan maksimal 24 karakter.',
             'hpv_vaccination_history.in' => 'Pilih riwayat vaksinasi HPV: Pernah atau Belum pernah.',
-            'class_code.exists' => 'Kode kelas tidak ditemukan. Periksa kembali dari guru Anda.',
         ];
     }
 }

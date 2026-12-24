@@ -53,6 +53,20 @@ class LocalDevSeeder extends Seeder
             ],
         );
 
+        foreach ([
+            ['class_code' => 'KELAS7', 'name' => 'Kelas VII'],
+            ['class_code' => 'KELAS8', 'name' => 'Kelas VIII'],
+            ['class_code' => 'KELAS9', 'name' => 'Kelas IX'],
+        ] as $gradeClass) {
+            SchoolClass::updateOrCreate(
+                ['class_code' => $gradeClass['class_code']],
+                [
+                    'name' => $gradeClass['name'],
+                    'teacher_id' => $teacher->id,
+                ],
+            );
+        }
+
         $nadia = User::updateOrCreate(
             ['username' => 'nadia'],
             [
