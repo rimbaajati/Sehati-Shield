@@ -30,5 +30,6 @@ const cards = computed<BinaryChoiceCard[]>(() =>
         left-label="Perisai Sehat"
         right-label="Faktor Risiko"
         :initial-stats="stats"
+        background-image="/storage/images/perisaisehat.jpeg"
     />
 </template>
