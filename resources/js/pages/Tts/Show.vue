@@ -24,6 +24,13 @@ import GameVictoryDialog from '@/components/game/GameVictoryDialog.vue';
 import ProgressBar from '@/components/ProgressBar.vue';
 import Toolbar from '@/components/Toolbar.vue';
 import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
+import {
     type ArrowDirectionKey,
     toCellKey,
     useCrossword,
@@ -171,10 +178,14 @@ onUnmounted(() => {
 const boardData = props.board;
 
 const started = ref<boolean>(props.board.completed);
+const startModalOpen = ref<boolean>(!props.board.completed);
 const isCompleted = ref<boolean>(props.board.completed);
 const boardSolvedNow = ref<boolean>(props.board.completed);
 const victoryDialogOpen = ref<boolean>(false);
 const isReplaying = ref<boolean>(false);
+const isTimerActive = computed(
+    () => started.value && (!isCompleted.value || isReplaying.value),
+);
 
 type CrosswordEvaluation = {
     passed: boolean;
@@ -565,7 +576,7 @@ if (crossword) {
     watch(
         () => isCompleted.value,
         (done) => {
-            if (done) {
+            if (done && !isReplaying.value) {
                 countdown.stop();
             }
         },
@@ -595,6 +606,8 @@ const extractHttpError = (err: unknown, fallback: string): string => {
 
 const startOrResumeGame = async () => {
     started.value = true;
+    startModalOpen.value = false;
+    countdown.start();
     await nextTick();
     boardRef.value?.focusActiveCellButton();
 };
@@ -705,7 +718,7 @@ const handleTimeUp = async () => {
     if (
         !crossword ||
         !autosave ||
-        isCompleted.value ||
+        (isCompleted.value && !isReplaying.value) ||
         victoryDialogOpen.value
     ) {
         return;
@@ -914,20 +927,31 @@ const handleReset = async (asPlayAgain = false) => {
         lastEvaluation.value = null;
         victoryDialogOpen.value = false;
 
-        if (asPlayAgain && isCompleted.value) {
-            isReplaying.value = true;
-            started.value = true;
-        }
-
         countdown.reset(timerTotalSeconds.value);
-        if (started.value && !isCompleted.value) {
+
+        if (asPlayAgain) {
+            isReplaying.value = true;
+            if (isCompleted.value) {
+                started.value = false;
+                startModalOpen.value = true;
+            } else {
+                started.value = true;
+                startModalOpen.value = false;
+                countdown.start();
+            }
+        } else if (started.value) {
+            if (isCompleted.value) {
+                isReplaying.value = true;
+            }
             countdown.start();
         }
 
         feedbackMessage.value = 'Papan dikosongkan. Selamat mengisi kembali.';
         liveAnnouncement.value = feedbackMessage.value;
         await nextTick();
-        boardRef.value?.focusActiveCellButton();
+        if (started.value) {
+            boardRef.value?.focusActiveCellButton();
+        }
     } catch (err) {
         actionError.value = extractHttpError(
             err,
@@ -985,7 +1009,7 @@ const handleReset = async (asPlayAgain = false) => {
 
             <div class="flex flex-wrap items-center gap-2">
                 <span
-                    v-if="started && !isCompleted"
+                    v-if="isTimerActive"
                     :class="[
                         'inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline px-3 text-xs font-extrabold shadow-[0_3px_0_var(--color-cartoon-outline)] sm:text-sm',
                         countdown.isLowTime.value
@@ -1001,7 +1025,7 @@ const handleReset = async (asPlayAgain = false) => {
                 </span>
 
                 <span
-                    v-if="isCompleted"
+                    v-if="isCompleted && !isReplaying"
                     class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-status-done-bg px-3 text-xs font-extrabold text-status-done-text shadow-[0_3px_0_var(--color-cartoon-outline)]"
                     data-test="tts-completed-badge"
                 >
@@ -1129,211 +1153,218 @@ const handleReset = async (asPlayAgain = false) => {
         </header>
 
         <template v-if="crossword && autosave">
-            <!-- Layar pembuka / Game Lobby (F-15) -->
-            <section
-                v-if="!started && !isCompleted"
-                class="sehati-card overflow-hidden border-[3px] border-cartoon-outline shadow-[0_8px_0_var(--color-cartoon-outline)]"
-                data-test="tts-intro-screen"
-            >
-                <div
-                    class="border-b-2 border-cartoon-outline bg-info-bg/45 p-5 sm:p-6"
+            <!-- Pop-up Modal Start Permainan TTS (F-15) -->
+            <Dialog :open="startModalOpen">
+                <DialogContent
+                    :show-close-button="false"
+                    class="max-h-[90vh] overflow-y-auto rounded-3xl border-[3px] border-cartoon-outline bg-[#fff9ec] p-0 shadow-[0_8px_0_var(--color-cartoon-outline)] sm:max-w-xl"
+                    data-test="tts-intro-screen"
+                    @escape-key-down.prevent
+                    @pointer-down-outside.prevent
+                    @interact-outside.prevent
                 >
-                    <div
-                        class="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between"
+                    <DialogHeader
+                        class="sehati-header-gradient border-b-2 border-cartoon-outline px-5 py-5 text-left sm:px-6"
                     >
-                        <div class="space-y-2 text-center sm:text-left">
-                            <span
-                                class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-warning-bg px-3 py-1 text-[11px] font-extrabold tracking-wide text-warning-text uppercase shadow-[0_2px_0_var(--color-cartoon-outline)]"
-                            >
-                                <Trophy class="size-3.5" aria-hidden="true" />
-                                <span>{{
-                                    boardData.status === 'berjalan'
-                                        ? 'PERMAINAN TERSIMPAN'
-                                        : 'SIAP TANTANG DIRIMU!'
-                                }}</span>
-                            </span>
-                            <h2
-                                class="font-display text-xl font-extrabold text-foreground sm:text-2xl"
-                            >
-                                {{
-                                    isFullMode
-                                        ? 'Taklukkan 20 Kata Rahasia!'
-                                        : `Misi Kuis TTS Modul ${moduleNumber}`
-                                }}
-                            </h2>
-                            <p
-                                class="max-w-xl text-sm leading-relaxed text-text-secondary"
-                            >
-                                <template v-if="isFullMode">
-                                    Isilah seluruh <strong>20 kata</strong>
-                                    (mendatar dan menurun) secara mandiri untuk
-                                    membuktikan penguasaan materi SEHATI.
-                                </template>
-                                <template v-else>
-                                    Lengkapi seluruh kotak dan capai minimal
-                                    <strong
-                                        >{{ passingPercent }}% kata
-                                        benar</strong
-                                    >
-                                    untuk meraih bintang dan membuka modul
-                                    berikutnya!
-                                </template>
-                            </p>
-                        </div>
-
-                        <!-- Mini Papan TTS Visual -->
-                        <div
-                            class="grid w-fit shrink-0 grid-cols-4 gap-1 rounded-2xl border-2 border-cartoon-outline bg-card p-2.5 shadow-[0_4px_0_var(--color-cartoon-outline)]"
-                            aria-hidden="true"
-                        >
-                            <template
-                                v-for="(row, rIdx) in previewGrid"
-                                :key="`intro-row-${rIdx}`"
-                            >
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="space-y-1.5">
                                 <span
-                                    v-for="(letter, cIdx) in row"
-                                    :key="`intro-cell-${rIdx}-${cIdx}`"
-                                    :class="[
-                                        'flex size-7 items-center justify-center rounded-md border font-display text-xs font-extrabold',
-                                        letter
-                                            ? 'border-cartoon-outline bg-cell-active-bg text-cell-text'
-                                            : 'border-cell-block-border bg-cell-block-bg',
-                                    ]"
+                                    class="inline-flex items-center gap-1.5 rounded-full border-2 border-cartoon-outline bg-warning-bg px-3 py-0.5 text-[11px] font-extrabold tracking-wide text-warning-text uppercase shadow-[0_2px_0_var(--color-cartoon-outline)] [text-shadow:none]"
                                 >
-                                    {{ letter ?? '' }}
+                                    <Trophy
+                                        class="size-3.5"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{{
+                                        isReplaying
+                                            ? 'MAIN LAGI'
+                                            : boardData.status === 'berjalan'
+                                              ? 'PERMAINAN TERSIMPAN'
+                                              : 'SIAP TANTANG DIRIMU!'
+                                    }}</span>
                                 </span>
-                            </template>
-                        </div>
-                    </div>
-                </div>
+                                <DialogTitle
+                                    class="font-display text-xl font-extrabold text-brand-on-gradient sm:text-2xl"
+                                >
+                                    {{
+                                        isFullMode
+                                            ? 'Taklukkan 20 Kata Rahasia!'
+                                            : `Misi Kuis TTS Modul ${moduleNumber}`
+                                    }}
+                                </DialogTitle>
+                                <DialogDescription
+                                    class="text-xs leading-relaxed font-medium text-brand-on-gradient/95 sm:text-sm"
+                                >
+                                    <template v-if="isFullMode">
+                                        Isilah seluruh 20 kata (mendatar &amp;
+                                        menurun) sebelum waktu habis.
+                                    </template>
+                                    <template v-else>
+                                        Capai minimal {{ passingPercent }}% kata
+                                        benar dalam {{ formattedDurationLabel }}
+                                        untuk membuka modul berikutnya!
+                                    </template>
+                                </DialogDescription>
+                            </div>
 
-                <div class="space-y-5 p-5 sm:p-6">
-                    <div class="grid gap-3 sm:grid-cols-3">
-                        <div
-                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
-                        >
-                            <span
-                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                            <div
+                                class="hidden w-fit shrink-0 grid-cols-4 gap-1 rounded-2xl border-2 border-cartoon-outline bg-card p-2 shadow-[0_4px_0_var(--color-cartoon-outline)] sm:grid"
                                 aria-hidden="true"
                             >
+                                <template
+                                    v-for="(row, rIdx) in previewGrid"
+                                    :key="`intro-row-${rIdx}`"
+                                >
+                                    <span
+                                        v-for="(letter, cIdx) in row"
+                                        :key="`intro-cell-${rIdx}-${cIdx}`"
+                                        :class="[
+                                            'flex size-6 items-center justify-center rounded-md border font-display text-[11px] font-extrabold',
+                                            letter
+                                                ? 'border-cartoon-outline bg-cell-active-bg text-cell-text'
+                                                : 'border-cell-block-border bg-cell-block-bg',
+                                        ]"
+                                    >
+                                        {{ letter ?? '' }}
+                                    </span>
+                                </template>
+                            </div>
+                        </div>
+                    </DialogHeader>
+
+                    <div class="space-y-4 p-5 sm:p-6">
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div
+                                class="rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)] sm:p-3"
+                            >
                                 <Puzzle
-                                    class="size-5 text-status-active-text"
+                                    class="mx-auto mb-1 size-4 text-status-active-text sm:size-5"
+                                    aria-hidden="true"
                                 />
-                            </span>
-                            <div>
                                 <span
                                     class="block text-[10px] font-extrabold tracking-wide text-status-active-text uppercase"
                                 >
                                     Tantangan
                                 </span>
                                 <strong
-                                    class="font-display text-lg text-foreground"
+                                    class="font-display text-sm text-foreground sm:text-base"
                                 >
                                     {{ boardData.words.length }} Kata
                                 </strong>
                             </div>
-                        </div>
 
-                        <div
-                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-warning-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
-                        >
-                            <span
-                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
-                                aria-hidden="true"
+                            <div
+                                class="rounded-2xl border-2 border-cartoon-outline bg-warning-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)] sm:p-3"
                             >
-                                <Lightbulb class="size-5 text-warning-text" />
-                            </span>
-                            <div>
+                                <Lightbulb
+                                    class="mx-auto mb-1 size-4 text-warning-text sm:size-5"
+                                    aria-hidden="true"
+                                />
                                 <span
                                     class="block text-[10px] font-extrabold tracking-wide text-warning-text uppercase"
                                 >
                                     Bantuan Hint
                                 </span>
                                 <strong
-                                    class="font-display text-lg text-warning-text"
+                                    class="font-display text-sm text-warning-text sm:text-base"
                                 >
                                     {{ hintLimit }} Huruf
                                 </strong>
                             </div>
-                        </div>
 
-                        <div
-                            class="flex items-center gap-3 rounded-2xl border-2 border-cartoon-outline bg-info-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
-                        >
-                            <span
-                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
-                                aria-hidden="true"
+                            <div
+                                class="rounded-2xl border-2 border-cartoon-outline bg-info-bg p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)] sm:p-3"
                             >
-                                <CartoonIcon name="award" size-class="size-6" />
-                            </span>
-                            <div>
+                                <Clock
+                                    class="mx-auto mb-1 size-4 text-info-text sm:size-5"
+                                    aria-hidden="true"
+                                />
                                 <span
                                     class="block text-[10px] font-extrabold tracking-wide text-info-text uppercase"
                                 >
                                     Batas Waktu
                                 </span>
                                 <strong
-                                    class="font-display text-lg text-info-text"
+                                    class="font-display text-xs text-info-text sm:text-sm"
                                 >
                                     {{ formattedDurationLabel }}
                                 </strong>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="space-y-2.5">
-                        <h3
-                            class="flex items-center gap-2 text-sm font-extrabold tracking-wide text-foreground uppercase"
-                        >
-                            <CartoonIcon name="sparkles" size-class="size-5" />
-                            <span>Cara Bermain</span>
-                        </h3>
-                        <ol class="grid gap-2 sm:grid-cols-2">
-                            <li
-                                v-for="(step, idx) in introSteps"
-                                :key="idx"
-                                class="flex items-start gap-2.5 rounded-2xl border-2 border-cartoon-outline/25 bg-bg-soft p-3 text-xs leading-relaxed font-medium text-text-secondary sm:text-sm"
+                        <div class="space-y-2">
+                            <h3
+                                class="flex items-center gap-2 text-xs font-extrabold tracking-wide text-foreground uppercase sm:text-sm"
                             >
-                                <span
-                                    class="flex size-6 shrink-0 items-center justify-center rounded-lg border-2 border-cartoon-outline bg-cell-active-bg font-display text-xs font-extrabold text-cell-text"
+                                <CartoonIcon
+                                    name="sparkles"
+                                    size-class="size-4"
+                                />
+                                <span>Cara Bermain</span>
+                            </h3>
+                            <ol class="grid gap-2 sm:grid-cols-2">
+                                <li
+                                    v-for="(step, idx) in introSteps"
+                                    :key="idx"
+                                    class="flex items-start gap-2 rounded-2xl border-2 border-cartoon-outline/25 bg-bg-soft p-2.5 text-xs leading-relaxed font-medium text-text-secondary"
                                 >
-                                    {{ idx + 1 }}
-                                </span>
-                                <span>{{ step }}</span>
-                            </li>
-                        </ol>
-                    </div>
+                                    <span
+                                        class="flex size-5 shrink-0 items-center justify-center rounded-md border-2 border-cartoon-outline bg-cell-active-bg font-display text-[11px] font-extrabold text-cell-text"
+                                    >
+                                        {{ idx + 1 }}
+                                    </span>
+                                    <span>{{ step }}</span>
+                                </li>
+                            </ol>
+                        </div>
 
-                    <div class="flex justify-center pt-1 sm:justify-start">
-                        <button
-                            type="button"
-                            class="sehati-btn-primary inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-8 py-3 text-base font-extrabold tracking-wide sm:w-auto"
-                            data-test="tts-start-btn"
-                            @click="
-                                startOrResumeGame();
-                                countdown.start();
-                            "
+                        <div
+                            class="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between"
                         >
-                            <Play
-                                class="size-5 fill-current"
-                                aria-hidden="true"
-                            />
-                            <span>
-                                {{
-                                    boardData.status === 'berjalan'
-                                        ? 'Lanjutkan Permainan'
-                                        : 'Mulai Bermain!'
-                                }}
-                            </span>
-                        </button>
+                            <Link
+                                :href="isFullMode ? gameIndex() : ttsIndex()"
+                                class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border-2 border-cartoon-outline bg-card px-4 py-2 text-xs font-extrabold text-foreground shadow-[0_3px_0_var(--color-cartoon-outline)] transition hover:bg-secondary sm:text-sm"
+                            >
+                                <ArrowLeft class="size-4" aria-hidden="true" />
+                                <span>{{
+                                    isFullMode
+                                        ? 'Kembali ke Pusat Game'
+                                        : 'Nanti Saja'
+                                }}</span>
+                            </Link>
+
+                            <button
+                                type="button"
+                                class="sehati-btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-base font-extrabold tracking-wide"
+                                data-test="tts-start-btn"
+                                @click="startOrResumeGame"
+                            >
+                                <Play
+                                    class="size-5 fill-current"
+                                    aria-hidden="true"
+                                />
+                                <span>
+                                    {{
+                                        boardData.status === 'berjalan' &&
+                                        !isReplaying
+                                            ? 'Lanjutkan Permainan'
+                                            : 'Mulai Bermain!'
+                                    }}
+                                </span>
+                            </button>
+                        </div>
                     </div>
-                </div>
-            </section>
+                </DialogContent>
+            </Dialog>
 
             <!-- Area permainan TTS nyata -->
             <section
-                v-else
-                class="tts-game-area space-y-4 rounded-[var(--radius-card)] border-[3px] border-cartoon-outline bg-card/85 p-3 shadow-[0_8px_0_var(--color-cartoon-outline)] backdrop-blur-xs sm:p-5"
+                :class="[
+                    'tts-game-area space-y-4 rounded-[var(--radius-card)] border-[3px] border-cartoon-outline bg-card/85 p-3 shadow-[0_8px_0_var(--color-cartoon-outline)] backdrop-blur-xs transition sm:p-5',
+                    !started
+                        ? 'pointer-events-none blur-[2px] select-none'
+                        : '',
+                ]"
                 data-test="tts-game-area"
             >
                 <p
@@ -1545,49 +1576,61 @@ const handleReset = async (asPlayAgain = false) => {
                         <div
                             :class="[
                                 'rounded-xl border-2 border-cartoon-outline p-2.5 text-center shadow-[0_3px_0_var(--color-cartoon-outline)]',
-                                countdown.isLowTime.value &&
-                                started &&
-                                !isCompleted
+                                isTimerActive && countdown.isLowTime.value
                                     ? 'bg-warning-bg'
-                                    : 'bg-info-bg',
+                                    : isCompleted && !isReplaying
+                                      ? 'bg-status-done-bg'
+                                      : 'bg-info-bg',
                             ]"
                         >
                             <span
                                 :class="[
                                     'block text-[10px] font-extrabold tracking-wide uppercase',
-                                    countdown.isLowTime.value &&
-                                    started &&
-                                    !isCompleted
+                                    isTimerActive && countdown.isLowTime.value
                                         ? 'text-warning-text'
-                                        : 'text-info-text',
+                                        : isCompleted && !isReplaying
+                                          ? 'text-status-done-text'
+                                          : 'text-info-text',
                                 ]"
                             >
                                 Sisa Waktu
                             </span>
-                            <strong
-                                :class="[
-                                    'block font-display text-lg font-extrabold tabular-nums',
-                                    countdown.isLowTime.value &&
-                                    started &&
-                                    !isCompleted
-                                        ? 'text-warning-text'
-                                        : 'text-info-text',
-                                ]"
-                            >
-                                {{ countdown.formattedTimer.value }}
-                            </strong>
-                            <span
-                                :class="[
-                                    'block text-[11px] font-bold tabular-nums',
-                                    countdown.isLowTime.value &&
-                                    started &&
-                                    !isCompleted
-                                        ? 'text-warning-text'
-                                        : 'text-info-text',
-                                ]"
-                            >
-                                {{ countdown.formattedVerboseTimer.value }}
-                            </span>
+                            <template v-if="isCompleted && !isReplaying">
+                                <strong
+                                    class="block font-display text-lg font-extrabold text-status-done-text"
+                                >
+                                    Selesai
+                                </strong>
+                                <span
+                                    class="block text-[11px] font-bold text-status-done-text"
+                                >
+                                    Stage Clear!
+                                </span>
+                            </template>
+                            <template v-else>
+                                <strong
+                                    :class="[
+                                        'block font-display text-lg font-extrabold tabular-nums',
+                                        isTimerActive &&
+                                        countdown.isLowTime.value
+                                            ? 'text-warning-text'
+                                            : 'text-info-text',
+                                    ]"
+                                >
+                                    {{ countdown.formattedTimer.value }}
+                                </strong>
+                                <span
+                                    :class="[
+                                        'block text-[11px] font-bold tabular-nums',
+                                        isTimerActive &&
+                                        countdown.isLowTime.value
+                                            ? 'text-warning-text'
+                                            : 'text-info-text',
+                                    ]"
+                                >
+                                    {{ countdown.formattedVerboseTimer.value }}
+                                </span>
+                            </template>
                         </div>
                     </div>
 
