@@ -92,7 +92,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'research' => [
                 'institution' => (string) config('sehati.institution', 'Universitas Muhammadiyah PKU Surakarta'),
-                'institutionLogoUrl' => (string) config('sehati.institution_logo_url', '/storage/images/Logo%20Keperawatan%20UMPKU.png'),
+                'institutionLogoUrl' => (string) config('sehati.institution_logo_url', '/storage/images/umpku-keperawatan-web.png'),
                 'researcher' => config('sehati.researcher', [
                     'name' => 'Nadia Anjilni Putri',
                     'nim' => '1202306048',

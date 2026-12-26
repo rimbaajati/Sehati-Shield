@@ -30,7 +30,7 @@ type ResearchShared = {
 
 const DEFAULT_INSTITUTION = 'Universitas Muhammadiyah PKU Surakarta';
 const DEFAULT_INSTITUTION_LOGO_URL =
-    '/storage/images/Logo%20Keperawatan%20UMPKU.png';
+    '/storage/images/umpku-keperawatan-web.png';
 const DEFAULT_RESEARCHER: ResearchAuthor = {
     name: 'Nadia Anjilni Putri',
     nim: '1202306048',
@@ -196,7 +196,7 @@ const examiners = computed(() =>
                         <img
                             :src="institutionLogoUrl"
                             alt="Logo Prodi Keperawatan UMPKU"
-                            class="sehati-logo-white-outline h-14 w-auto shrink-0 self-start object-contain sm:self-center"
+                            class="sehati-logo-white-outline h-10 w-auto shrink-0 self-start object-contain sm:h-11 sm:self-center"
                             data-test="research-institution-logo"
                         />
                     </div>

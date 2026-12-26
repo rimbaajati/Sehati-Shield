@@ -305,13 +305,7 @@
 }
 
 .sehati-logo-white-outline {
-    filter: drop-shadow(0.65px 0 0 #ffffff) drop-shadow(-0.65px 0 0 #ffffff)
-        drop-shadow(0 0.65px 0 #ffffff) drop-shadow(0 -0.65px 0 #ffffff)
-        drop-shadow(0.45px 0.45px 0 #ffffff)
-        drop-shadow(-0.45px -0.45px 0 #ffffff)
-        drop-shadow(0.45px -0.45px 0 #ffffff)
-        drop-shadow(-0.45px 0.45px 0 #ffffff)
-        drop-shadow(0 1px 3px rgba(17, 17, 17, 0.22));
+    filter: drop-shadow(0 2px 4px rgba(17, 17, 17, 0.24));
 }
 
 .sehati-auth-pill-input {

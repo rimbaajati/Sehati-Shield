@@ -283,9 +283,9 @@ const gameModes: {
         <footer class="relative z-10 mt-6 space-y-2.5 text-center">
             <div class="flex justify-center">
                 <img
-                    src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                    src="/storage/images/umpku-keperawatan-web.png"
                     alt="Logo Prodi Keperawatan UMPKU"
-                    class="sehati-logo-white-outline h-14 w-auto object-contain sm:h-16"
+                    class="sehati-logo-white-outline h-11 w-auto object-contain sm:h-14"
                 />
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2">

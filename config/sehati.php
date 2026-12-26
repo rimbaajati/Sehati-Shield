@@ -7,7 +7,7 @@ return [
     'tts_hint_limit' => (int) env('SEHATI_TTS_HINT_LIMIT', 3),
     'tts_module_duration_seconds' => (int) env('SEHATI_TTS_MODULE_DURATION_SECONDS', 180),
     'institution' => 'Universitas Muhammadiyah PKU Surakarta',
-    'institution_logo_url' => '/storage/images/Logo%20Keperawatan%20UMPKU.png',
+    'institution_logo_url' => '/storage/images/umpku-keperawatan-web.png',
     'researcher' => [
         'name' => 'Nadia Anjilni Putri',
         'nim' => '1202306048',

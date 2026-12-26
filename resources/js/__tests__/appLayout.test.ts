@@ -105,7 +105,7 @@ describe('AppLayout participant header & profile dropdown', () => {
             dialog
                 .find('[data-test="research-institution-logo"]')
                 .attributes('src'),
-        ).toContain('Logo%20Keperawatan%20UMPKU.png');
+        ).toContain('umpku-keperawatan-web.png');
         expect(dialog.text()).toContain('Ns. Nurul Istiqomah, S.Kep., M.Kep');
         expect(dialog.text()).toContain('Ns. Heni Purwaningsih, S.Kep., M.Kep');
         expect(dialog.text()).toContain('Dr. Ns. Sri Mintarsih, M.Kes');

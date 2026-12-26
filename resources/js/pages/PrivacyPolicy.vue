@@ -71,9 +71,9 @@ const backLabel = computed(() => {
                         <p>Peneliti: Nadia Anjilni Putri (NIM 1202306048)</p>
                     </div>
                     <img
-                        src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                        src="/storage/images/umpku-keperawatan-web.png"
                         alt="Logo Prodi Keperawatan UMPKU"
-                        class="sehati-logo-white-outline h-12 w-auto shrink-0 object-contain sm:h-14"
+                        class="sehati-logo-white-outline h-10 w-auto shrink-0 object-contain sm:h-11"
                     />
                 </div>
 
