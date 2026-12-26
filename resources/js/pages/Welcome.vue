@@ -290,14 +290,15 @@ const gameModes: {
                     <span>Baca Kebijakan Privasi</span>
                 </Link>
                 <ResearchInfoDialog
-                    button-label="Tentang & Tim Penguji"
+                    button-label="Tentang & Tim Penelitian"
                     trigger-class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-black/40"
                 />
             </div>
             <p
                 class="text-[11px] font-semibold text-white/90 drop-shadow-[0_1px_2px_rgba(17,17,17,0.75)]"
             >
-                Riset Edukasi Kesehatan · Universitas Muhammadiyah PKU Surakarta
+                Peneliti: Nadia Anjilni Putri (NIM 1202306048) · Universitas
+                Muhammadiyah PKU Surakarta
             </p>
         </footer>
     </div>

@@ -92,6 +92,10 @@ class HandleInertiaRequests extends Middleware
             ],
             'research' => [
                 'institution' => (string) config('sehati.institution', 'Universitas Muhammadiyah PKU Surakarta'),
+                'researcher' => config('sehati.researcher', [
+                    'name' => 'Nadia Anjilni Putri',
+                    'nim' => '1202306048',
+                ]),
                 'examiners' => config('sehati.examiners', []),
             ],
         ];

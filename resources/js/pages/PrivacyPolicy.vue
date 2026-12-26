@@ -69,8 +69,9 @@ const backLabel = computed(() => {
                         [BELUM FINAL: Kebijakan Privasi Placeholder]
                     </p>
                     <p class="mt-1 text-xs leading-relaxed">
-                        Dokumen ini disiapkan untuk kegiatan edukasi dan
-                        penelitian kesehatan
+                        Dokumen ini disiapkan oleh peneliti
+                        <strong>Nadia Anjilni Putri (NIM 1202306048)</strong>
+                        untuk kegiatan edukasi dan penelitian kesehatan
                         <strong>Universitas Muhammadiyah PKU Surakarta</strong>
                         dengan bahasa yang mudah dipahami remaja.
                     </p>

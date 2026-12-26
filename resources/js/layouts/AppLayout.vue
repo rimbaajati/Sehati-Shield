@@ -98,7 +98,7 @@ const handleLogout = () => {
             >
                 <span>SEHATI · Universitas Muhammadiyah PKU Surakarta</span>
                 <div class="flex flex-wrap items-center gap-3">
-                    <ResearchInfoDialog button-label="Tentang & Tim Penguji" />
+                    <ResearchInfoDialog button-label="Tentang Penelitian" />
                     <Link
                         :href="showPrivacy()"
                         class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80"

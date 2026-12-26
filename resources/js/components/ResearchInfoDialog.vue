@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from '@inertiajs/vue3';
-import { Award, Building2, GraduationCap } from '@lucide/vue';
+import { Award, Building2, GraduationCap, UserRound } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import {
@@ -16,12 +16,22 @@ export type ResearchExaminer = {
     name: string;
 };
 
+export type ResearchAuthor = {
+    name: string;
+    nim: string;
+};
+
 type ResearchShared = {
     institution?: string;
+    researcher?: ResearchAuthor;
     examiners?: ResearchExaminer[];
 };
 
 const DEFAULT_INSTITUTION = 'Universitas Muhammadiyah PKU Surakarta';
+const DEFAULT_RESEARCHER: ResearchAuthor = {
+    name: 'Nadia Anjilni Putri',
+    nim: '1202306048',
+};
 const DEFAULT_EXAMINERS: ResearchExaminer[] = [
     { role: 'Penguji 1', name: 'Ns. Nurul Istiqomah, S.Kep., M.Kep' },
     { role: 'Penguji 2', name: 'Ns. Heni Purwaningsih, S.Kep., M.Kep' },
@@ -34,7 +44,7 @@ withDefaults(
         triggerClass?: string;
     }>(),
     {
-        buttonLabel: 'Tentang & Tim Penguji',
+        buttonLabel: 'Tentang & Tim Penelitian',
         triggerClass:
             'inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80',
     },
@@ -51,6 +61,12 @@ const research = computed<ResearchShared | undefined>(
 
 const institution = computed(
     () => research.value?.institution || DEFAULT_INSTITUTION,
+);
+
+const researcher = computed(() =>
+    research.value?.researcher?.name
+        ? research.value.researcher
+        : DEFAULT_RESEARCHER,
 );
 
 const examiners = computed(() =>
@@ -112,7 +128,37 @@ const examiners = computed(() =>
                     </div>
                 </DialogHeader>
 
-                <div class="space-y-4 p-5 sm:p-6">
+                <div class="space-y-3.5 p-5 sm:p-6">
+                    <div
+                        class="flex items-start gap-3 rounded-2xl border-2 border-cartoon-outline bg-status-done-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                    >
+                        <span
+                            class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                            aria-hidden="true"
+                        >
+                            <UserRound class="size-5 text-status-done-text" />
+                        </span>
+                        <div class="min-w-0 space-y-0.5">
+                            <p
+                                class="text-[11px] font-extrabold tracking-wide text-status-done-text uppercase"
+                            >
+                                Peneliti
+                            </p>
+                            <p
+                                class="font-display text-sm font-extrabold text-foreground sm:text-base"
+                                data-test="research-author"
+                            >
+                                {{ researcher.name }}
+                            </p>
+                            <p
+                                v-if="researcher.nim"
+                                class="font-mono text-xs font-semibold text-text-secondary"
+                            >
+                                NIM {{ researcher.nim }}
+                            </p>
+                        </div>
+                    </div>
+
                     <div
                         class="flex items-start gap-3 rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
                     >

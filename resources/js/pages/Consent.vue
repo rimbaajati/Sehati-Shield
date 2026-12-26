@@ -154,7 +154,9 @@ const handleLogout = () => {
                     <ul class="list-disc space-y-2 pl-5">
                         <li>
                             <strong>Penyelenggara penelitian:</strong>
-                            dikembangkan dalam penelitian edukasi kesehatan
+                            dikembangkan oleh
+                            <strong>Nadia Anjilni Putri</strong>
+                            (NIM 1202306048) dalam penelitian edukasi kesehatan
                             <strong
                                 >Universitas Muhammadiyah PKU Surakarta</strong
                             >.

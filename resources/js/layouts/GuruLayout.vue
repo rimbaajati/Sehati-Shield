@@ -103,7 +103,7 @@ const flashStatus = computed<string | null>(
                 <span>
                     SEHATI - Area Guru · Universitas Muhammadiyah PKU Surakarta
                 </span>
-                <ResearchInfoDialog button-label="Tentang & Tim Penguji" />
+                <ResearchInfoDialog button-label="Tentang Penelitian" />
             </div>
         </footer>
     </div>

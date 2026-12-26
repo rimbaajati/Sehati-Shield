@@ -218,7 +218,7 @@ const flashStatus = computed(() => page.props.flash?.status);
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <ResearchInfoDialog
-                        button-label="Tentang & Penguji"
+                        button-label="Tentang Penelitian"
                         trigger-class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-foreground transition hover:bg-secondary"
                     />
                     <Link

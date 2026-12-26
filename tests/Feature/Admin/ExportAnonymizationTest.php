@@ -168,6 +168,8 @@ test('admin can download anonymized research summary report in Word docx format'
     expect($documentXml)->toBeString()
         ->and($documentXml)->toContain('LAPORAN RINGKASAN HASIL PENELITIAN SEHATI')
         ->and($documentXml)->toContain('Universitas Muhammadiyah PKU Surakarta')
+        ->and($documentXml)->toContain('Nadia Anjilni Putri')
+        ->and($documentXml)->toContain('1202306048')
         ->and($documentXml)->toContain('Ns. Nurul Istiqomah, S.Kep., M.Kep')
         ->and($documentXml)->toContain('Ns. Heni Purwaningsih, S.Kep., M.Kep')
         ->and($documentXml)->toContain('Dr. Ns. Sri Mintarsih, M.Kes')

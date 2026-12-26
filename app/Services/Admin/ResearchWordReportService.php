@@ -70,6 +70,14 @@ class ResearchWordReportService
             ['spaceAfter' => 60],
         );
         $institution = (string) config('sehati.institution', 'Universitas Muhammadiyah PKU Surakarta');
+        $rawResearcher = config('sehati.researcher', []);
+        $researcherLabel = '';
+        if (is_array($rawResearcher) && isset($rawResearcher['name']) && is_string($rawResearcher['name'])) {
+            $nim = isset($rawResearcher['nim']) && is_string($rawResearcher['nim']) && $rawResearcher['nim'] !== ''
+                ? " (NIM {$rawResearcher['nim']})"
+                : '';
+            $researcherLabel = $rawResearcher['name'].$nim;
+        }
         $rawExaminers = config('sehati.examiners', []);
         $examinerRows = [];
         if (is_array($rawExaminers)) {
@@ -101,6 +109,7 @@ class ResearchWordReportService
 
         $infoRows = [
             ['Instansi', $institution],
+            ...($researcherLabel !== '' ? [['Peneliti', $researcherLabel]] : []),
             ...$examinerRows,
             ['Tanggal Cetak', now()->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB'],
             ['Filter Periode', $dateLabel],

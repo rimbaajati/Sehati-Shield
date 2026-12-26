@@ -96,6 +96,8 @@ describe('AppLayout participant header & profile dropdown', () => {
 
         const dialog = wrapper.find('[data-test="research-info-dialog"]');
         expect(dialog.exists()).toBe(true);
+        expect(dialog.text()).toContain('Nadia Anjilni Putri');
+        expect(dialog.text()).toContain('1202306048');
         expect(dialog.text()).toContain(
             'Universitas Muhammadiyah PKU Surakarta',
         );
