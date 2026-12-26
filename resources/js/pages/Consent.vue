@@ -154,15 +154,11 @@ const handleLogout = () => {
                         <h2 class="text-base font-semibold text-foreground">
                             Ringkasan Cara SEHATI Menjaga Datamu
                         </h2>
-                        <span
-                            class="inline-flex items-center rounded-xl border border-border bg-white px-2.5 py-1 shadow-xs"
-                        >
-                            <img
-                                src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
-                                alt="Logo Prodi Keperawatan UMPKU"
-                                class="h-7 w-auto object-contain"
-                            />
-                        </span>
+                        <img
+                            src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                            alt="Logo Prodi Keperawatan UMPKU"
+                            class="sehati-logo-white-outline h-9 w-auto object-contain"
+                        />
                     </div>
                     <ul class="list-disc space-y-2 pl-5">
                         <li>

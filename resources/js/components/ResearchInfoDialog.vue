@@ -193,16 +193,12 @@ const examiners = computed(() =>
                             </div>
                         </div>
 
-                        <div
-                            class="w-fit shrink-0 rounded-xl border-2 border-cartoon-outline bg-white px-2.5 py-1 shadow-[0_2px_0_var(--color-cartoon-outline)]"
-                        >
-                            <img
-                                :src="institutionLogoUrl"
-                                alt="Logo Prodi Keperawatan UMPKU"
-                                class="h-9 w-auto object-contain"
-                                data-test="research-institution-logo"
-                            />
-                        </div>
+                        <img
+                            :src="institutionLogoUrl"
+                            alt="Logo Prodi Keperawatan UMPKU"
+                            class="sehati-logo-white-outline h-10 w-auto shrink-0 self-start object-contain sm:self-center"
+                            data-test="research-institution-logo"
+                        />
                     </div>
 
                     <div class="space-y-2.5">
