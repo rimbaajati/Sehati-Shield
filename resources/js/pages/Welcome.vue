@@ -285,7 +285,7 @@ const gameModes: {
                 <img
                     src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
                     alt="Logo Prodi Keperawatan UMPKU"
-                    class="sehati-logo-white-outline h-10 w-auto object-contain sm:h-12"
+                    class="sehati-logo-white-outline h-14 w-auto object-contain sm:h-16"
                 />
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2">

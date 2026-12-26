@@ -157,7 +157,7 @@ const handleLogout = () => {
                         <img
                             src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
                             alt="Logo Prodi Keperawatan UMPKU"
-                            class="sehati-logo-white-outline h-9 w-auto object-contain"
+                            class="sehati-logo-white-outline h-12 w-auto object-contain sm:h-14"
                         />
                     </div>
                     <ul class="list-disc space-y-2 pl-5">

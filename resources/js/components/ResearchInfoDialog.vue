@@ -196,7 +196,7 @@ const examiners = computed(() =>
                         <img
                             :src="institutionLogoUrl"
                             alt="Logo Prodi Keperawatan UMPKU"
-                            class="sehati-logo-white-outline h-10 w-auto shrink-0 self-start object-contain sm:self-center"
+                            class="sehati-logo-white-outline h-14 w-auto shrink-0 self-start object-contain sm:self-center"
                             data-test="research-institution-logo"
                         />
                     </div>
