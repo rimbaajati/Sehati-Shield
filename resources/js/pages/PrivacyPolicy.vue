@@ -73,7 +73,7 @@ const backLabel = computed(() => {
                     <img
                         src="/storage/images/umpku-keperawatan-web.png"
                         alt="Logo Prodi Keperawatan UMPKU"
-                        class="sehati-logo-white-outline h-10 w-auto shrink-0 object-contain sm:h-11"
+                        class="sehati-logo-white-outline h-8 w-auto shrink-0 object-contain sm:h-9"
                     />
                 </div>
 
