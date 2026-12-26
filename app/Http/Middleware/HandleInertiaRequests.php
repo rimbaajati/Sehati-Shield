@@ -90,6 +90,10 @@ class HandleInertiaRequests extends Middleware
                 'just_registered' => fn () => (bool) $request->session()->get('just_registered', false),
                 'registered_username' => fn () => $request->session()->get('registered_username'),
             ],
+            'research' => [
+                'institution' => (string) config('sehati.institution', 'Universitas Muhammadiyah PKU Surakarta'),
+                'examiners' => config('sehati.examiners', []),
+            ],
         ];
     }
 }

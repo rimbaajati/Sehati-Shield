@@ -74,4 +74,33 @@ describe('AppLayout participant header & profile dropdown', () => {
         expect(menu.text()).toContain('Pengaturan');
         expect(menu.text()).toContain('Keluar');
     });
+
+    it('renders institution footer and opens research info dialog with examiners', async () => {
+        const wrapper = mount(AppLayout, {
+            slots: { default: '<p>konten</p>' },
+            global: {
+                stubs: {
+                    DialogPortal: { template: '<div><slot /></div>' },
+                },
+            },
+        });
+
+        expect(wrapper.text()).toContain(
+            'Universitas Muhammadiyah PKU Surakarta',
+        );
+
+        await wrapper
+            .get('[data-test="research-info-trigger"]')
+            .trigger('click');
+        await flushPromises();
+
+        const dialog = wrapper.find('[data-test="research-info-dialog"]');
+        expect(dialog.exists()).toBe(true);
+        expect(dialog.text()).toContain(
+            'Universitas Muhammadiyah PKU Surakarta',
+        );
+        expect(dialog.text()).toContain('Ns. Nurul Istiqomah, S.Kep., M.Kep');
+        expect(dialog.text()).toContain('Ns. Heni Purwaningsih, S.Kep., M.Kep');
+        expect(dialog.text()).toContain('Dr. Ns. Sri Mintarsih, M.Kes');
+    });
 });

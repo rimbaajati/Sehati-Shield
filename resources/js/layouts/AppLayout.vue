@@ -7,6 +7,7 @@ import BottomNav from '@/components/BottomNav.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
 import DesktopNav from '@/components/DesktopNav.vue';
 import ParticipantProfileMenu from '@/components/ParticipantProfileMenu.vue';
+import ResearchInfoDialog from '@/components/ResearchInfoDialog.vue';
 import {
     resolveMainNavTab,
     resolveMainNavTabFromComponent,
@@ -95,14 +96,17 @@ const handleLogout = () => {
             <div
                 class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
-                <span>SEHATI - Edukasi Pencegahan Kanker Serviks</span>
-                <Link
-                    :href="showPrivacy()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80"
-                >
-                    <CartoonIcon name="shield" size-class="size-4" />
-                    <span>Kebijakan Privasi</span>
-                </Link>
+                <span>SEHATI · Universitas Muhammadiyah PKU Surakarta</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <ResearchInfoDialog button-label="Tentang & Tim Penguji" />
+                    <Link
+                        :href="showPrivacy()"
+                        class="inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary transition hover:opacity-80"
+                    >
+                        <CartoonIcon name="shield" size-class="size-4" />
+                        <span>Kebijakan Privasi</span>
+                    </Link>
+                </div>
             </div>
         </footer>
 

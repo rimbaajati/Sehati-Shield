@@ -13,6 +13,7 @@ import AppLogo from '@/components/AppLogo.vue';
 import CartoonIcon, {
     type CartoonIconName,
 } from '@/components/CartoonIcon.vue';
+import ResearchInfoDialog from '@/components/ResearchInfoDialog.vue';
 import { beranda, login, register } from '@/routes';
 import { show as showConsent } from '@/routes/consent';
 import { show as showPrivacy } from '@/routes/privacy';
@@ -279,14 +280,25 @@ const gameModes: {
             </div>
         </div>
 
-        <footer class="relative z-10 mt-6 text-center">
-            <Link
-                :href="showPrivacy()"
-                class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-black/40"
+        <footer class="relative z-10 mt-6 space-y-2 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <Link
+                    :href="showPrivacy()"
+                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-black/40"
+                >
+                    <ShieldCheck class="size-4" aria-hidden="true" />
+                    <span>Baca Kebijakan Privasi</span>
+                </Link>
+                <ResearchInfoDialog
+                    button-label="Tentang & Tim Penguji"
+                    trigger-class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-black/25 px-4 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-black/40"
+                />
+            </div>
+            <p
+                class="text-[11px] font-semibold text-white/90 drop-shadow-[0_1px_2px_rgba(17,17,17,0.75)]"
             >
-                <ShieldCheck class="size-4" aria-hidden="true" />
-                <span>Baca Kebijakan Privasi</span>
-            </Link>
+                Riset Edukasi Kesehatan · Universitas Muhammadiyah PKU Surakarta
+            </p>
         </footer>
     </div>
 </template>

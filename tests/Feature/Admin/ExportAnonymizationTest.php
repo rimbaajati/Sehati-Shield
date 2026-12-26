@@ -167,6 +167,10 @@ test('admin can download anonymized research summary report in Word docx format'
     $expectedCode = 'P-'.str_pad((string) $student->id, 4, '0', STR_PAD_LEFT);
     expect($documentXml)->toBeString()
         ->and($documentXml)->toContain('LAPORAN RINGKASAN HASIL PENELITIAN SEHATI')
+        ->and($documentXml)->toContain('Universitas Muhammadiyah PKU Surakarta')
+        ->and($documentXml)->toContain('Ns. Nurul Istiqomah, S.Kep., M.Kep')
+        ->and($documentXml)->toContain('Ns. Heni Purwaningsih, S.Kep., M.Kep')
+        ->and($documentXml)->toContain('Dr. Ns. Sri Mintarsih, M.Kes')
         ->and($documentXml)->toContain($expectedCode)
         ->and($documentXml)->not->toContain('SiswiRahasia01')
         ->and($documentXml)->not->toContain('NamaPanggilanRahasia')

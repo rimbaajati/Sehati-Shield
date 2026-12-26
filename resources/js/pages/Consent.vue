@@ -153,6 +153,13 @@ const handleLogout = () => {
                     </h2>
                     <ul class="list-disc space-y-2 pl-5">
                         <li>
+                            <strong>Penyelenggara penelitian:</strong>
+                            dikembangkan dalam penelitian edukasi kesehatan
+                            <strong
+                                >Universitas Muhammadiyah PKU Surakarta</strong
+                            >.
+                        </li>
+                        <li>
                             <strong>Tujuan data:</strong> digunakan untuk
                             menyimpan progres belajarmu (pretest, 6 modul, TTS,
                             dan posttest) serta membantu evaluasi pembelajaran.

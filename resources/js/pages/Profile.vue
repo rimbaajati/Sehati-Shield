@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import InputError from '@/components/InputError.vue';
+import ResearchInfoDialog from '@/components/ResearchInfoDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -211,17 +212,23 @@ const flashStatus = computed(() => page.props.flash?.status);
                         Pengaturan &amp; Privasi Akun
                     </h2>
                     <p class="text-xs text-muted-foreground">
-                        Pelajari bagaimana SEHATI menjaga kerahasiaan data
-                        peserta.
+                        Pelajari bagaimana SEHATI (Universitas Muhammadiyah PKU
+                        Surakarta) menjaga kerahasiaan data peserta.
                     </p>
                 </div>
-                <Link
-                    :href="showPrivacy()"
-                    class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-primary transition hover:bg-secondary"
-                >
-                    <ShieldCheck class="size-4" aria-hidden="true" />
-                    <span>Kebijakan Privasi</span>
-                </Link>
+                <div class="flex flex-wrap items-center gap-2">
+                    <ResearchInfoDialog
+                        button-label="Tentang & Penguji"
+                        trigger-class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-foreground transition hover:bg-secondary"
+                    />
+                    <Link
+                        :href="showPrivacy()"
+                        class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 text-xs font-bold text-primary transition hover:bg-secondary"
+                    >
+                        <ShieldCheck class="size-4" aria-hidden="true" />
+                        <span>Kebijakan Privasi</span>
+                    </Link>
+                </div>
             </div>
 
             <DeleteUser />

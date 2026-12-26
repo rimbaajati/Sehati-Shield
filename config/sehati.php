@@ -6,4 +6,19 @@ return [
     'instrument_version' => env('SEHATI_INSTRUMENT_VERSION', 'lismidiati-2022-v1'),
     'tts_hint_limit' => (int) env('SEHATI_TTS_HINT_LIMIT', 3),
     'tts_module_duration_seconds' => (int) env('SEHATI_TTS_MODULE_DURATION_SECONDS', 180),
+    'institution' => 'Universitas Muhammadiyah PKU Surakarta',
+    'examiners' => [
+        [
+            'role' => 'Penguji 1',
+            'name' => 'Ns. Nurul Istiqomah, S.Kep., M.Kep',
+        ],
+        [
+            'role' => 'Penguji 2',
+            'name' => 'Ns. Heni Purwaningsih, S.Kep., M.Kep',
+        ],
+        [
+            'role' => 'Penguji 3',
+            'name' => 'Dr. Ns. Sri Mintarsih, M.Kes',
+        ],
+    ],
 ];

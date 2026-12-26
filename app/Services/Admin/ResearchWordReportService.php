@@ -69,8 +69,19 @@ class ResearchWordReportService
             ['bold' => true, 'size' => 15, 'color' => '9D174D'],
             ['spaceAfter' => 60],
         );
+        $institution = (string) config('sehati.institution', 'Universitas Muhammadiyah PKU Surakarta');
+        $rawExaminers = config('sehati.examiners', []);
+        $examinerRows = [];
+        if (is_array($rawExaminers)) {
+            foreach ($rawExaminers as $item) {
+                if (is_array($item) && isset($item['role'], $item['name']) && is_string($item['role']) && is_string($item['name'])) {
+                    $examinerRows[] = [$item['role'], $item['name']];
+                }
+            }
+        }
+
         $section->addText(
-            'Edukasi Pencegahan Kanker Serviks pada Remaja',
+            "Edukasi Pencegahan Kanker Serviks pada Remaja · {$institution}",
             ['italic' => true, 'size' => 11, 'color' => '4B5563'],
             ['spaceAfter' => 140],
         );
@@ -88,15 +99,19 @@ class ResearchWordReportService
             default => 'Semua waktu',
         };
 
+        $infoRows = [
+            ['Instansi', $institution],
+            ...$examinerRows,
+            ['Tanggal Cetak', now()->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB'],
+            ['Filter Periode', $dateLabel],
+            ['Filter Kelas', $classLabel],
+            ['Kerahasiaan Data', 'Seluruh peserta menggunakan kode anonim (contoh: P-0001); tanpa username/nama panggilan.'],
+        ];
+
         $this->addTable(
             $section,
             ['Informasi Laporan', 'Keterangan'],
-            [
-                ['Tanggal Cetak', now()->timezone('Asia/Jakarta')->format('Y-m-d H:i').' WIB'],
-                ['Filter Periode', $dateLabel],
-                ['Filter Kelas', $classLabel],
-                ['Kerahasiaan Data', 'Seluruh peserta menggunakan kode anonim (contoh: P-0001); tanpa username/nama panggilan.'],
-            ],
+            $infoRows,
             [3200, 6200],
         );
 

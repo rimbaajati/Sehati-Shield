@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import AppHeader from '@/components/AppHeader.vue';
 import AdminProfileMenu from '@/components/admin/AdminProfileMenu.vue';
 import CartoonIcon from '@/components/CartoonIcon.vue';
+import ResearchInfoDialog from '@/components/ResearchInfoDialog.vue';
 import type { AdminShared } from '@/types/admin';
 
 const page = usePage();
@@ -93,9 +94,13 @@ const flashStatus = computed<string | null>(
 
         <footer class="border-t border-border bg-card/60">
             <div
-                class="mx-auto w-full max-w-5xl px-4 py-3 text-xs text-muted-foreground sm:px-6"
+                class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground sm:px-6"
             >
-                SEHATI - Panel Admin · Data ekspor selalu teranonimkan (P-0001)
+                <span>
+                    SEHATI - Panel Admin · Universitas Muhammadiyah PKU
+                    Surakarta
+                </span>
+                <ResearchInfoDialog button-label="Tentang & Tim Penguji" />
             </div>
         </footer>
     </div>

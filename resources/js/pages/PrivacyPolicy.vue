@@ -69,9 +69,10 @@ const backLabel = computed(() => {
                         [BELUM FINAL: Kebijakan Privasi Placeholder]
                     </p>
                     <p class="mt-1 text-xs leading-relaxed">
-                        Dokumen ini disiapkan dengan bahasa yang mudah dipahami
-                        remaja dan masih menunggu tinjauan hukum serta pihak
-                        sekolah/peneliti sebelum rilis resmi.
+                        Dokumen ini disiapkan untuk kegiatan edukasi dan
+                        penelitian kesehatan
+                        <strong>Universitas Muhammadiyah PKU Surakarta</strong>
+                        dengan bahasa yang mudah dipahami remaja.
                     </p>
                 </div>
 
