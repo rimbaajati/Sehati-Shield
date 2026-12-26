@@ -26,6 +26,16 @@ class Setting extends Model
 
     public const KEY_TTS_MODULE_DURATION_SECONDS = 'tts_module_duration_seconds';
 
+    public const KEY_TTS_FULL_DURATION_SECONDS = 'tts_full_duration_seconds';
+
+    public const KEY_GAME_CROSSWORD_FULL_ENABLED = 'game_crossword_full_enabled';
+
+    public const KEY_GAME_MYTH_FACT_ENABLED = 'game_myth_fact_enabled';
+
+    public const KEY_GAME_MEMORY_MATCH_ENABLED = 'game_memory_match_enabled';
+
+    public const KEY_GAME_HEALTHY_SHIELD_ENABLED = 'game_healthy_shield_enabled';
+
     public const KEY_POSTTEST_MIN_DAYS = 'posttest_min_days';
 
     public const KEY_POSTTEST_OPEN_AT = 'posttest_open_at';
@@ -50,6 +60,11 @@ class Setting extends Model
             self::KEY_TTS_HINT_LIMIT => ['value' => (string) config('sehati.tts_hint_limit', 3), 'type' => 'int'],
             self::KEY_TTS_PASSING_PERCENT => ['value' => '80', 'type' => 'int'],
             self::KEY_TTS_MODULE_DURATION_SECONDS => ['value' => (string) config('sehati.tts_module_duration_seconds', 180), 'type' => 'int'],
+            self::KEY_TTS_FULL_DURATION_SECONDS => ['value' => '600', 'type' => 'int'],
+            self::KEY_GAME_CROSSWORD_FULL_ENABLED => ['value' => '1', 'type' => 'bool'],
+            self::KEY_GAME_MYTH_FACT_ENABLED => ['value' => '1', 'type' => 'bool'],
+            self::KEY_GAME_MEMORY_MATCH_ENABLED => ['value' => '1', 'type' => 'bool'],
+            self::KEY_GAME_HEALTHY_SHIELD_ENABLED => ['value' => '1', 'type' => 'bool'],
             self::KEY_POSTTEST_MIN_DAYS => ['value' => '0', 'type' => 'int'],
             self::KEY_POSTTEST_OPEN_AT => ['value' => '', 'type' => 'string'],
             self::KEY_INSTRUMENT_VERSION => ['value' => (string) config('sehati.instrument_version', 'lismidiati-2022-v1'), 'type' => 'string'],

@@ -18,6 +18,13 @@ export type CrosswordFullSummary = {
     totalWords: number;
 };
 
+export type EnabledGamesMap = {
+    crossword_full: boolean;
+    myth_fact: boolean;
+    memory_match: boolean;
+    healthy_shield: boolean;
+};
+
 export type MythFactItem = {
     id: number;
     statement: string;

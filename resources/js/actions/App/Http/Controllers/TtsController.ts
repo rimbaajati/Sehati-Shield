@@ -206,7 +206,7 @@ showForm.head = (
 show.form = showForm;
 /**
  * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:73
+ * @see app/Http/Controllers/TtsController.php:74
  * @route '/tts/{no}/isi'
  */
 export const fill = (
@@ -224,7 +224,7 @@ fill.definition = {
 
 /**
  * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:73
+ * @see app/Http/Controllers/TtsController.php:74
  * @route '/tts/{no}/isi'
  */
 fill.url = (
@@ -256,7 +256,7 @@ fill.url = (
 
 /**
  * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:73
+ * @see app/Http/Controllers/TtsController.php:74
  * @route '/tts/{no}/isi'
  */
 fill.put = (
@@ -269,7 +269,7 @@ fill.put = (
 
 /**
  * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:73
+ * @see app/Http/Controllers/TtsController.php:74
  * @route '/tts/{no}/isi'
  */
 const fillForm = (
@@ -287,7 +287,7 @@ const fillForm = (
 
 /**
  * @see \App\Http\Controllers\TtsController::fill
- * @see app/Http/Controllers/TtsController.php:73
+ * @see app/Http/Controllers/TtsController.php:74
  * @route '/tts/{no}/isi'
  */
 fillForm.put = (
@@ -306,7 +306,7 @@ fillForm.put = (
 fill.form = fillForm;
 /**
  * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:101
+ * @see app/Http/Controllers/TtsController.php:102
  * @route '/tts/{no}/periksa'
  */
 export const check = (
@@ -324,7 +324,7 @@ check.definition = {
 
 /**
  * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:101
+ * @see app/Http/Controllers/TtsController.php:102
  * @route '/tts/{no}/periksa'
  */
 check.url = (
@@ -356,7 +356,7 @@ check.url = (
 
 /**
  * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:101
+ * @see app/Http/Controllers/TtsController.php:102
  * @route '/tts/{no}/periksa'
  */
 check.post = (
@@ -369,7 +369,7 @@ check.post = (
 
 /**
  * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:101
+ * @see app/Http/Controllers/TtsController.php:102
  * @route '/tts/{no}/periksa'
  */
 const checkForm = (
@@ -382,7 +382,7 @@ const checkForm = (
 
 /**
  * @see \App\Http\Controllers\TtsController::check
- * @see app/Http/Controllers/TtsController.php:101
+ * @see app/Http/Controllers/TtsController.php:102
  * @route '/tts/{no}/periksa'
  */
 checkForm.post = (
@@ -396,7 +396,7 @@ checkForm.post = (
 check.form = checkForm;
 /**
  * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:130
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 export const hint = (
@@ -414,7 +414,7 @@ hint.definition = {
 
 /**
  * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:130
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 hint.url = (
@@ -446,7 +446,7 @@ hint.url = (
 
 /**
  * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:130
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 hint.post = (
@@ -459,7 +459,7 @@ hint.post = (
 
 /**
  * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:130
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 const hintForm = (
@@ -472,7 +472,7 @@ const hintForm = (
 
 /**
  * @see \App\Http\Controllers\TtsController::hint
- * @see app/Http/Controllers/TtsController.php:130
+ * @see app/Http/Controllers/TtsController.php:132
  * @route '/tts/{no}/hint'
  */
 hintForm.post = (
@@ -486,7 +486,7 @@ hintForm.post = (
 hint.form = hintForm;
 /**
  * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:154
+ * @see app/Http/Controllers/TtsController.php:156
  * @route '/tts/{no}/ungkap'
  */
 export const reveal = (
@@ -504,7 +504,7 @@ reveal.definition = {
 
 /**
  * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:154
+ * @see app/Http/Controllers/TtsController.php:156
  * @route '/tts/{no}/ungkap'
  */
 reveal.url = (
@@ -536,7 +536,7 @@ reveal.url = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:154
+ * @see app/Http/Controllers/TtsController.php:156
  * @route '/tts/{no}/ungkap'
  */
 reveal.post = (
@@ -549,7 +549,7 @@ reveal.post = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:154
+ * @see app/Http/Controllers/TtsController.php:156
  * @route '/tts/{no}/ungkap'
  */
 const revealForm = (
@@ -562,7 +562,7 @@ const revealForm = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reveal
- * @see app/Http/Controllers/TtsController.php:154
+ * @see app/Http/Controllers/TtsController.php:156
  * @route '/tts/{no}/ungkap'
  */
 revealForm.post = (
@@ -576,7 +576,7 @@ revealForm.post = (
 reveal.form = revealForm;
 /**
  * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:169
+ * @see app/Http/Controllers/TtsController.php:171
  * @route '/tts/{no}/ulangi'
  */
 export const reset = (
@@ -594,7 +594,7 @@ reset.definition = {
 
 /**
  * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:169
+ * @see app/Http/Controllers/TtsController.php:171
  * @route '/tts/{no}/ulangi'
  */
 reset.url = (
@@ -626,7 +626,7 @@ reset.url = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:169
+ * @see app/Http/Controllers/TtsController.php:171
  * @route '/tts/{no}/ulangi'
  */
 reset.post = (
@@ -639,7 +639,7 @@ reset.post = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:169
+ * @see app/Http/Controllers/TtsController.php:171
  * @route '/tts/{no}/ulangi'
  */
 const resetForm = (
@@ -652,7 +652,7 @@ const resetForm = (
 
 /**
  * @see \App\Http\Controllers\TtsController::reset
- * @see app/Http/Controllers/TtsController.php:169
+ * @see app/Http/Controllers/TtsController.php:171
  * @route '/tts/{no}/ulangi'
  */
 resetForm.post = (

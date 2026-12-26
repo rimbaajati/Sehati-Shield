@@ -84,7 +84,7 @@ editForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 edit.form = editForm;
 /**
  * @see \App\Http\Controllers\Admin\SettingController::update
- * @see app/Http/Controllers/Admin/SettingController.php:72
+ * @see app/Http/Controllers/Admin/SettingController.php:73
  * @route '/admin/pengaturan'
  */
 export const update = (
@@ -101,7 +101,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingController::update
- * @see app/Http/Controllers/Admin/SettingController.php:72
+ * @see app/Http/Controllers/Admin/SettingController.php:73
  * @route '/admin/pengaturan'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -110,7 +110,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingController::update
- * @see app/Http/Controllers/Admin/SettingController.php:72
+ * @see app/Http/Controllers/Admin/SettingController.php:73
  * @route '/admin/pengaturan'
  */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -120,7 +120,7 @@ update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\SettingController::update
- * @see app/Http/Controllers/Admin/SettingController.php:72
+ * @see app/Http/Controllers/Admin/SettingController.php:73
  * @route '/admin/pengaturan'
  */
 const updateForm = (
@@ -137,7 +137,7 @@ const updateForm = (
 
 /**
  * @see \App\Http\Controllers\Admin\SettingController::update
- * @see app/Http/Controllers/Admin/SettingController.php:72
+ * @see app/Http/Controllers/Admin/SettingController.php:73
  * @route '/admin/pengaturan'
  */
 updateForm.put = (

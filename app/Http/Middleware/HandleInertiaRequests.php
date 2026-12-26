@@ -80,6 +80,7 @@ class HandleInertiaRequests extends Middleware
                     ['key' => 'rekap', 'label' => 'Rekap', 'href' => '/admin/rekap', 'icon' => 'book'],
                     ['key' => 'ekspor', 'label' => 'Ekspor', 'href' => '/admin/ekspor', 'icon' => 'award'],
                     ['key' => 'konten', 'label' => 'Konten', 'href' => '/admin/konten/modul', 'icon' => 'compass'],
+                    ['key' => 'game', 'label' => 'Game', 'href' => '/admin/game', 'icon' => 'gamepad'],
                     ['key' => 'persetujuan', 'label' => 'Persetujuan', 'href' => '/admin/persetujuan', 'icon' => 'shield'],
                 ],
             ] : null,

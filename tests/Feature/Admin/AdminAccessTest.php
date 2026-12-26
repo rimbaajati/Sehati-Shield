@@ -21,6 +21,7 @@ function adminGetRoutes(): array
         ['get', '/admin/persetujuan'],
         ['get', '/admin/log'],
         ['get', '/admin/pengaturan'],
+        ['get', '/admin/game'],
         ['get', '/admin/profil'],
         ['get', '/admin/konten/modul'],
         ['get', '/admin/konten/kuis'],
@@ -84,8 +85,9 @@ test('admin sees the dashboard with aggregate props only', function () {
             ->whereType('funnel', 'array')
             ->whereType('selfEfficacy', 'array')
             ->whereType('perModule', 'array')
-            ->has('admin.nav', 7)
+            ->has('admin.nav', 8)
             ->where('admin.nav.0.key', 'dashboard')
+            ->where('admin.nav.6.key', 'game')
             ->where('journey', null)
         );
 });

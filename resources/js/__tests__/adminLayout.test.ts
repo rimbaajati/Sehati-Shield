@@ -10,6 +10,7 @@ const nav = [
     { key: 'kelas', label: 'Kelas', href: '/admin/kelas', icon: 'home' },
     { key: 'rekap', label: 'Rekap', href: '/admin/rekap', icon: 'book' },
     { key: 'ekspor', label: 'Ekspor', href: '/admin/ekspor', icon: 'award' },
+    { key: 'game', label: 'Game', href: '/admin/game', icon: 'gamepad' },
 ];
 
 vi.mock('@inertiajs/vue3', async (importOriginal) => {

@@ -92,7 +92,7 @@ final class CrosswordService
     public function durationSeconds(int $moduleNumber): int
     {
         if ($moduleNumber === 0) {
-            return 600;
+            return max(60, min(3600, Setting::int(Setting::KEY_TTS_FULL_DURATION_SECONDS, 600)));
         }
 
         return max(30, min(3600, Setting::int(

@@ -155,7 +155,7 @@ updateForm.patch = (
 update.form = updateForm;
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:66
+ * @see app/Http/Controllers/ProfileController.php:64
  * @route '/profil'
  */
 export const destroy = (
@@ -172,7 +172,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:66
+ * @see app/Http/Controllers/ProfileController.php:64
  * @route '/profil'
  */
 destroy.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ destroy.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:66
+ * @see app/Http/Controllers/ProfileController.php:64
  * @route '/profil'
  */
 destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -191,7 +191,7 @@ destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:66
+ * @see app/Http/Controllers/ProfileController.php:64
  * @route '/profil'
  */
 const destroyForm = (
@@ -208,7 +208,7 @@ const destroyForm = (
 
 /**
  * @see \App\Http\Controllers\ProfileController::destroy
- * @see app/Http/Controllers/ProfileController.php:66
+ * @see app/Http/Controllers/ProfileController.php:64
  * @route '/profil'
  */
 destroyForm.delete = (

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\RequestCrosswordHintRequest;
 use App\Http\Requests\SaveCrosswordEntriesRequest;
 use App\Models\GameProgress;
+use App\Models\MiniGameItem;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\CrosswordService;
 use App\Services\JourneyService;
@@ -77,6 +79,13 @@ class GameController extends Controller
                 'correctWords' => $fullChecked['correctWords'] ?? 0,
                 'totalWords' => $fullChecked['totalWords'] ?? 20,
             ],
+            'fullDurationSeconds' => $this->crosswordService->durationSeconds(0),
+            'enabledGames' => [
+                'crossword_full' => $this->isGameEnabled('crossword_full'),
+                self::TYPE_MYTH_FACT => $this->isGameEnabled(self::TYPE_MYTH_FACT),
+                self::TYPE_MEMORY_MATCH => $this->isGameEnabled(self::TYPE_MEMORY_MATCH),
+                self::TYPE_HEALTHY_SHIELD => $this->isGameEnabled(self::TYPE_HEALTHY_SHIELD),
+            ],
             'stats' => [
                 self::TYPE_MYTH_FACT => $this->formatStats($miniProgress->get(self::TYPE_MYTH_FACT)),
                 self::TYPE_MEMORY_MATCH => $this->formatStats($miniProgress->get(self::TYPE_MEMORY_MATCH)),
@@ -96,6 +105,12 @@ class GameController extends Controller
             return redirect()->route('beranda');
         }
 
+        if (! $this->isGameEnabled('crossword_full')) {
+            return redirect()
+                ->route('game.index')
+                ->with('journey_lock', 'Arena Crossword 20 Soal sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         $board = $this->crosswordService->getBoardData($user, 0);
 
         return Inertia::render('Tts/Show', [
@@ -109,6 +124,10 @@ class GameController extends Controller
 
     public function crosswordFill(SaveCrosswordEntriesRequest $request): JsonResponse|RedirectResponse
     {
+        if (! $this->isGameEnabled('crossword_full')) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         /** @var array<string, string|null> $entries */
         $entries = $request->validated('entries');
         $result = $this->crosswordService->saveEntries($request->user(), 0, $entries);
@@ -124,6 +143,10 @@ class GameController extends Controller
     {
         if (! $request->user()?->isParticipant()) {
             abort(403);
+        }
+
+        if (! $this->isGameEnabled('crossword_full')) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
         }
 
         $result = $this->crosswordService->checkEntries(
@@ -142,6 +165,10 @@ class GameController extends Controller
 
     public function crosswordHint(RequestCrosswordHintRequest $request): JsonResponse|RedirectResponse
     {
+        if (! $this->isGameEnabled('crossword_full')) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         $cellKey = (string) $request->validated('cell');
         $result = $this->crosswordService->useHint($request->user(), 0, $cellKey);
 
@@ -158,6 +185,10 @@ class GameController extends Controller
             abort(403);
         }
 
+        if (! $this->isGameEnabled('crossword_full')) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         $result = $this->crosswordService->revealAnswers($request->user(), 0);
 
         if ($request->expectsJson()) {
@@ -171,6 +202,10 @@ class GameController extends Controller
     {
         if (! $request->user()?->isParticipant()) {
             abort(403);
+        }
+
+        if (! $this->isGameEnabled('crossword_full')) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
         }
 
         $result = $this->crosswordService->resetBoard($request->user(), 0);
@@ -193,6 +228,12 @@ class GameController extends Controller
             return redirect()->route('beranda');
         }
 
+        if (! $this->isGameEnabled(self::TYPE_MYTH_FACT)) {
+            return redirect()
+                ->route('game.index')
+                ->with('journey_lock', 'Arena Mitos vs Fakta sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         return Inertia::render('Game/MythFact', [
             'items' => $this->mythFactItems(),
             'stats' => $this->formatStats($this->findMiniProgress($user, self::TYPE_MYTH_FACT)),
@@ -210,6 +251,12 @@ class GameController extends Controller
             return redirect()->route('beranda');
         }
 
+        if (! $this->isGameEnabled(self::TYPE_MEMORY_MATCH)) {
+            return redirect()
+                ->route('game.index')
+                ->with('journey_lock', 'Arena Cocokkan Kartu sedang dinonaktifkan sementara oleh Admin.');
+        }
+
         return Inertia::render('Game/MemoryMatch', [
             'pairs' => $this->memoryMatchPairs(),
             'stats' => $this->formatStats($this->findMiniProgress($user, self::TYPE_MEMORY_MATCH)),
@@ -225,6 +272,12 @@ class GameController extends Controller
 
         if (! $user instanceof User || ! $user->isParticipant()) {
             return redirect()->route('beranda');
+        }
+
+        if (! $this->isGameEnabled(self::TYPE_HEALTHY_SHIELD)) {
+            return redirect()
+                ->route('game.index')
+                ->with('journey_lock', 'Arena Perisai Sehat sedang dinonaktifkan sementara oleh Admin.');
         }
 
         return Inertia::render('Game/HealthyShield', [
@@ -246,6 +299,10 @@ class GameController extends Controller
 
         if (! in_array($gameType, self::MINI_GAME_TYPES, true)) {
             abort(404);
+        }
+
+        if (! $this->isGameEnabled($gameType)) {
+            abort(403, 'Arena game ini sedang dinonaktifkan sementara oleh Admin.');
         }
 
         $validated = $request->validate([
@@ -318,69 +375,32 @@ class GameController extends Controller
         ];
     }
 
+    private function isGameEnabled(string $gameKey): bool
+    {
+        return match ($gameKey) {
+            'crossword_full' => Setting::bool(Setting::KEY_GAME_CROSSWORD_FULL_ENABLED, true),
+            self::TYPE_MYTH_FACT => Setting::bool(Setting::KEY_GAME_MYTH_FACT_ENABLED, true),
+            self::TYPE_MEMORY_MATCH => Setting::bool(Setting::KEY_GAME_MEMORY_MATCH_ENABLED, true),
+            self::TYPE_HEALTHY_SHIELD => Setting::bool(Setting::KEY_GAME_HEALTHY_SHIELD_ENABLED, true),
+            default => false,
+        };
+    }
+
     /**
      * @return list<array{id: int, statement: string, isFact: bool, explanation: string, category: string}>
      */
     private function mythFactItems(): array
     {
-        return [
-            [
-                'id' => 1,
-                'statement' => 'Kanker serviks hanya bisa dicegah setelah dewasa dan menikah.',
-                'isFact' => false,
-                'explanation' => 'Mitos! Pencegahan melalui edukasi, pola hidup sehat, dan vaksinasi HPV justru sangat efektif dimulai sejak usia remaja.',
-                'category' => 'Vaksinasi HPV',
+        return array_map(
+            static fn (array $row): array => [
+                'id' => $row['id'],
+                'statement' => $row['prompt'],
+                'isFact' => (bool) $row['answer_bool'],
+                'explanation' => $row['secondary_text'],
+                'category' => (string) ($row['category'] ?? 'Edukasi HPV'),
             ],
-            [
-                'id' => 2,
-                'statement' => 'Sebagian besar kasus kanker serviks berkaitan dengan infeksi virus HPV (Human Papillomavirus).',
-                'isFact' => true,
-                'explanation' => 'Fakta! Infeksi HPV tipe risiko tinggi yang menetap dalam jangka panjang merupakan penyebab utama kanker serviks.',
-                'category' => 'Mengenal HPV',
-            ],
-            [
-                'id' => 3,
-                'statement' => 'Infeksi HPV selalu langsung menimbulkan gejala nyeri atau keluhan yang mudah dirasakan.',
-                'isFact' => false,
-                'explanation' => 'Mitos! Infeksi HPV sering kali tidak bergejala pada tahap awal, sehingga pencegahan dan skrining dini sangat penting.',
-                'category' => 'Skrining Dini',
-            ],
-            [
-                'id' => 4,
-                'statement' => 'Menjaga daya tahan tubuh dengan gizi seimbang dan tidak merokok membantu menurunkan risiko kanker serviks.',
-                'isFact' => true,
-                'explanation' => 'Fakta! Sistem imun yang baik membantu tubuh melawan infeksi virus, sedangkan paparan asap rokok meningkatkan risiko.',
-                'category' => 'Gaya Hidup Sehat',
-            ],
-            [
-                'id' => 5,
-                'statement' => 'Vaksinasi HPV bermanfaat untuk melindungi tubuh dari tipe HPV penyebab utama kanker serviks.',
-                'isFact' => true,
-                'explanation' => 'Fakta! Vaksin HPV bekerja melatih sistem imun membentuk perlindungan sebelum terpapar virus.',
-                'category' => 'Vaksinasi HPV',
-            ],
-            [
-                'id' => 6,
-                'statement' => 'Kanker serviks adalah penyakit keturunan yang pasti diturunkan dari orang tua ke anak.',
-                'isFact' => false,
-                'explanation' => 'Mitos! Kanker serviks terutama dipicu oleh infeksi HPV dan faktor risiko lain, bukan semata-mata penyakit keturunan.',
-                'category' => 'Faktor Risiko',
-            ],
-            [
-                'id' => 7,
-                'statement' => 'Deteksi dini seperti IVA atau Pap smear membantu menemukan perubahan sel sejak awal sebelum berkembang lebih jauh.',
-                'isFact' => true,
-                'explanation' => 'Fakta! Semakin dini perubahan sel terdeteksi, semakin besar peluang penanganan yang berhasil.',
-                'category' => 'Skrining Dini',
-            ],
-            [
-                'id' => 8,
-                'statement' => 'Jika sudah menerima vaksin HPV, pola hidup sehat tidak lagi diperlukan.',
-                'isFact' => false,
-                'explanation' => 'Mitos! Vaksinasi perlu tetap didampingi pola hidup bersih, gizi seimbang, bebas rokok, dan edukasi kesehatan berkelanjutan.',
-                'category' => 'Pencegahan Terpadu',
-            ],
-        ];
+            $this->miniGameRows(self::TYPE_MYTH_FACT),
+        );
     }
 
     /**
@@ -388,38 +408,14 @@ class GameController extends Controller
      */
     private function memoryMatchPairs(): array
     {
-        return [
-            [
-                'id' => 'serviks',
-                'term' => 'Serviks',
-                'meaning' => 'Bagian leher rahim pada sistem reproduksi wanita',
+        return array_map(
+            static fn (array $row): array => [
+                'id' => (string) ($row['category'] ?? 'pair-'.$row['id']),
+                'term' => $row['prompt'],
+                'meaning' => $row['secondary_text'],
             ],
-            [
-                'id' => 'hpv',
-                'term' => 'Virus HPV',
-                'meaning' => 'Virus penyebab utama infeksi pemicu kanker serviks',
-            ],
-            [
-                'id' => 'vaksin',
-                'term' => 'Vaksin HPV',
-                'meaning' => 'Suntikan pencegahan agar tubuh kebal terhadap HPV',
-            ],
-            [
-                'id' => 'skrining',
-                'term' => 'Skrining Dini',
-                'meaning' => 'Pemeriksaan awal seperti IVA atau Pap smear',
-            ],
-            [
-                'id' => 'imun',
-                'term' => 'Sistem Imun',
-                'meaning' => 'Pertahanan tubuh untuk melawan infeksi virus',
-            ],
-            [
-                'id' => 'rokok',
-                'term' => 'Hindari Rokok',
-                'meaning' => 'Langkah sehat untuk menekan risiko kerusakan sel',
-            ],
-        ];
+            $this->miniGameRows(self::TYPE_MEMORY_MATCH),
+        );
     }
 
     /**
@@ -427,55 +423,58 @@ class GameController extends Controller
      */
     private function healthyShieldItems(): array
     {
-        return [
-            [
-                'id' => 1,
-                'label' => 'Mengikuti program vaksinasi HPV sesuai anjuran tenaga kesehatan',
-                'isShield' => true,
-                'explanation' => 'Tepat! Vaksinasi HPV adalah salah satu perisai utama mencegah infeksi HPV risiko tinggi.',
+        return array_map(
+            static fn (array $row): array => [
+                'id' => $row['id'],
+                'label' => $row['prompt'],
+                'isShield' => (bool) $row['answer_bool'],
+                'explanation' => $row['secondary_text'],
             ],
-            [
-                'id' => 2,
-                'label' => 'Merokok atau sering terpapar asap rokok setiap hari',
-                'isShield' => false,
-                'explanation' => 'Termasuk faktor risiko! Zat berbahaya pada asap rokok melemahkan daya tahan lokal dan merusak sel serviks.',
-            ],
-            [
-                'id' => 3,
-                'label' => 'Makan buah, sayur, dan makanan bergizi seimbang setiap hari',
-                'isShield' => true,
-                'explanation' => 'Tepat! Nutrisi seimbang mendukung sistem imun agar lebih kuat melawan infeksi.',
-            ],
-            [
-                'id' => 4,
-                'label' => 'Mengabaikan keluhan kesehatan reproduksi dan malu bertanya ke tenaga kesehatan',
-                'isShield' => false,
-                'explanation' => 'Termasuk risiko! Segera berkonsultasi ke dokter atau puskesmas bila ada keluhan yang tidak biasa.',
-            ],
-            [
-                'id' => 5,
-                'label' => 'Menjaga kebersihan organ reproduksi dengan cara yang aman dan tepat',
-                'isShield' => true,
-                'explanation' => 'Tepat! Kebersihan diri yang baik membantu menjaga kesehatan reproduksi remaja.',
-            ],
-            [
-                'id' => 6,
-                'label' => 'Mempercayai informasi hoaks kesehatan tanpa memeriksa sumber tepercaya',
-                'isShield' => false,
-                'explanation' => 'Termasuk risiko! Selalu rujuk materi edukasi resmi seperti SEHATI, sekolah, atau tenaga kesehatan.',
-            ],
-            [
-                'id' => 7,
-                'label' => 'Berolahraga rutin dan tidur cukup untuk menjaga imunitas tubuh',
-                'isShield' => true,
-                'explanation' => 'Tepat! Aktivitas fisik teratur dan istirahat cukup menjaga kebugaran dan daya tahan tubuh.',
-            ],
-            [
-                'id' => 8,
-                'label' => 'Menunda skrining atau pemeriksaan saat sudah memasuki usia anjuran',
-                'isShield' => false,
-                'explanation' => 'Termasuk risiko! Skrining dini membantu mendeteksi masalah lebih cepat sebelum terlambat.',
-            ],
-        ];
+            $this->miniGameRows(self::TYPE_HEALTHY_SHIELD),
+        );
+    }
+
+    /**
+     * Mengambil item aktif dari database untuk satu jenis mini-game,
+     * atau fallback bawaan bila tabel belum diisi seeder.
+     *
+     * @return list<array{id: int, prompt: string, answer_bool: bool|null, secondary_text: string, category: string|null}>
+     */
+    private function miniGameRows(string $gameType): array
+    {
+        if (! MiniGameItem::query()->where('game_type', $gameType)->exists()) {
+            $defaults = array_values(array_filter(
+                MiniGameItem::defaultSeedRows(),
+                static fn (array $row): bool => $row['game_type'] === $gameType,
+            ));
+
+            return array_map(static fn (array $row): array => [
+                'id' => $row['sort_order'],
+                'prompt' => $row['prompt'],
+                'answer_bool' => $row['answer_bool'],
+                'secondary_text' => $row['secondary_text'],
+                'category' => $row['category'],
+            ], $defaults);
+        }
+
+        $rows = [];
+        foreach (
+            MiniGameItem::query()
+                ->where('game_type', $gameType)
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get() as $item
+        ) {
+            $rows[] = [
+                'id' => $item->id,
+                'prompt' => $item->prompt,
+                'answer_bool' => $item->answer_bool,
+                'secondary_text' => $item->secondary_text,
+                'category' => $item->category !== '' ? $item->category : null,
+            ];
+        }
+
+        return $rows;
     }
 }

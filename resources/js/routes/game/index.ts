@@ -8,7 +8,7 @@ import {
 import crosswordC35433 from './crossword';
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -23,7 +23,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -32,7 +32,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -41,7 +41,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -51,7 +51,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 const indexForm = (
@@ -63,7 +63,7 @@ const indexForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -72,7 +72,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::index
- * @see app/Http/Controllers/GameController.php:42
+ * @see app/Http/Controllers/GameController.php:44
  * @route '/game'
  */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -88,7 +88,7 @@ indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 index.form = indexForm;
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 export const crossword = (
@@ -105,7 +105,7 @@ crossword.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 crossword.url = (options?: RouteQueryOptions) => {
@@ -114,7 +114,7 @@ crossword.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 crossword.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -123,7 +123,7 @@ crossword.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 crossword.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -133,7 +133,7 @@ crossword.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 const crosswordForm = (
@@ -145,7 +145,7 @@ const crosswordForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 crosswordForm.get = (
@@ -156,7 +156,7 @@ crosswordForm.get = (
 });
 /**
  * @see \App\Http\Controllers\GameController::crossword
- * @see app/Http/Controllers/GameController.php:91
+ * @see app/Http/Controllers/GameController.php:100
  * @route '/game/crossword'
  */
 crosswordForm.head = (
@@ -174,7 +174,7 @@ crosswordForm.head = (
 crossword.form = crosswordForm;
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 export const mythFact = (
@@ -191,7 +191,7 @@ mythFact.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 mythFact.url = (options?: RouteQueryOptions) => {
@@ -200,7 +200,7 @@ mythFact.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 mythFact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -209,7 +209,7 @@ mythFact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 mythFact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -219,7 +219,7 @@ mythFact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 const mythFactForm = (
@@ -231,7 +231,7 @@ const mythFactForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 mythFactForm.get = (
@@ -242,7 +242,7 @@ mythFactForm.get = (
 });
 /**
  * @see \App\Http\Controllers\GameController::mythFact
- * @see app/Http/Controllers/GameController.php:181
+ * @see app/Http/Controllers/GameController.php:223
  * @route '/game/mitos-fakta'
  */
 mythFactForm.head = (
@@ -260,7 +260,7 @@ mythFactForm.head = (
 mythFact.form = mythFactForm;
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 export const memoryMatch = (
@@ -277,7 +277,7 @@ memoryMatch.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 memoryMatch.url = (options?: RouteQueryOptions) => {
@@ -286,7 +286,7 @@ memoryMatch.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 memoryMatch.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -295,7 +295,7 @@ memoryMatch.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 memoryMatch.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -305,7 +305,7 @@ memoryMatch.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 const memoryMatchForm = (
@@ -317,7 +317,7 @@ const memoryMatchForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 memoryMatchForm.get = (
@@ -328,7 +328,7 @@ memoryMatchForm.get = (
 });
 /**
  * @see \App\Http\Controllers\GameController::memoryMatch
- * @see app/Http/Controllers/GameController.php:198
+ * @see app/Http/Controllers/GameController.php:246
  * @route '/game/cocokkan-kartu'
  */
 memoryMatchForm.head = (
@@ -346,7 +346,7 @@ memoryMatchForm.head = (
 memoryMatch.form = memoryMatchForm;
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 export const healthyShield = (
@@ -363,7 +363,7 @@ healthyShield.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 healthyShield.url = (options?: RouteQueryOptions) => {
@@ -372,7 +372,7 @@ healthyShield.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 healthyShield.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -381,7 +381,7 @@ healthyShield.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 healthyShield.head = (
@@ -393,7 +393,7 @@ healthyShield.head = (
 
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 const healthyShieldForm = (
@@ -405,7 +405,7 @@ const healthyShieldForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 healthyShieldForm.get = (
@@ -416,7 +416,7 @@ healthyShieldForm.get = (
 });
 /**
  * @see \App\Http\Controllers\GameController::healthyShield
- * @see app/Http/Controllers/GameController.php:215
+ * @see app/Http/Controllers/GameController.php:269
  * @route '/game/perisai-sehat'
  */
 healthyShieldForm.head = (
@@ -434,7 +434,7 @@ healthyShieldForm.head = (
 healthyShield.form = healthyShieldForm;
 /**
  * @see \App\Http\Controllers\GameController::complete
- * @see app/Http/Controllers/GameController.php:232
+ * @see app/Http/Controllers/GameController.php:292
  * @route '/game/{gameType}/selesai'
  */
 export const complete = (
@@ -456,7 +456,7 @@ complete.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::complete
- * @see app/Http/Controllers/GameController.php:232
+ * @see app/Http/Controllers/GameController.php:292
  * @route '/game/{gameType}/selesai'
  */
 complete.url = (
@@ -492,7 +492,7 @@ complete.url = (
 
 /**
  * @see \App\Http\Controllers\GameController::complete
- * @see app/Http/Controllers/GameController.php:232
+ * @see app/Http/Controllers/GameController.php:292
  * @route '/game/{gameType}/selesai'
  */
 complete.post = (
@@ -509,7 +509,7 @@ complete.post = (
 
 /**
  * @see \App\Http\Controllers\GameController::complete
- * @see app/Http/Controllers/GameController.php:232
+ * @see app/Http/Controllers/GameController.php:292
  * @route '/game/{gameType}/selesai'
  */
 const completeForm = (
@@ -526,7 +526,7 @@ const completeForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::complete
- * @see app/Http/Controllers/GameController.php:232
+ * @see app/Http/Controllers/GameController.php:292
  * @route '/game/{gameType}/selesai'
  */
 completeForm.post = (

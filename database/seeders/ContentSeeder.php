@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\AssessmentItem;
 use App\Models\CrosswordFact;
 use App\Models\CrosswordWord;
+use App\Models\MiniGameItem;
 use App\Models\Module;
 use App\Models\ModuleCard;
 use App\Models\QuizQuestion;
@@ -19,6 +20,7 @@ class ContentSeeder extends Seeder
         $this->seedAssessmentItems();
         $this->seedCrosswordWords();
         $this->seedCrosswordFacts();
+        $this->seedMiniGameItems();
     }
 
     private function seedModules(): void
@@ -597,6 +599,19 @@ class ContentSeeder extends Seeder
             CrosswordFact::updateOrCreate(
                 ['urutan' => $urutan],
                 ['teks' => $teks],
+            );
+        }
+    }
+
+    private function seedMiniGameItems(): void
+    {
+        foreach (MiniGameItem::defaultSeedRows() as $row) {
+            MiniGameItem::updateOrCreate(
+                [
+                    'game_type' => $row['game_type'],
+                    'sort_order' => $row['sort_order'],
+                ],
+                $row,
             );
         }
     }

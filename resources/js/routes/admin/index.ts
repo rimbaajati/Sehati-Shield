@@ -12,6 +12,7 @@ import consents from './consents';
 import logs from './logs';
 import profile from './profile';
 import settings from './settings';
+import game from './game';
 import content from './content';
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::dashboard
@@ -109,6 +110,7 @@ const admin = {
     logs: Object.assign(logs, logs),
     profile: Object.assign(profile, profile),
     settings: Object.assign(settings, settings),
+    game: Object.assign(game, game),
     content: Object.assign(content, content),
 };
 

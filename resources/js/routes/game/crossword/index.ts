@@ -6,7 +6,7 @@ import {
 } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\GameController::fill
- * @see app/Http/Controllers/GameController.php:107
+ * @see app/Http/Controllers/GameController.php:125
  * @route '/game/crossword/isi'
  */
 export const fill = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -21,7 +21,7 @@ fill.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::fill
- * @see app/Http/Controllers/GameController.php:107
+ * @see app/Http/Controllers/GameController.php:125
  * @route '/game/crossword/isi'
  */
 fill.url = (options?: RouteQueryOptions) => {
@@ -30,7 +30,7 @@ fill.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::fill
- * @see app/Http/Controllers/GameController.php:107
+ * @see app/Http/Controllers/GameController.php:125
  * @route '/game/crossword/isi'
  */
 fill.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -40,7 +40,7 @@ fill.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::fill
- * @see app/Http/Controllers/GameController.php:107
+ * @see app/Http/Controllers/GameController.php:125
  * @route '/game/crossword/isi'
  */
 const fillForm = (
@@ -57,7 +57,7 @@ const fillForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::fill
- * @see app/Http/Controllers/GameController.php:107
+ * @see app/Http/Controllers/GameController.php:125
  * @route '/game/crossword/isi'
  */
 fillForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -73,7 +73,7 @@ fillForm.put = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 fill.form = fillForm;
 /**
  * @see \App\Http\Controllers\GameController::check
- * @see app/Http/Controllers/GameController.php:120
+ * @see app/Http/Controllers/GameController.php:142
  * @route '/game/crossword/periksa'
  */
 export const check = (
@@ -90,7 +90,7 @@ check.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::check
- * @see app/Http/Controllers/GameController.php:120
+ * @see app/Http/Controllers/GameController.php:142
  * @route '/game/crossword/periksa'
  */
 check.url = (options?: RouteQueryOptions) => {
@@ -99,7 +99,7 @@ check.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::check
- * @see app/Http/Controllers/GameController.php:120
+ * @see app/Http/Controllers/GameController.php:142
  * @route '/game/crossword/periksa'
  */
 check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +109,7 @@ check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::check
- * @see app/Http/Controllers/GameController.php:120
+ * @see app/Http/Controllers/GameController.php:142
  * @route '/game/crossword/periksa'
  */
 const checkForm = (
@@ -121,7 +121,7 @@ const checkForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::check
- * @see app/Http/Controllers/GameController.php:120
+ * @see app/Http/Controllers/GameController.php:142
  * @route '/game/crossword/periksa'
  */
 checkForm.post = (
@@ -134,7 +134,7 @@ checkForm.post = (
 check.form = checkForm;
 /**
  * @see \App\Http\Controllers\GameController::hint
- * @see app/Http/Controllers/GameController.php:136
+ * @see app/Http/Controllers/GameController.php:166
  * @route '/game/crossword/hint'
  */
 export const hint = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ hint.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::hint
- * @see app/Http/Controllers/GameController.php:136
+ * @see app/Http/Controllers/GameController.php:166
  * @route '/game/crossword/hint'
  */
 hint.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ hint.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::hint
- * @see app/Http/Controllers/GameController.php:136
+ * @see app/Http/Controllers/GameController.php:166
  * @route '/game/crossword/hint'
  */
 hint.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +168,7 @@ hint.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::hint
- * @see app/Http/Controllers/GameController.php:136
+ * @see app/Http/Controllers/GameController.php:166
  * @route '/game/crossword/hint'
  */
 const hintForm = (
@@ -180,7 +180,7 @@ const hintForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::hint
- * @see app/Http/Controllers/GameController.php:136
+ * @see app/Http/Controllers/GameController.php:166
  * @route '/game/crossword/hint'
  */
 hintForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -191,7 +191,7 @@ hintForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
 hint.form = hintForm;
 /**
  * @see \App\Http\Controllers\GameController::reveal
- * @see app/Http/Controllers/GameController.php:148
+ * @see app/Http/Controllers/GameController.php:182
  * @route '/game/crossword/ungkap'
  */
 export const reveal = (
@@ -208,7 +208,7 @@ reveal.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::reveal
- * @see app/Http/Controllers/GameController.php:148
+ * @see app/Http/Controllers/GameController.php:182
  * @route '/game/crossword/ungkap'
  */
 reveal.url = (options?: RouteQueryOptions) => {
@@ -217,7 +217,7 @@ reveal.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::reveal
- * @see app/Http/Controllers/GameController.php:148
+ * @see app/Http/Controllers/GameController.php:182
  * @route '/game/crossword/ungkap'
  */
 reveal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +227,7 @@ reveal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::reveal
- * @see app/Http/Controllers/GameController.php:148
+ * @see app/Http/Controllers/GameController.php:182
  * @route '/game/crossword/ungkap'
  */
 const revealForm = (
@@ -239,7 +239,7 @@ const revealForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::reveal
- * @see app/Http/Controllers/GameController.php:148
+ * @see app/Http/Controllers/GameController.php:182
  * @route '/game/crossword/ungkap'
  */
 revealForm.post = (
@@ -252,7 +252,7 @@ revealForm.post = (
 reveal.form = revealForm;
 /**
  * @see \App\Http\Controllers\GameController::reset
- * @see app/Http/Controllers/GameController.php:163
+ * @see app/Http/Controllers/GameController.php:201
  * @route '/game/crossword/ulangi'
  */
 export const reset = (
@@ -269,7 +269,7 @@ reset.definition = {
 
 /**
  * @see \App\Http\Controllers\GameController::reset
- * @see app/Http/Controllers/GameController.php:163
+ * @see app/Http/Controllers/GameController.php:201
  * @route '/game/crossword/ulangi'
  */
 reset.url = (options?: RouteQueryOptions) => {
@@ -278,7 +278,7 @@ reset.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\GameController::reset
- * @see app/Http/Controllers/GameController.php:163
+ * @see app/Http/Controllers/GameController.php:201
  * @route '/game/crossword/ulangi'
  */
 reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -288,7 +288,7 @@ reset.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\GameController::reset
- * @see app/Http/Controllers/GameController.php:163
+ * @see app/Http/Controllers/GameController.php:201
  * @route '/game/crossword/ulangi'
  */
 const resetForm = (
@@ -300,7 +300,7 @@ const resetForm = (
 
 /**
  * @see \App\Http\Controllers\GameController::reset
- * @see app/Http/Controllers/GameController.php:163
+ * @see app/Http/Controllers/GameController.php:201
  * @route '/game/crossword/ulangi'
  */
 resetForm.post = (

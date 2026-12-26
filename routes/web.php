@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ContentController as AdminContentController;
 use App\Http\Controllers\Admin\ContentCrudController as AdminContentCrudController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ExportController as AdminExportController;
+use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\ParticipantController as AdminParticipantController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -211,6 +212,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/pengaturan', [AdminSettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
+
+    Route::get('/game', [AdminGameController::class, 'index'])->name('game.index');
+    Route::put('/game/pengaturan', [AdminGameController::class, 'updateSettings'])->name('game.settings.update');
+    Route::post('/game/item', [AdminGameController::class, 'storeItem'])->name('game.items.store');
+    Route::patch('/game/item/{item}', [AdminGameController::class, 'updateItem'])->name('game.items.update');
+    Route::delete('/game/item/{item}', [AdminGameController::class, 'destroyItem'])->name('game.items.destroy');
 
     Route::prefix('konten')->name('content.')->group(function () {
         Route::get('/modul', [AdminContentController::class, 'modules'])->name('modules.index');

@@ -9,6 +9,7 @@ import { crossword, healthyShield, memoryMatch, mythFact } from '@/routes/game';
 import { index as ttsIndex } from '@/routes/tts';
 import type {
     CrosswordFullSummary,
+    EnabledGamesMap,
     MiniGameStats,
     TtsHubSummary,
 } from '@/types/game';
@@ -16,12 +17,21 @@ import type {
 const props = defineProps<{
     ttsSummary: TtsHubSummary;
     crosswordFullSummary: CrosswordFullSummary;
+    fullDurationSeconds?: number;
+    enabledGames?: EnabledGamesMap;
     stats: {
         myth_fact: MiniGameStats;
         memory_match: MiniGameStats;
         healthy_shield: MiniGameStats;
     };
 }>();
+
+const isGameActive = (key: keyof EnabledGamesMap): boolean =>
+    props.enabledGames?.[key] ?? true;
+
+const fullDurationMinutes = computed(() =>
+    Math.max(1, Math.round((props.fullDurationSeconds ?? 600) / 60)),
+);
 
 const toStars = (ratio: number): number => {
     if (ratio >= 0.99) return 3;
@@ -130,7 +140,8 @@ const arcadeGames = computed<ArcadeCardItem[]>(() => [
         progressPercent: Math.round(mythRatio.value * 100),
         stars: toStars(mythRatio.value),
         plays: props.stats.myth_fact.plays,
-        isLocked: false,
+        isLocked: !isGameActive('myth_fact'),
+        lockHint: 'Arena ini sedang dinonaktifkan sementara oleh Admin.',
     },
     {
         key: 'memory_match',
@@ -152,7 +163,8 @@ const arcadeGames = computed<ArcadeCardItem[]>(() => [
         progressPercent: props.stats.memory_match.completed ? 100 : 0,
         stars: memoryStars.value,
         plays: props.stats.memory_match.plays,
-        isLocked: false,
+        isLocked: !isGameActive('memory_match'),
+        lockHint: 'Arena ini sedang dinonaktifkan sementara oleh Admin.',
     },
     {
         key: 'healthy_shield',
@@ -174,7 +186,8 @@ const arcadeGames = computed<ArcadeCardItem[]>(() => [
         progressPercent: Math.round(shieldRatio.value * 100),
         stars: toStars(shieldRatio.value),
         plays: props.stats.healthy_shield.plays,
-        isLocked: false,
+        isLocked: !isGameActive('healthy_shield'),
+        lockHint: 'Arena ini sedang dinonaktifkan sementara oleh Admin.',
     },
 ]);
 
@@ -439,7 +452,7 @@ const previewGrid: (string | null)[][] = [
                             <span
                                 class="inline-flex items-center rounded-full border border-[#ea580c] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#9a3412]"
                             >
-                                TTS Lengkap · 10 Menit
+                                TTS Lengkap · {{ fullDurationMinutes }} Menit
                             </span>
                             <div
                                 class="inline-flex items-center gap-0.5"
@@ -505,6 +518,7 @@ const previewGrid: (string | null)[][] = [
                 </div>
 
                 <Link
+                    v-if="isGameActive('crossword_full')"
                     :href="crossword.url()"
                     class="sehati-btn-primary inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl px-6 text-base font-extrabold tracking-wide"
                     data-test="game-open-crossword_full"
@@ -512,6 +526,14 @@ const previewGrid: (string | null)[][] = [
                     <Play class="size-4 fill-current" aria-hidden="true" />
                     <span>PLAY</span>
                 </Link>
+                <span
+                    v-else
+                    class="inline-flex min-h-[50px] shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-warning-border bg-warning-bg px-5 text-xs font-extrabold text-warning-text"
+                    data-test="game-disabled-crossword_full"
+                >
+                    <Lock class="size-4" aria-hidden="true" />
+                    <span>Nonaktif sementara</span>
+                </span>
             </div>
         </article>
 
