@@ -23,11 +23,14 @@ export type ResearchAuthor = {
 
 type ResearchShared = {
     institution?: string;
+    institutionLogoUrl?: string;
     researcher?: ResearchAuthor;
     examiners?: ResearchExaminer[];
 };
 
 const DEFAULT_INSTITUTION = 'Universitas Muhammadiyah PKU Surakarta';
+const DEFAULT_INSTITUTION_LOGO_URL =
+    '/storage/images/Logo%20Keperawatan%20UMPKU.png';
 const DEFAULT_RESEARCHER: ResearchAuthor = {
     name: 'Nadia Anjilni Putri',
     nim: '1202306048',
@@ -61,6 +64,10 @@ const research = computed<ResearchShared | undefined>(
 
 const institution = computed(
     () => research.value?.institution || DEFAULT_INSTITUTION,
+);
+
+const institutionLogoUrl = computed(
+    () => research.value?.institutionLogoUrl || DEFAULT_INSTITUTION_LOGO_URL,
 );
 
 const researcher = computed(() =>
@@ -160,26 +167,41 @@ const examiners = computed(() =>
                     </div>
 
                     <div
-                        class="flex items-start gap-3 rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)]"
+                        class="flex flex-col gap-2.5 rounded-2xl border-2 border-cartoon-outline bg-status-active-bg p-3.5 shadow-[0_3px_0_var(--color-cartoon-outline)] sm:flex-row sm:items-center sm:justify-between"
                     >
-                        <span
-                            class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
-                            aria-hidden="true"
+                        <div class="flex items-start gap-3">
+                            <span
+                                class="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-cartoon-outline bg-card"
+                                aria-hidden="true"
+                            >
+                                <Building2
+                                    class="size-5 text-status-active-text"
+                                />
+                            </span>
+                            <div class="min-w-0 space-y-0.5">
+                                <p
+                                    class="text-[11px] font-extrabold tracking-wide text-status-active-text uppercase"
+                                >
+                                    Instansi
+                                </p>
+                                <p
+                                    class="font-display text-sm font-extrabold text-foreground sm:text-base"
+                                    data-test="research-institution"
+                                >
+                                    {{ institution }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="w-fit shrink-0 rounded-xl border-2 border-cartoon-outline bg-white px-2.5 py-1 shadow-[0_2px_0_var(--color-cartoon-outline)]"
                         >
-                            <Building2 class="size-5 text-status-active-text" />
-                        </span>
-                        <div class="min-w-0 space-y-0.5">
-                            <p
-                                class="text-[11px] font-extrabold tracking-wide text-status-active-text uppercase"
-                            >
-                                Instansi
-                            </p>
-                            <p
-                                class="font-display text-sm font-extrabold text-foreground sm:text-base"
-                                data-test="research-institution"
-                            >
-                                {{ institution }}
-                            </p>
+                            <img
+                                :src="institutionLogoUrl"
+                                alt="Logo Prodi Keperawatan UMPKU"
+                                class="h-9 w-auto object-contain"
+                                data-test="research-institution-logo"
+                            />
                         </div>
                     </div>
 

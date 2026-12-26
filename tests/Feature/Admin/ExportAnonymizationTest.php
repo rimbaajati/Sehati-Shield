@@ -161,11 +161,20 @@ test('admin can download anonymized research summary report in Word docx format'
     $opened = $zip->open($tmp);
     expect($opened)->toBeTrue();
     $documentXml = $zip->getFromName('word/document.xml');
+    $hasMediaLogo = false;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $entryName = $zip->getNameIndex($i);
+        if (is_string($entryName) && str_starts_with($entryName, 'word/media/')) {
+            $hasMediaLogo = true;
+            break;
+        }
+    }
     $zip->close();
     @unlink($tmp);
 
     $expectedCode = 'P-'.str_pad((string) $student->id, 4, '0', STR_PAD_LEFT);
-    expect($documentXml)->toBeString()
+    expect($hasMediaLogo)->toBeTrue()
+        ->and($documentXml)->toBeString()
         ->and($documentXml)->toContain('LAPORAN RINGKASAN HASIL PENELITIAN SEHATI')
         ->and($documentXml)->toContain('Universitas Muhammadiyah PKU Surakarta')
         ->and($documentXml)->toContain('Nadia Anjilni Putri')

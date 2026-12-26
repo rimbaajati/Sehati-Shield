@@ -148,9 +148,22 @@ const handleLogout = () => {
                 <div
                     class="space-y-3 text-sm leading-relaxed text-text-secondary"
                 >
-                    <h2 class="text-base font-semibold text-foreground">
-                        Ringkasan Cara SEHATI Menjaga Datamu
-                    </h2>
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2.5"
+                    >
+                        <h2 class="text-base font-semibold text-foreground">
+                            Ringkasan Cara SEHATI Menjaga Datamu
+                        </h2>
+                        <span
+                            class="inline-flex items-center rounded-xl border border-border bg-white px-2.5 py-1 shadow-xs"
+                        >
+                            <img
+                                src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                                alt="Logo Prodi Keperawatan UMPKU"
+                                class="h-7 w-auto object-contain"
+                            />
+                        </span>
+                    </div>
                     <ul class="list-disc space-y-2 pl-5">
                         <li>
                             <strong>Penyelenggara penelitian:</strong>

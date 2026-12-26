@@ -64,6 +64,16 @@ class ResearchWordReportService
             ['alignment' => Jc::RIGHT],
         );
 
+        $logoPath = storage_path('app/public/images/Logo Keperawatan UMPKU.png');
+        if (is_file($logoPath)) {
+            $section->addImage($logoPath, [
+                'width' => 150,
+                'height' => 60,
+                'alignment' => Jc::LEFT,
+            ]);
+            $section->addTextBreak(1);
+        }
+
         $section->addText(
             'LAPORAN RINGKASAN HASIL PENELITIAN SEHATI',
             ['bold' => true, 'size' => 15, 'color' => '9D174D'],

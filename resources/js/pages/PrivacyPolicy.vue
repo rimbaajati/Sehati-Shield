@@ -62,6 +62,22 @@ const backLabel = computed(() => {
 
             <main class="sehati-card space-y-5 p-5 sm:p-6">
                 <div
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-2.5"
+                >
+                    <div class="text-xs leading-relaxed text-text-secondary">
+                        <p class="font-bold text-foreground">
+                            Universitas Muhammadiyah PKU Surakarta
+                        </p>
+                        <p>Peneliti: Nadia Anjilni Putri (NIM 1202306048)</p>
+                    </div>
+                    <img
+                        src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                        alt="Logo Prodi Keperawatan UMPKU"
+                        class="h-8 w-auto shrink-0 object-contain"
+                    />
+                </div>
+
+                <div
                     role="note"
                     class="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-text"
                 >

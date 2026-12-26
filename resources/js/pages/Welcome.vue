@@ -280,7 +280,18 @@ const gameModes: {
             </div>
         </div>
 
-        <footer class="relative z-10 mt-6 space-y-2 text-center">
+        <footer class="relative z-10 mt-6 space-y-2.5 text-center">
+            <div class="flex justify-center">
+                <span
+                    class="inline-flex items-center rounded-2xl border-2 border-[#111111] bg-white px-3.5 py-1.5 shadow-[0_3px_0_#111111]"
+                >
+                    <img
+                        src="/storage/images/Logo%20Keperawatan%20UMPKU.png"
+                        alt="Logo Prodi Keperawatan UMPKU"
+                        class="h-8 w-auto object-contain sm:h-9"
+                    />
+                </span>
+            </div>
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <Link
                     :href="showPrivacy()"
